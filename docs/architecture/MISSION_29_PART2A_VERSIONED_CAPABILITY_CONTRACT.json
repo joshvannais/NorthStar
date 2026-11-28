@@ -1,0 +1,1856 @@
+{
+  "contract": "northstar.mission29.part2a.acceptance.v1",
+  "status": "writer_candidate_independent_audit_and_release_pending",
+  "approvedAuthority": {
+    "source": "../roadmap/MISSION_29_APPROVED_SOURCE.md",
+    "rawGitSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391",
+    "parts": 8,
+    "slices": 44,
+    "activeSlice": "2A",
+    "terminalSlices": [
+      "1A",
+      "1B",
+      "1C",
+      "1D",
+      "1E",
+      "1F"
+    ],
+    "laterUnstarted": 37
+  },
+  "sourceBase": {
+    "commit": "6dab356c9fb4eb798df08a4292148ff7c709c809",
+    "tree": "8840092408a2867066cd462b06e9badb78e056c4",
+    "claimTier": "static source inventory pinned to accepted Part1 main; candidate module tests and retained actual SQL/HTTP are writer evidence only"
+  },
+  "requirementsContract": "northstar.enterprise.capability-contract.v1",
+  "authorization": "not_evaluated",
+  "coverage": {
+    "logicalEnterpriseOperations": 19,
+    "canonicalMountedRoutePatterns": 7,
+    "fixedRoles": 4,
+    "resources": 15,
+    "capabilityPairs": 40,
+    "scope": "Initial enterprise requirements for the accepted Part1 mounted context and administrative location operations. The full inherited fixed matrix is vocabulary, not an inventory or grant of every NorthStar operation.",
+    "otherMountedConsumers": "Earlier canonical operating, workforce, learning, forecast, financial and automation consumers retain their own accepted contracts, stop/effect/currentness gates and fixed permissions. No new enterprise mapping or API resource is invented for them.",
+    "publicApi": "src/routes/publicApi.js is historical and unmounted by src/server.js; the mounted customer-estimate delivery route at /api/public is a distinct existing authority. Legacy retirement routes are not enterprise capabilities.",
+    "internalHelpers": "SQL/private repository helper names are provenance only, never operation identities or caller grants."
+  },
+  "fixedMatrix": {
+    "owner": {
+      "dashboard": [
+        "read"
+      ],
+      "leads": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "calls": [
+        "read",
+        "create",
+        "update"
+      ],
+      "calendar": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "settings": [
+        "read",
+        "update"
+      ],
+      "ai": [
+        "read",
+        "update"
+      ],
+      "integrations": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "assets": [
+        "read",
+        "create",
+        "update"
+      ],
+      "operations": [
+        "read",
+        "update"
+      ],
+      "automation": [
+        "read",
+        "update"
+      ],
+      "learning": [
+        "read",
+        "update"
+      ],
+      "forecast": [
+        "read",
+        "update"
+      ],
+      "team": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "billing": [
+        "read",
+        "update"
+      ],
+      "organization": [
+        "read",
+        "update",
+        "delete"
+      ]
+    },
+    "admin": {
+      "dashboard": [
+        "read"
+      ],
+      "leads": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "calls": [
+        "read",
+        "create",
+        "update"
+      ],
+      "calendar": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "settings": [
+        "read",
+        "update"
+      ],
+      "ai": [
+        "read",
+        "update"
+      ],
+      "integrations": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "assets": [
+        "read",
+        "create",
+        "update"
+      ],
+      "operations": [
+        "read",
+        "update"
+      ],
+      "automation": [
+        "read",
+        "update"
+      ],
+      "learning": [
+        "read",
+        "update"
+      ],
+      "forecast": [
+        "read",
+        "update"
+      ],
+      "team": [
+        "read",
+        "create",
+        "update",
+        "delete"
+      ],
+      "billing": [
+        "read"
+      ],
+      "organization": [
+        "read"
+      ]
+    },
+    "member": {
+      "dashboard": [
+        "read"
+      ],
+      "leads": [
+        "read",
+        "create",
+        "update"
+      ],
+      "calls": [
+        "read",
+        "create"
+      ],
+      "calendar": [
+        "read",
+        "create",
+        "update"
+      ],
+      "settings": [
+        "read"
+      ],
+      "ai": [
+        "read"
+      ],
+      "integrations": [
+        "read"
+      ],
+      "assets": [
+        "read"
+      ],
+      "operations": [
+        "read",
+        "update"
+      ],
+      "automation": [],
+      "learning": [],
+      "team": [
+        "read"
+      ],
+      "billing": [],
+      "organization": []
+    },
+    "viewer": {
+      "dashboard": [
+        "read"
+      ],
+      "leads": [
+        "read"
+      ],
+      "calls": [
+        "read"
+      ],
+      "calendar": [
+        "read"
+      ],
+      "settings": [
+        "read"
+      ],
+      "ai": [
+        "read"
+      ],
+      "integrations": [
+        "read"
+      ],
+      "assets": [
+        "read"
+      ],
+      "operations": [
+        "read"
+      ],
+      "automation": [],
+      "learning": [],
+      "team": [
+        "read"
+      ],
+      "billing": [],
+      "organization": []
+    }
+  },
+  "capabilityVocabulary": [
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "dashboard",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "leads",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "leads",
+        "action": "create"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "leads",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "leads",
+        "action": "delete"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "calls",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "calls",
+        "action": "create"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "calls",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "calendar",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "calendar",
+        "action": "create"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "calendar",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "calendar",
+        "action": "delete"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "settings",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "ai",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "ai",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "integrations",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "integrations",
+        "action": "create"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "integrations",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "integrations",
+        "action": "delete"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "assets",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "assets",
+        "action": "create"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "assets",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "operations",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "operations",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "automation",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "automation",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "learning",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "learning",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "forecast",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "forecast",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "team",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "team",
+        "action": "create"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "team",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "team",
+        "action": "delete"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "billing",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "billing",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "organization",
+        "action": "read"
+      },
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "organization",
+        "action": "update"
+      },
+      "fixedRoles": [
+        "owner"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "capability": {
+        "resource": "organization",
+        "action": "delete"
+      },
+      "fixedRoles": [
+        "owner"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "GET",
+        "path": "/api/enterprise/context",
+        "action": null
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "read"
+      },
+      "scope": "company_context",
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_settings_read",
+        "current_active_profile",
+        "fresh_read_only_snapshot",
+        "current_binding_not_a_reusable_grant"
+      ],
+      "effect": "read_context_snapshot",
+      "sources": [
+        "src/server.js#createEnterpriseContextRouter",
+        "src/routes/enterpriseContext.js#createEnterpriseContextRouter",
+        "src/enterprise/contextRepository.js#EnterpriseContextRepository",
+        "src/enterprise/context.js#projectContext"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/context/resolve",
+        "action": null
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "read"
+      },
+      "scope": "legacy_profile_office",
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_settings_read",
+        "current_active_profile",
+        "fresh_read_only_snapshot",
+        "current_binding_not_a_reusable_grant",
+        "current_csrf",
+        "exact_legacy_reference_and_current_profile_binding"
+      ],
+      "effect": "read_explicit_context_snapshot",
+      "sources": [
+        "src/server.js#createEnterpriseContextRouter",
+        "src/routes/enterpriseContext.js#createEnterpriseContextRouter",
+        "src/enterprise/contextRepository.js#EnterpriseContextRepository",
+        "src/enterprise/context.js#projectContext",
+        "src/enterprise/context.js#resolveSelection"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/context/resolve-canonical",
+        "action": null
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "read"
+      },
+      "scope": "canonical_active_location",
+      "fixedRoles": [
+        "owner",
+        "admin",
+        "member",
+        "viewer"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_settings_read",
+        "current_active_profile",
+        "fresh_read_only_snapshot",
+        "current_binding_not_a_reusable_grant",
+        "current_csrf",
+        "exact_same_company_active_location_and_current_pin"
+      ],
+      "effect": "read_explicit_context_snapshot",
+      "sources": [
+        "src/server.js#createEnterpriseContextRouter",
+        "src/routes/enterpriseContext.js#createEnterpriseContextRouter",
+        "src/enterprise/contextRepository.js#EnterpriseContextRepository",
+        "src/enterprise/context.js#projectContext",
+        "src/enterprise/canonicalLocationContext.js#resolveCanonicalContext"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "GET",
+        "path": "/api/enterprise/locations",
+        "action": null
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "read"
+      },
+      "scope": "company_location_catalogue",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_read",
+        "bounded_catalogue"
+      ],
+      "effect": "read_location_catalogue",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "GET",
+        "path": "/api/enterprise/locations/:locationId/history",
+        "action": null
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "read"
+      },
+      "scope": "company_location_history",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_read",
+        "exact_same_company_location_and_bounded_cursor"
+      ],
+      "effect": "read_location_history",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/preview",
+        "action": "create"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_creation",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "new_identity_and_explicit_empty_previous_pin",
+        "read_only_review_not_confirmation"
+      ],
+      "effect": "read_transition_review",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_preview"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "create"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_creation",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "new_identity_and_explicit_empty_previous_pin",
+        "explicit_review_confirmation_and_fresh_recomputation",
+        "serializable_locked_authority",
+        "optimistic_concurrency",
+        "exact_idempotency_key_body_actor_receipt",
+        "immutable_history_append_or_identical_recovery"
+      ],
+      "effect": "append_location_revision_or_recover_receipt",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_commit"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/preview",
+        "action": "activate"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_transition",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "read_only_review_not_confirmation"
+      ],
+      "effect": "read_transition_review",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_preview"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "activate"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_transition",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "explicit_review_confirmation_and_fresh_recomputation",
+        "serializable_locked_authority",
+        "optimistic_concurrency",
+        "exact_idempotency_key_body_actor_receipt",
+        "immutable_history_append_or_identical_recovery"
+      ],
+      "effect": "append_location_revision_or_recover_receipt",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_commit"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/preview",
+        "action": "deactivate"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_transition",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "read_only_review_not_confirmation"
+      ],
+      "effect": "read_transition_review",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_preview"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "deactivate"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_transition",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "explicit_review_confirmation_and_fresh_recomputation",
+        "serializable_locked_authority",
+        "optimistic_concurrency",
+        "exact_idempotency_key_body_actor_receipt",
+        "immutable_history_append_or_identical_recovery"
+      ],
+      "effect": "append_location_revision_or_recover_receipt",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_commit"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/preview",
+        "action": "rename"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_transition",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "read_only_review_not_confirmation"
+      ],
+      "effect": "read_transition_review",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_preview"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "rename"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_transition",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "explicit_review_confirmation_and_fresh_recomputation",
+        "serializable_locked_authority",
+        "optimistic_concurrency",
+        "exact_idempotency_key_body_actor_receipt",
+        "immutable_history_append_or_identical_recovery"
+      ],
+      "effect": "append_location_revision_or_recover_receipt",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_commit"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/preview",
+        "action": "correct"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_correction",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "exact_same_location_historical_revision_pin",
+        "read_only_review_not_confirmation"
+      ],
+      "effect": "read_transition_review",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_preview"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "correct"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_correction",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "exact_same_location_historical_revision_pin",
+        "explicit_review_confirmation_and_fresh_recomputation",
+        "serializable_locked_authority",
+        "optimistic_concurrency",
+        "exact_idempotency_key_body_actor_receipt",
+        "immutable_history_append_or_identical_recovery"
+      ],
+      "effect": "append_location_revision_or_recover_receipt",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_commit"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/preview",
+        "action": "relocate"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_relocation",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "read_only_review_not_confirmation"
+      ],
+      "effect": "read_transition_review",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_preview"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "relocate"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_relocation",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "explicit_review_confirmation_and_fresh_recomputation",
+        "serializable_locked_authority",
+        "optimistic_concurrency",
+        "exact_idempotency_key_body_actor_receipt",
+        "immutable_history_append_or_identical_recovery"
+      ],
+      "effect": "append_location_revision_or_recover_receipt",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_commit"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/preview",
+        "action": "transfer"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_succession",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "same_company_distinct_active_target_and_exact_target_pin",
+        "terminal_transferred_source",
+        "read_only_review_not_confirmation"
+      ],
+      "effect": "read_transition_review",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_preview"
+      ]
+    },
+    {
+      "contract": "northstar.enterprise.capability-contract.v1",
+      "authorization": "not_evaluated",
+      "operation": {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "transfer"
+      },
+      "capability": {
+        "resource": "settings",
+        "action": "update"
+      },
+      "scope": "company_location_succession",
+      "fixedRoles": [
+        "owner",
+        "admin"
+      ],
+      "requiredGates": [
+        "current_cookie_session_actor_membership_company",
+        "active_verified_account",
+        "fixed_owner_or_admin",
+        "current_active_profile",
+        "fresh_sql_authority_and_company_scope",
+        "fixed_settings_update",
+        "exact_raw_body_contract",
+        "current_csrf",
+        "completed_onboarding",
+        "current_internal_subscription_access",
+        "exact_profile_and_location_pins",
+        "valid_current_lifecycle_transition",
+        "no_historical_record_or_permission_moves",
+        "same_company_distinct_active_target_and_exact_target_pin",
+        "terminal_transferred_source",
+        "explicit_review_confirmation_and_fresh_recomputation",
+        "serializable_locked_authority",
+        "optimistic_concurrency",
+        "exact_idempotency_key_body_actor_receipt",
+        "immutable_history_append_or_identical_recovery"
+      ],
+      "effect": "append_location_revision_or_recover_receipt",
+      "sources": [
+        "src/server.js#createEnterpriseLocationsRouter",
+        "src/routes/enterpriseLocations.js#createEnterpriseLocationsRouter",
+        "src/enterprise/locationRepository.js#EnterpriseLocationRepository",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_authority",
+        "src/enterprise/locationContract.js#normalize",
+        "migrations/290_enterprise_location_lifecycle_v1.sql#canonical_enterprise_location_v1_commit"
+      ]
+    }
+  ],
+  "sourceAnchors": [
+    {
+      "path": "src/server.js",
+      "anchor": "app.use('/api/enterprise/context'",
+      "line": 484,
+      "rawSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/server.js#L484"
+    },
+    {
+      "path": "src/server.js",
+      "anchor": "app.use('/api/enterprise/locations'",
+      "line": 485,
+      "rawSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/server.js#L485"
+    },
+    {
+      "path": "src/auth/permissions.js",
+      "anchor": "const CANONICAL_ACCESS_ROLES",
+      "line": 9,
+      "rawSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/auth/permissions.js#L9"
+    },
+    {
+      "path": "src/auth/permissions.js",
+      "anchor": "const PERMISSIONS",
+      "line": 17,
+      "rawSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/auth/permissions.js#L17"
+    },
+    {
+      "path": "src/auth/permissions.js",
+      "anchor": "function requirePermission",
+      "line": 115,
+      "rawSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/auth/permissions.js#L115"
+    },
+    {
+      "path": "src/auth/middleware.js",
+      "anchor": "function validateCookieCsrf",
+      "line": 62,
+      "rawSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/auth/middleware.js#L62"
+    },
+    {
+      "path": "src/auth/middleware.js",
+      "anchor": "const requireVerifiedAccount",
+      "line": 148,
+      "rawSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/auth/middleware.js#L148"
+    },
+    {
+      "path": "src/auth/middleware.js",
+      "anchor": "const requireOnboardedInternal",
+      "line": 154,
+      "rawSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/auth/middleware.js#L154"
+    },
+    {
+      "path": "src/auth/middleware.js",
+      "anchor": "function requireRole",
+      "line": 185,
+      "rawSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/auth/middleware.js#L185"
+    },
+    {
+      "path": "src/routes/enterpriseContext.js",
+      "anchor": "function createEnterpriseContextRouter",
+      "line": 8,
+      "rawSha256": "29E2033069AAFFA3F9854CBA39C2D9F0C5D630A9B815BDBEDEE58CCCE759C266",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/routes/enterpriseContext.js#L8"
+    },
+    {
+      "path": "src/enterprise/context.js",
+      "anchor": "function projectContext",
+      "line": 43,
+      "rawSha256": "E65132C9BD9D4516E9B915F12326517C97B9355374019DC8D3DAFCAFE63F90C2",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/enterprise/context.js#L43"
+    },
+    {
+      "path": "src/enterprise/context.js",
+      "anchor": "function resolveSelection",
+      "line": 109,
+      "rawSha256": "E65132C9BD9D4516E9B915F12326517C97B9355374019DC8D3DAFCAFE63F90C2",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/enterprise/context.js#L109"
+    },
+    {
+      "path": "src/enterprise/contextRepository.js",
+      "anchor": "class EnterpriseContextRepository",
+      "line": 7,
+      "rawSha256": "CA2811D3472159C6D7CD75922D43DD8B96A291E4E8885DD5A12B64789A153304",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/enterprise/contextRepository.js#L7"
+    },
+    {
+      "path": "src/enterprise/canonicalLocationContext.js",
+      "anchor": "function resolveCanonicalContext",
+      "line": 42,
+      "rawSha256": "B060522CE836F0364CD32BDDC3E2387587B612E83A071B82EB34F93B3E07DDCE",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/enterprise/canonicalLocationContext.js#L42"
+    },
+    {
+      "path": "src/routes/enterpriseLocations.js",
+      "anchor": "function createEnterpriseLocationsRouter",
+      "line": 10,
+      "rawSha256": "BE48ABE89F9E020A3A4CEB0D1379D871A963D81D4DF7CD60F94A8822A35545D3",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/routes/enterpriseLocations.js#L10"
+    },
+    {
+      "path": "src/enterprise/locationContract.js",
+      "anchor": "function normalize",
+      "line": 49,
+      "rawSha256": "621A0B77FFE971DCF621EC0F1A03638C0234726679695717BE103DD65CE3E489",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/enterprise/locationContract.js#L49"
+    },
+    {
+      "path": "src/enterprise/locationRepository.js",
+      "anchor": "class EnterpriseLocationRepository",
+      "line": 13,
+      "rawSha256": "3B844CE57F87E4ECE260F07EF3F19CE8F17290F5AFFC091B43FDA383A273DC65",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/enterprise/locationRepository.js#L13"
+    },
+    {
+      "path": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_authority",
+      "line": 105,
+      "rawSha256": "C7279CA4E38213EC9B476AB49A8F5052C801EE47ED29FD6776827BCEBE3A65AB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/migrations/290_enterprise_location_lifecycle_v1.sql#L105"
+    },
+    {
+      "path": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_read",
+      "line": 259,
+      "rawSha256": "C7279CA4E38213EC9B476AB49A8F5052C801EE47ED29FD6776827BCEBE3A65AB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/migrations/290_enterprise_location_lifecycle_v1.sql#L259"
+    },
+    {
+      "path": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_preview",
+      "line": 294,
+      "rawSha256": "C7279CA4E38213EC9B476AB49A8F5052C801EE47ED29FD6776827BCEBE3A65AB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/migrations/290_enterprise_location_lifecycle_v1.sql#L294"
+    },
+    {
+      "path": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_commit",
+      "line": 307,
+      "rawSha256": "C7279CA4E38213EC9B476AB49A8F5052C801EE47ED29FD6776827BCEBE3A65AB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/migrations/290_enterprise_location_lifecycle_v1.sql#L307"
+    },
+    {
+      "path": "src/workforce/repository.js",
+      "anchor": "const locations = [{ id: 'headquarters'",
+      "line": 93,
+      "rawSha256": "6F9ECC92BE8997BE7F6D46B183ACDB8A6805C20F40C28ACF9397D0F50BFB0B54",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/workforce/repository.js#L93"
+    },
+    {
+      "path": "src/routes/legacyAuthorityRetirement.js",
+      "anchor": "function createLegacyAuthorityRetirementRouter",
+      "line": 17,
+      "rawSha256": "E66E514126DD4C30F1449DC4A05D33F239A5AA56C653F13AD3D86105233C27CF",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/routes/legacyAuthorityRetirement.js#L17"
+    },
+    {
+      "path": "src/routes/publicApi.js",
+      "anchor": "router",
+      "line": 28,
+      "rawSha256": "2117C185E0A4F3B631F1EE090F132CA51843F04C18E1F881A61A748CA2EDAA79",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/routes/publicApi.js#L28"
+    },
+    {
+      "path": "src/automationCenter/repository.js",
+      "anchor": "const ROLE_CAPABILITIES",
+      "line": 6,
+      "rawSha256": "D7D2A887A8CEA9A0F4DC3075BCA6C0DF82473BDAC6DD2949780D4D9C89D7D1A8",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/automationCenter/repository.js#L6"
+    },
+    {
+      "path": "docs/architecture/MISSION_28_PART3A_FIXED_CAPABILITY_MATRIX.json",
+      "anchor": "\"contractVersion\"",
+      "line": 2,
+      "rawSha256": "1C0F028E6BB6A575FAFB3DB1F1EEEA624A9020BE9BA3FEE013A67F7B6143589B",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/docs/architecture/MISSION_28_PART3A_FIXED_CAPABILITY_MATRIX.json#L2"
+    },
+    {
+      "path": "docs/architecture/MISSION_27_PART1C_THREAT_AND_CAPABILITY_MATRIX.md",
+      "anchor": "## Assurance and control levels",
+      "line": 26,
+      "rawSha256": "0A957AAB0DD3F01B6CA060228F08C13F74B1BEE33C39A1ACE4404F947DAECDF1",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/docs/architecture/MISSION_27_PART1C_THREAT_AND_CAPABILITY_MATRIX.md#L26"
+    },
+    {
+      "path": "src/customerFinancial/accountingExportContract.js",
+      "anchor": "const CAPABILITY = 'customer_financial.accounting.export'",
+      "line": 16,
+      "rawSha256": "63454EC380D69332D33404E7DEA5658EF358989B3969322774FF29E130135CD7",
+      "url": "https://github.com/joshvannais/NorthStar/blob/6dab356c9fb4eb798df08a4292148ff7c709c809/src/customerFinancial/accountingExportContract.js#L16"
+    }
+  ],
+  "inheritedSpecializedVocabularies": {
+    "automation": "Mission28 fixed matrix and Automation Center ROLE_CAPABILITIES named strings remain distinct from resource/action permissions; no alias conversion or new assignment/resolver is introduced.",
+    "financial": "Mission27 action-capability/assurance controls and exact customer_financial.* operation vocabulary retain accepted issuer/currentness/review/provider/effect guards. They are not converted to settings or organization capability grants.",
+    "preservation": "All earlier contract/runtime bytes remain unchanged. Complete matrix vocabulary here means the inherited auth/permissions.js matrix, not a merger or claim of completeness across every specialized capability namespace."
+  },
+  "separation": {
+    "entitlement": "Current subscription/onboarding gates remain upstream and in authoritative SQL for lifecycle preview/commit; a static capability never supplies commercial entitlement.",
+    "permission": "Exact inherited owner/admin/member/viewer matrix remains unchanged. Extra owner/admin location-router restrictions are mandatory even for settings.read.",
+    "assurance": "Existing individual account verification, cookie/session and CSRF checks remain; this slice introduces no SSO/MFA assurance policy or premium-only security.",
+    "scope": "Company context, legacy profile-office reference and canonical location identity are distinct. A descriptor carries no trusted actor/company/location data. Every request revalidates its own current authority.",
+    "ownership": "Administrative selection/lifecycle does not filter, adopt, transfer or reassign historical workforce/jobs/customers/financial ownership. Same-company location succession confers no access.",
+    "currentness": "Read-only context is an MVCC snapshot, not a reservation or cancellation of concurrent work. Commit retains fresh locked authority/recomputation, CAS and exact idempotent recovery."
+  },
+  "rejection": {
+    "strictOwnDataRecords": true,
+    "canonicalIdentityNotUrlRouter": true,
+    "actionNullRequiredForNonLifecycle": true,
+    "unknownVersionOperationCapabilityScopeRole": "explicit EnterpriseCapabilityError",
+    "fuzzyWildcardAliasOrAmbiguous": "denied without normalization",
+    "matrixDrift": "all public description APIs fail closed with enterprise_capability_matrix_changed; never silently expand v1",
+    "omittedNullUndefinedExtraAccessorSymbolInherited": "denied where not exactly specified; null action is explicit only on the five non-lifecycle operations"
+  },
+  "compatibility": {
+    "newPersistence": false,
+    "newMountedEndpoint": false,
+    "authMatrixChanged": false,
+    "newPermissionVocabulary": false,
+    "newRolesOrAssignments": false,
+    "migrations": {
+      "count": 286,
+      "latest": 290,
+      "next291Absent": true,
+      "allInheritedBytesProtected": true
+    },
+    "historicalArchitectureSnapshots": 12,
+    "rollback": "Pure unused requirements module and tests/docs only; inherited running authority and SQL remain unchanged. No data rollback, migration downgrade or disaster restore is asserted."
+  },
+  "proof": {
+    "unit": "Direct actual-module exact mapping, vocabulary, malformed/ambiguous input, immutability, compatibility-drift and no-grant cases.",
+    "actualSqlHttp": "New isolated role-separated real canonical fixture verifies all286 checksums, four current roles, denied catalogue access despite static settings.read, foreign history, both read-only POST CSRF denials with positive controls, lifecycle CSRF/body/review denial, revocation and positive recovery; both tenant histories are scoped READ ONLY, nonempty and exact unchanged.",
+    "retained": "Applicable accepted context, location lifecycle, UI controller, identity, account/fixed-role and workforce regression gates remain. No new UI/browser/restart/provider/private-production test is claimed for this pure contract slice.",
+    "independent": "Pending new full-history exact-head whole-scope root audit. Writer proof is never independent; every SHA change invalidates prior source acceptance."
+  },
+  "exclusions": [
+    "2B custom-role persistence/lifecycle",
+    "2C assignment resolution",
+    "2D delegation",
+    "2E SSO/MFA provider policy/setup",
+    "later region/franchise/report/branding/API features",
+    "new role or wildcard/fuzzy grants",
+    "implicit legacy adoption or historical record reassignment",
+    "provider/live/real recipients/messages/money/destructive production",
+    "founder visual/manual AT/physical devices/professional/legal/restore approval"
+  ],
+  "release1F": {
+    "source": "3358a0d240d8285926703cafaaddebdd4a65f4dd",
+    "main": "6dab356c9fb4eb798df08a4292148ff7c709c809",
+    "pr": "https://github.com/joshvannais/NorthStar/pull/620",
+    "sourceAuditSha256": "EEA25D404FAB16399346D4C0E4CF3867657C9316BC8280D44AA5FEFD7985468F",
+    "terminalCheckpointSha256": "97122389F0E5B3F5219E7F5AF70B5EA108AD9E8823F4F1FFDD9F2F5C4B628E9E",
+    "finalLedgerSha256": "AA0D8F8300EB49A087029654CB4B67C8A1F98F9B3486C2077F8EC72CC6E41703",
+    "soleAutomaticDeployment": "a5633d66-8b0e-4750-b571-6310a0227c16",
+    "image": "sha256:7ca32d1dcc03937158bdef7f256ae72cddf1afd667ad10a8f7c4ee0a9343298e",
+    "productionMigrationHistory": "286/286 exact through290/no291; bounded read-only release verification and immediate verified SSH remote/local cleanup",
+    "backupId": "e63a6b82-65b4-48f9-a9a2-a6fa8cf17c22",
+    "externalSnapshotId": "vs_1795893364662_rmd0xu7oyao7lnfm",
+    "backupBoundary": "Confirmed before older copy rotated; one retained READY500MB; restore/workflow completion unclaimed"
+  },
+  "limits": [
+    "Six older baseline-reproduced full-parity failures and one older unchanged static demo-regex failure remain unclaimed passing.",
+    "The broadened2A regression includes unchanged M27 Part1C latest-migration assertion at line160: expects272 but inherited source is290. Root independently reproduced6PASS/1FAIL on clean canonical6dab; this baseline failure is preserved, not counted green or corrected by2A.",
+    "Empty hosted checks are not green CI.",
+    "Original superseded1E-v7 writer log bytes remain unavailable; no new proof depends on them.",
+    "Missions21-28/30/31/33 retain their established ownership; completeMission28all14parts66slices remains frozen."
+  ]
+}

@@ -234,10 +234,59 @@ actualPostgres('Mission29 2B actual canonical custom-role SQL/HTTP boundaries', 
     }
     expect([await rows(a), await rows(b)]).toEqual(before);
   });
-  test.each(['default', 'foreign-key', 'check', 'partial-unique', 'policy', 'trigger', 'function'])('readiness rejects actual %s definition drift and clean source still recovers', async kind => {
+  test('live catalog and documented17/18 catalog representations retain exact NOT NULL, enforcement and structural checks', async () => {
+    const authority = require('../../src/enterprise/customRoleDatabaseAuthority');
+    const before = [await rows(a), await rows(b)], client = await fixture.owner.connect();
+    try {
+      const live = await authority.readConstraintCatalogue(client);
+      expect([17, 18]).toContain(Math.floor(live.serverVersion / 10000));
+      expect(() => authority.verifyConstraintCatalogue(live)).not.toThrow();
+      const required = (await client.query('SELECT attname FROM pg_attribute WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped AND attnotnull ORDER BY attnum', [TABLE])).rows.map(row => row.attname);
+      expect(required).toHaveLength(19); expect(required).toContain('reason'); expect(required).not.toContain('previous_id'); expect(required).not.toContain('previous_digest');
+      const structural = live.constraints.filter(row => row.contype !== 'n'); expect(structural).toHaveLength(20);
+      const pg17 = { serverVersion: 170010, constraints: structural.map(row => ({ ...clone(row), conenforced: null, conperiod: null })) };
+      // Controlled catalog metadata, not PostgreSQL18 server execution or SQL-response mocks.
+      // https://www.postgresql.org/docs/18/catalog-pg-constraint.html
+      const pg18 = { serverVersion: 180006, constraints: [
+        ...structural.map(row => ({ ...clone(row), conenforced: true, conperiod: false })),
+        ...required.map(name => ({ contype: 'n', convalidated: true, condeferrable: false, condeferred: false,
+          conenforced: true, conperiod: false, expression: null, target: null, target_columns: [], columns: [name] })),
+      ] };
+      expect(pg17.constraints).toHaveLength(20); expect(pg18.constraints).toHaveLength(39);
+      expect(() => authority.verifyConstraintCatalogue(pg17)).not.toThrow();
+      expect(() => authority.verifyConstraintCatalogue(pg18)).not.toThrow();
+      const deny = (source, mutate) => { const changed = clone(source); mutate(changed); expect(() => authority.verifyConstraintCatalogue(changed)).toThrow(/Role definition/); };
+      deny(pg18, value => { value.constraints.pop(); });
+      deny(pg18, value => { value.constraints.push(clone(value.constraints.at(-1))); });
+      for (const name of ['previous_id', 'unknown_column']) deny(pg18, value => { value.constraints.at(-1).columns = [name]; });
+      deny(pg18, value => { value.constraints.at(-1).columns = ['digest', 'reason']; });
+      deny(pg18, value => { value.constraints.at(-1).expression = '(digest IS NOT NULL)'; });
+      deny(pg18, value => { value.constraints.at(-1).target = 'organizations'; });
+      deny(pg18, value => { value.constraints.at(-1).target_columns = ['id']; });
+      for (const type of ['n', 'c', 'f', 'p', 'u']) {
+        for (const [field, invalid] of [['conenforced', false], ['conenforced', null], ['conperiod', true], ['conperiod', null], ['convalidated', false], ['condeferrable', true], ['condeferred', true]]) {
+          deny(pg18, value => { value.constraints.find(row => row.contype === type)[field] = invalid; });
+        }
+        deny(pg18, value => { delete value.constraints.find(row => row.contype === type).conenforced; });
+      }
+      for (const source of [pg17, pg18]) {
+        deny(source, value => { value.constraints.find(row => row.contype === 'c').expression = '(revision >= 0)'; });
+        deny(source, value => { value.constraints.find(row => row.contype === 'f').target_columns = ['role_id']; });
+        deny(source, value => { value.constraints.find(row => row.contype === 'p').contype = 'x'; });
+        deny(source, value => { value.constraints.splice(value.constraints.findIndex(row => row.contype === 'c'), 1); });
+      }
+      deny(pg17, value => { value.constraints.push(clone(pg18.constraints.at(-1))); });
+      deny(pg17, value => { value.constraints[0].conenforced = true; });
+      for (const serverVersion of [null, undefined, '180006', 180006.5, 0]) deny(pg18, value => { value.serverVersion = serverVersion; });
+      expect(() => authority.verifyConstraintCatalogue({ serverVersion: 180006, constraints: [] })).toThrow(/Role definition/);
+    } finally { client.release(); }
+    expect([await rows(a), await rows(b)]).toEqual(before);
+  });
+  test.each(['not-null', 'default', 'foreign-key', 'check', 'partial-unique', 'policy', 'trigger', 'function'])('readiness rejects actual %s definition drift and clean source still recovers', async kind => {
     const before = [await rows(a), await rows(b)], client = await fixture.owner.connect();
     try {
       await client.query('BEGIN');
+      if (kind === 'not-null') await client.query('ALTER TABLE ' + TABLE + ' ALTER COLUMN reason DROP NOT NULL');
       if (kind === 'default') await client.query('ALTER TABLE ' + TABLE + " ALTER COLUMN recorded_at SET DEFAULT now()");
       if (kind === 'foreign-key') {
         const constraint = (await client.query("SELECT conname FROM pg_constraint WHERE conrelid=$1::regclass AND contype='f' AND confrelid=$1::regclass", [TABLE])).rows[0].conname;

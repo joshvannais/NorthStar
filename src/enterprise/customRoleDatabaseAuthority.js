@@ -53,6 +53,51 @@ function sourceBodies() {
   if (result.size !== Object.keys(SIGNATURES).length) throw new Error('Role definition function source manifest is incomplete');
   return result;
 }
+async function readConstraintCatalogue(client) {
+  const serverVersion = Number((await client.query("SELECT current_setting('server_version_num') AS version")).rows[0].version);
+  // JSON field extraction keeps this query valid on 17, whose catalog has neither field.
+  const constraints = (await client.query(`SELECT c.contype,c.convalidated,c.condeferrable,c.condeferred,
+    (to_jsonb(c)->>'conenforced')::BOOLEAN AS conenforced,(to_jsonb(c)->>'conperiod')::BOOLEAN AS conperiod,
+    pg_get_expr(c.conbin,c.conrelid) AS expression,c.confupdtype,c.confdeltype,c.confmatchtype,
+    CASE WHEN c.contype='f' THEN c.confrelid::regclass::TEXT ELSE NULL END AS target,
+    ARRAY(SELECT a.attname::TEXT FROM unnest(c.conkey) WITH ORDINALITY k(n,ordinal)
+      JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.n ORDER BY k.ordinal) AS columns,
+    ARRAY(SELECT a.attname::TEXT FROM unnest(c.confkey) WITH ORDINALITY k(n,ordinal)
+      JOIN pg_attribute a ON a.attrelid=c.confrelid AND a.attnum=k.n ORDER BY k.ordinal) AS target_columns
+    FROM pg_constraint c WHERE c.conrelid='${TABLE}'::regclass`)).rows;
+  return { serverVersion, constraints };
+}
+function verifyConstraintCatalogue({ serverVersion, constraints }) {
+  if (!Number.isInteger(serverVersion) || serverVersion < 100000 || !Array.isArray(constraints)) {
+    throw new Error('Role definition constraint catalog version is invalid');
+  }
+  const modern = serverVersion >= 180000;
+  const structural = constraints.filter(row => row.contype !== 'n');
+  if (structural.length !== CHECKS.length + 7 || structural.filter(row => row.contype === 'f').length !== 2 ||
+      structural.filter(row => row.contype === 'p').length !== 1 || structural.filter(row => row.contype === 'u').length !== 4 ||
+      structural.filter(row => row.contype === 'c').length !== CHECKS.length ||
+      constraints.some(row => row.convalidated !== true || row.condeferrable !== false || row.condeferred !== false ||
+        (modern ? row.conenforced !== true || row.conperiod !== false : row.conenforced !== null || row.conperiod !== null))) {
+    throw new Error('Role definition scope constraints are invalid');
+  }
+  // 18 additionally records each table NOT NULL in pg_constraint. The independent
+  // pg_attribute check below remains mandatory; these rows must match it exactly.
+  const notNull = constraints.filter(row => row.contype === 'n');
+  const expectedNotNull = modern ? COLUMNS.filter(column => column[2]).map(column => [column[0]]) : [];
+  if (JSON.stringify(SORTED(notNull.map(row => row.columns))) !== JSON.stringify(SORTED(expectedNotNull)) ||
+      notNull.some(row => row.expression !== null || row.target !== null || !Array.isArray(row.target_columns) || row.target_columns.length !== 0)) {
+    throw new Error('Role definition NOT NULL constraints differ from their contract');
+  }
+  const foreignKey = row => [row.columns,row.target,row.target_columns,row.confupdtype,row.confdeltype,row.confmatchtype,row.condeferred];
+  const expectedForeignKeys = [
+    [['organization_id'],'organizations',['id'],'a','r','s',false],
+    [['organization_id','role_id','previous_id'],'canonical_enterprise_role_revisions_v1',['organization_id','role_id','id'],'a','a','s',false],
+  ];
+  if (JSON.stringify(SORTED(structural.filter(row => row.contype === 'f').map(foreignKey))) !== JSON.stringify(SORTED(expectedForeignKeys)) ||
+      JSON.stringify(structural.filter(row => row.contype === 'c').map(row => row.expression).sort()) !== JSON.stringify([...CHECKS].sort())) {
+    throw new Error('Role definition scoped FK/CHECK definitions differ from their contract');
+  }
+}
 async function grantAndVerify(client, runtimeRole) {
   const present = (await client.query(`SELECT to_regclass('${TABLE}') AS relation,
     EXISTS(SELECT 1 FROM public._migrations WHERE filename='291_enterprise_custom_role_lifecycle_v1.sql') AS applied`)).rows[0];
@@ -105,25 +150,7 @@ async function grantAndVerify(client, runtimeRole) {
       JSON.stringify(SORTED(indexes.map(indexDefinition))) !== JSON.stringify(SORTED(expectedIndexes))) {
     throw new Error('Role definition revision/request uniqueness is invalid');
   }
-  const constraints = (await client.query(`SELECT c.contype,c.convalidated,c.condeferrable,c.condeferred,
-    pg_get_expr(c.conbin,c.conrelid) AS expression,c.confupdtype,c.confdeltype,c.confmatchtype,
-    CASE WHEN c.contype='f' THEN c.confrelid::regclass::TEXT ELSE NULL END AS target,
-    ARRAY(SELECT a.attname::TEXT FROM unnest(c.conkey) WITH ORDINALITY k(n,ordinal)
-      JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.n ORDER BY k.ordinal) AS columns,
-    ARRAY(SELECT a.attname::TEXT FROM unnest(c.confkey) WITH ORDINALITY k(n,ordinal)
-      JOIN pg_attribute a ON a.attrelid=c.confrelid AND a.attnum=k.n ORDER BY k.ordinal) AS target_columns
-    FROM pg_constraint c WHERE c.conrelid='${TABLE}'::regclass`)).rows;
-  if (constraints.filter(row => row.contype === 'f').length !== 2 || constraints.filter(row => row.contype === 'p').length !== 1 ||
-      constraints.filter(row => row.contype === 'u').length !== 4 || constraints.length !== CHECKS.length + 7 || constraints.some(row => !row.convalidated || row.condeferrable || row.condeferred)) throw new Error('Role definition scope constraints are invalid');
-  const foreignKey = row => [row.columns,row.target,row.target_columns,row.confupdtype,row.confdeltype,row.confmatchtype,row.condeferred];
-  const expectedForeignKeys = [
-    [['organization_id'],'organizations',['id'],'a','r','s',false],
-    [['organization_id','role_id','previous_id'],'canonical_enterprise_role_revisions_v1',['organization_id','role_id','id'],'a','a','s',false],
-  ];
-  if (JSON.stringify(SORTED(constraints.filter(row => row.contype === 'f').map(foreignKey))) !== JSON.stringify(SORTED(expectedForeignKeys)) ||
-      JSON.stringify(constraints.filter(row => row.contype === 'c').map(row => row.expression).sort()) !== JSON.stringify([...CHECKS].sort())) {
-    throw new Error('Role definition scoped FK/CHECK definitions differ from their contract');
-  }
+  verifyConstraintCatalogue(await readConstraintCatalogue(client));
   const functions = (await client.query(`SELECT p.oid,p.proname,p.prosrc,p.prosecdef,p.provolatile,p.proconfig,p.pronargdefaults,
     oidvectortypes(p.proargtypes) AS arguments,format_type(p.prorettype,NULL) AS return_type,
     pg_get_userbyid(p.proowner) AS owner,p.oid::regprocedure::text AS identity
@@ -161,4 +188,4 @@ async function grantAndVerify(client, runtimeRole) {
   if (acl.runtime || acl.public) throw new Error('Role definition storage grants are not withheld');
 }
 
-module.exports = { grantAndVerify };
+module.exports = { grantAndVerify, readConstraintCatalogue, verifyConstraintCatalogue };

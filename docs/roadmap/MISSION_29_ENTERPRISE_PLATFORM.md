@@ -52,6 +52,8 @@ The unchanged M27 Part1C line160 expected-latest272 assertion was6PASS/1FAIL aga
 
 ## Operating boundaries
 
+The prior2B daac26c5 candidate was independently rejected for P1 M29-2B-PG18-001, a PostgreSQL18 NOT NULL catalog compatibility defect. Corrected readiness separates exact structural and NOT NULL inventories while preserving nullability/security/drift checks. Actual local SQL/HTTP is PostgreSQL17; controlled documented18 catalog cases are not actual new291 PostgreSQL18 execution. A NEW whole-scope independent exact-head audit/release remains pending; no2B acceptance or2C work is claimed.
+
 One implementation writer and a separate independent auditor/release owner proceed serially. Writer validation is not independent proof; every SHA change requires a new complete fresh isolated full-history exact-head audit. Normal GitHub review, confirmed backup/standing automatic rotation, guarded normal merge, exactly one automatic deployment and bounded read-only production verification remain release gates.
 
 Entitlement, current actor permission and record scope remain distinct. Organizations, offices, worker locations, brands and franchise relationships confer no implicit cross-company access. Existing canonical authorities and individual-account security remain intact. No provider/recipient/money/destructive-production/secret/TLS/legal/founder-approval authority is added. Physical/manual/provider/private-production/professional/restore evidence remains separate.

@@ -437,6 +437,17 @@
     ],
     "privateHelpersAndDirectDml": "Denied to runtime and PUBLIC; FORCE-RLS is company-scoped and client GUC is never authentication",
     "readiness": "Separate migration owner/NOBYPASSRLS runtime; exact21 columns/defaults,13CHECKs,2 scoped FKs,6 index definitions/predicates/order/opclasses, policy/FORCE-RLS, immutable trigger and14 function signatures/bodies/owners/security/search_path; accepted2A catalogue equality and exact entrypoint ACLs",
+    "catalogCompatibility": {
+      "structuralConstraints": 20,
+      "notNullColumns": 19,
+      "postgres17": "Independent pg_attribute exact nullability plus20 structural pg_constraint rows;18-only enforcement/period fields absent",
+      "postgres18": "Same20 structural rows plus exactly19 single-column NOT NULL rows matching declared required columns; all rows validated/enforced/nondeferrable/nondeferred and non-periodic; no missing/duplicate/foreign/nullable-column NOT NULL rows",
+      "query": "JSON field extraction reads optional conenforced/conperiod without referencing unavailable17 columns; exact column/default/FK/CHECK/index/security validation remains",
+      "sources": [
+        "https://www.postgresql.org/docs/18/release-18.html",
+        "https://www.postgresql.org/docs/18/catalog-pg-constraint.html"
+      ]
+    },
     "rollout": "Fresh287 or explicit286→287 upgrade, no backfill/adoption/rewriting prior auth or operational records; required fresh production backup belongs to root release lane",
     "rollback": "An already applied291 absent from supplied old286 inventory must fail closed before mutation/startup. Recover with current source and a fresh normally protected runtime pool/process; never drop immutable history or promise an old-image/permissive fallback/restore"
   },
@@ -456,6 +467,7 @@
     "actualUpgrade": "Old286 source with nonempty seven-table stored ownership per company and old2+2 location chains; genuine canonical process applies291; new role3+3 histories; fresh protected missing291 denial/recovery and second genuine canonical process preserve exact nonempty rows/cookies/checksums",
     "direct": "Exact contract/list/schema/version/reserved-label/immutability/unknown/fuzzy/self-assignment denial with ordinary controls",
     "realAuthority": "Actual restricted-role SQL/canonical HTTP, nonempty3+3 histories/known IDs, current owner/admin matrix, core-security subscription independence, explicit active→draft/review/activation/revocation, CAS/idempotency/current source and same-actor other-session denial, real blocking-fence downgrade/revocation/expiry, raw aliases, directSQL and catalog drift",
+    "catalogProvenance": "Actual local PostgreSQL17 catalog/readiness and NOT NULL drift, plus explicitly controlled documented17/18 metadata representations through the actual validator. Controlled representation is not PostgreSQL18 server execution; actual new291 PostgreSQL18 execution remains unavailable.",
     "fixtureProvenance": "Existing1F genuine-Jest child/nonce/PID/source/DB guard is reused unchanged. Fixture-v1 estimates prove stored ownership/currency/amount only, not a valid financial calculation, report or executed operating workflow.",
     "artifactBoundary": "Writer-only isolated fictional proof. New immutable final exact-byte reports/logs/source bindings and zero-resource/normal-stop receipts remain outside product; entirely NEW independent root whole-scope audit is still required.",
     "noNewBrowserOrPhysicalClaims": true
@@ -582,6 +594,7 @@
     "provider/live/recipients/messages/money/destructive production/TLS/secrets/legal/founder approval"
   ],
   "preservedLimits": [
+    "Prior daac26c5 source was independently rejected for P1 M29-2B-PG18-001:20-total-row catalog assumption denied documented valid18 NOT NULL rows. Prior17 passes do not establish18 compatibility; corrected source requires a NEW complete independent exact-head audit.",
     "M27 Part1C unchanged latest272 assertion had6PASS/1FAIL at baseline290; candidate with authorized291 still has that historical expected272 assertion and now receives291. Neither aggregate is green or identical received text.",
     "Six older baseline full-parity failures and older static demo-regex failure stay separately unclaimed passing.",
     "Original superseded1E-v7 raw writer log bytes stay unavailable.",

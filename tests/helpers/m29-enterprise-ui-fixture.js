@@ -75,7 +75,7 @@ async function createEnterpriseUiFixture() {
       let profile;
       if (!options.organizationId) {
         profile = canonicalFenceProfile({ companyName: label });
-        profile.headquarters = { additionalOffices: [{ id: 'Office.Legacy', name: 'Profile office · 北 🌲' }] };
+        profile.headquarters = { additionalOffices: options.offices || [{ id: 'Office.Legacy', name: 'Profile office · 北 🌲' }] };
         await require('../../src/services/organizationAuthority').putBusinessProfile(owner, { organizationId, userId, expectedVersion: null, profile });
       }
       const session = await provisionDurableSession(owner, { organizationId, userId, role: options.role || 'owner' });
@@ -94,8 +94,8 @@ async function createEnterpriseUiFixture() {
       const preview = await json(actorValue, '/api/enterprise/locations/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); assert.equal(preview.status, 200);
       const committed = await json(actorValue, '/api/enterprise/locations/commit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ ...body, review: { ...preview.body.data.review, confirmed: true } }) }); assert.equal(committed.status, 201); return committed.body.data.receipt;
     }
-    async function location(actorValue, label) {
-      const created = await transition(actorValue, 'create', crypto.randomUUID(), { id: null, revision: 0, digest: null }, { name: label, address: null });
+    async function location(actorValue, label, address = null, locationId = crypto.randomUUID()) {
+      const created = await transition(actorValue, 'create', locationId, { id: null, revision: 0, digest: null }, { name: label, address });
       return transition(actorValue, 'activate', created.locationId, created.pin, {});
     }
     function transportFault(url, mode) {

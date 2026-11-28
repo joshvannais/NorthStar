@@ -109,6 +109,39 @@
     return choice.kind === 'canonical' ? { path: '/api/enterprise/context/resolve-canonical', body: { contract: CANONICAL, binding: choice.binding, location: { reference: choice.reference, pin: choice.pin } } } :
       { path: '/api/enterprise/context/resolve', body: { contract: CONTEXT, binding: choice.binding, location: choice.reference } };
   }
+  // Presentation only: retain raw server labels/references for all matching.
+  // Codes derive from identity, never display order or a name-uniqueness rule.
+  function presentChoices(choices) {
+    function visibleName(value) { return value.normalize('NFC').replace(/\s+/gu, ' ').trim().toLowerCase(); }
+    var names = new Map(), codes = new Map();
+    var entries = choices.map(function (choice) {
+      var full = choice.kind === 'canonical' ? choice.reference.id : choice.reference.locationKey;
+      var code = full.length > 18 ? full.slice(0, 8) + '…' + full.slice(-8) : full;
+      var nameKey = choice.kind + '\u0000' + visibleName(choice.label);
+      var codeKey = choice.kind + '\u0000' + code;
+      names.set(nameKey, (names.get(nameKey) || 0) + 1);
+      if (!codes.has(codeKey)) codes.set(codeKey, new Set()); codes.get(codeKey).add(full);
+      return { choice: choice, full: full, short: code, nameKey: nameKey, codeKey: codeKey };
+    });
+    var displayed = new Set(), conflictingKinds = new Set();
+    entries.forEach(function (entry) {
+      entry.code = codes.get(entry.codeKey).size > 1 ? entry.full : entry.short;
+      entry.disambiguated = names.get(entry.nameKey) > 1;
+      var label = entry.disambiguated ? entry.code + ' · ' + entry.choice.label : entry.choice.label;
+      var key = entry.choice.kind + '\u0000' + visibleName(label);
+      if (displayed.has(key)) conflictingKinds.add(entry.choice.kind); displayed.add(key);
+    });
+    return Object.freeze(entries.map(function (entry) {
+      // A literal name may itself resemble a decorated option. In that rare
+      // case prefix every shown choice in its group; unique codes are then an
+      // unambiguous delimiter before the unchanged raw label.
+      var disambiguated = entry.disambiguated || conflictingKinds.has(entry.choice.kind);
+      return Object.freeze({ key: entry.choice.key, kind: entry.choice.kind, rawLabel: entry.choice.label,
+        label: disambiguated ? entry.code + ' · ' + entry.choice.label : entry.choice.label,
+        referenceCode: entry.code, fullReference: entry.full, disambiguated: disambiguated,
+        expanded: disambiguated && entry.code !== entry.short });
+    }));
+  }
   function matchesChoice(a, b) { return Boolean(a && b && a.key === b.key && a.label === b.label && a.binding === b.binding && same(a.pin, b.pin)); }
   function historyRows(raw, choice, before) {
     var data = own(raw, ['history', 'total', 'nextBeforeRevision']), total = integer(data.total, 1);
@@ -246,7 +279,8 @@
     var select = element('select'); select.id = 'locationContextSelect'; select.setAttribute('aria-describedby', 'locationContextStatus locationContextNote');
     var reset = element('button', 'Clear selection', 'location-context-button'); reset.type = 'button';
     var history = element('button', 'View location history', 'location-context-button'); history.type = 'button'; history.hidden = true;
-    var selectedLabel = element('p', '', 'location-context-selected'), checked = element('p', '', 'location-context-note');
+    var selectedLabel = element('p', '', 'location-context-selected'), selectedReference = element('p', '', 'location-context-reference'), checked = element('p', '', 'location-context-note');
+    var fullChoices = element('div', '', 'location-context-full-choices'); fullChoices.hidden = true;
     var availability = element('p', '', 'location-context-note');
     var links = element('div', '', 'location-context-links');
     [['Business Profile offices', '/dashboard/business-profile?section=headquarters#section-headquarters'], ['Company settings', '/dashboard/settings']].forEach(function (item) { var link = element('a', item[0]); link.href = item[1]; links.append(link); });
@@ -254,7 +288,7 @@
     var historyTitle = element('h3', 'Location history'), historyCount = element('p', '', 'location-context-note'), historyList = element('ol'); historyTitle.tabIndex = -1;
     var older = element('button', 'Older revisions', 'location-context-button'); older.type = 'button'; older.hidden = true;
     historyArea.append(historyTitle, historyCount, historyList, older); controls.append(label, select, reset, history);
-    section.append(top, note, status, controls, availability, selectedLabel, checked, links, historyArea);
+    section.append(top, note, status, controls, fullChoices, availability, selectedLabel, selectedReference, checked, links, historyArea);
     main.insertBefore(section, main.firstChild);
     // These controls own only this review. Do not dirty a surrounding editor.
     ['input', 'change'].forEach(function (name) { section.addEventListener(name, function (event) { event.stopPropagation(); }); });
@@ -269,7 +303,8 @@
       var pending = ['loading', 'selecting', 'history-loading'].indexOf(state.phase) >= 0;
       section.dataset.state = state.phase; section.setAttribute('aria-busy', String(pending));
       select.disabled = pending || !state.context; reset.disabled = !state.selected && !pending; history.hidden = !state.selected || state.selected.kind !== 'canonical' || ['owner', 'admin'].indexOf(state.context.identity.role) < 0;
-      selectedLabel.textContent = ''; checked.textContent = ''; availability.textContent = ''; historyArea.hidden = true; historyList.replaceChildren(); historyCount.textContent = ''; older.hidden = true; historyCursor = null;
+      selectedLabel.textContent = ''; selectedReference.textContent = ''; fullChoices.replaceChildren(); fullChoices.hidden = true;
+      checked.textContent = ''; availability.textContent = ''; historyArea.hidden = true; historyList.replaceChildren(); historyCount.textContent = ''; older.hidden = true; historyCursor = null;
       select.replaceChildren(); optionKeys = [];
       var placeholder = element('option', pending ? 'Checking locations…' : 'Choose a location'); placeholder.value = ''; select.append(placeholder);
       identityLabel.textContent = 'Company workspace';
@@ -278,19 +313,34 @@
           state.phase === 'unavailable' ? 'Locations could not be verified. Refresh locations to try again. Reload this page if your account access changed.' :
             state.phase === 'idle' ? 'Location context was cleared. Refresh locations to continue.' : 'Locations checked. Selection applies only to this page’s administrative review.';
       if (state.context) {
+        var presentation = presentChoices(state.context.choices);
         var account = session.getAccount(); if (account && account.organization && typeof account.organization.name === 'string') identityLabel.textContent = account.organization.name.slice(0, 500) || 'Company workspace';
         ['canonical', 'legacy'].forEach(function (kind) {
           var group = element('optgroup'); group.label = kind === 'canonical' ? 'Registered locations' : 'Business Profile offices';
-          state.context.choices.filter(function (choice) { return choice.kind === kind; }).forEach(function (choice) {
+          presentation.filter(function (choice) { return choice.kind === kind; }).forEach(function (choice) {
             var option = element('option', choice.label); option.value = String(optionKeys.length); optionKeys.push(choice.key); option.selected = Boolean(state.selected && state.selected.key === choice.key); group.append(option);
           }); if (group.children.length) select.append(group);
         });
+        var expanded = presentation.filter(function (choice) { return choice.expanded; });
+        if (expanded.length) {
+          fullChoices.hidden = false;
+          fullChoices.append(element('p', 'Some references are long. These wrapped choices show each full reference before you select it.', 'location-context-note'));
+          expanded.forEach(function (choice) {
+            var button = element('button', '', 'location-context-button location-context-full-choice'); button.type = 'button';
+            button.append(element('span', (choice.kind === 'canonical' ? 'Registered location · ' : 'Profile office · ') + choice.fullReference, 'location-context-reference'), element('span', choice.rawLabel));
+            button.addEventListener('click', function () { chooseKey(choice.key); }); fullChoices.append(button);
+          });
+        }
         availability.textContent = state.context.canonicalTotal === 0 ? 'No active registered locations. Existing Business Profile offices remain separate and available for reference review.' :
           state.context.truncated ? 'Showing ' + state.context.canonicalShown + ' of ' + state.context.canonicalTotal + ' active registered locations. This list is partial; no other location is selected.' :
             state.context.canonicalTotal + ' active registered location' + (state.context.canonicalTotal === 1 ? '' : 's') + '. Profile offices remain separate references.';
         checked.textContent = 'Last checked ' + new Date(state.context.observedAt).toLocaleString() + '. Refresh to check for changes.';
       }
-      if (state.selected) selectedLabel.textContent = (state.selected.kind === 'canonical' ? 'Registered location: ' : 'Profile office reference: ') + state.selected.label;
+      if (state.selected) {
+        var selectedPresentation = presentation.find(function (choice) { return choice.key === state.selected.key; });
+        selectedLabel.textContent = (state.selected.kind === 'canonical' ? 'Registered location: ' : 'Profile office reference: ') + selectedPresentation.label;
+        if (selectedPresentation.disambiguated) selectedReference.textContent = 'Full reference: ' + selectedPresentation.fullReference;
+      }
       if (state.history) {
         historyArea.hidden = false; historyCount.textContent = 'Showing ' + state.history.rows.length + ' of ' + state.history.total + ' immutable revisions.';
         state.history.rows.forEach(function (row) {
@@ -306,7 +356,8 @@
       return controller.load();
     }
     function clear() { focusAfterSelection = focusAfterHistory = false; return controller.reset(); }
-    select.addEventListener('change', function () { var key = optionKeys[Number(select.value)]; if (select.value === '' || !key) return clear(); focusAfterSelection = true; controller.select(key); });
+    function chooseKey(key) { focusAfterSelection = true; controller.select(key); }
+    select.addEventListener('change', function () { var key = optionKeys[Number(select.value)]; if (select.value === '' || !key) return clear(); chooseKey(key); });
     reset.addEventListener('click', clear);
     refresh.addEventListener('click', function () { focusAfterSelection = focusAfterHistory = false; revalidate(); });
     history.addEventListener('click', function () { focusAfterHistory = true; controller.history(); }); older.addEventListener('click', function () { focusAfterHistory = true; controller.history(historyCursor); });
@@ -319,6 +370,6 @@
     Object.defineProperty(section, 'northstarLocationReview', { value: mounted });
     if (doc.visibilityState !== 'hidden') controller.load(); return mounted;
   }
-  return Object.freeze({ REQUEST_TIMEOUT_MS: REQUEST_TIMEOUT_MS, validateContext: validateContext, accountIdentity: accountIdentity, requestFor: requestFor,
+  return Object.freeze({ REQUEST_TIMEOUT_MS: REQUEST_TIMEOUT_MS, validateContext: validateContext, presentChoices: presentChoices, accountIdentity: accountIdentity, requestFor: requestFor,
     historyRows: historyRows, createController: createController, mount: mount });
 });

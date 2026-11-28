@@ -172,6 +172,68 @@ async function main() {
         record(viewport.name + ': actual Business Profile navigation resets page-local review without persisted preference');
       } finally { pendingReleases.forEach(release => release()); await context.close(); }
     }
+    // Real duplicate-name declarations and reference collisions: no response,
+    // repository or SQL mocks. Each viewport gets an isolated fictional actor.
+    for (const viewport of viewports) {
+      const keys = ['OfficeAA.middle-one.ZZZZZZZZ', 'OfficeAA.middle-two.ZZZZZZZZ'];
+      const actor = await fixture.actor('Fictional duplicate-name workspace', { offices: [...keys.map(id => ({ id, name: 'Headquarters' })), { id: 'Office.CafeA', name: 'Café office' }, { id: 'Office.CafeB', name: 'Cafe\u0301  office' }] });
+      const north = await fixture.location(actor, 'Shared registered name', '1 Fictional North Street'), south = await fixture.location(actor, 'Shared registered name', '99 Fictional South Street');
+      const prefix = crypto.randomUUID().slice(0, 8), collisionIds = [prefix + '-1111-4000-8000-000000001111', prefix + '-2222-4000-8000-000000001111'];
+      const longName = ('Same long registered name · 北 🌲 ' + '長い名前 '.repeat(18)).trim();
+      for (const id of collisionIds) await fixture.location(actor, longName, null, id);
+      await fixture.location(actor, 'Ordinary unique registered name');
+      const before = (await fixture.owner.query('SELECT count(*)::INTEGER AS count FROM public.canonical_enterprise_location_revisions_v1 WHERE organization_id=$1', [actor.organizationId])).rows[0].count;
+      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, colorScheme: viewport.colorScheme, reducedMotion: 'reduce', isMobile: Boolean(viewport.mobile), hasTouch: Boolean(viewport.mobile), serviceWorkers: 'block' });
+      try {
+        await context.route('**/*', route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
+        await cookies(context, actor); const page = await context.newPage(); page.setDefaultTimeout(15000); page.on('pageerror', error => errors.push({ viewport: viewport.name + '-duplicates', message: error.message }));
+        await page.goto(fixture.origin + '/dashboard', { waitUntil: 'domcontentloaded' }); await ready(page);
+        await pointer(page.getByRole('button', { name: 'Close quick start', exact: true }), viewport);
+        const region = page.locator('#northstar-location-context'), select = region.getByLabel('Location to review', { exact: true });
+        async function options(group) { return select.locator('optgroup[label="' + group + '"] option').evaluateAll(nodes => nodes.map(node => ({ value: node.value, text: node.textContent }))); }
+        const registered = await options('Registered locations'), duplicateOptions = registered.filter(row => row.text.endsWith(' · Shared registered name'));
+        assert.equal(duplicateOptions.length, 2); assert.equal(new Set(duplicateOptions.map(row => row.text)).size, 2);
+        for (const receipt of [north, south]) {
+          const option = duplicateOptions.find(row => row.text.startsWith(receipt.locationId.slice(0, 8) + '…' + receipt.locationId.slice(-8)));
+          assert(option); const resolved = page.waitForRequest(request => request.url().endsWith('/api/enterprise/context/resolve-canonical') && request.method() === 'POST');
+          await select.selectOption(option.value); assert.equal((await resolved).postDataJSON().location.reference.id, receipt.locationId); await selected(page);
+          assert.equal(await region.locator('.location-context-selected').textContent(), 'Registered location: ' + option.text);
+          assert.equal(await region.locator('p.location-context-reference').textContent(), 'Full reference: ' + receipt.locationId);
+          const actual = await fixture.json(actor, '/api/enterprise/locations/' + receipt.locationId + '/history');
+          assert.equal(actual.body.data.history[0].address, receipt === north ? '1 Fictional North Street' : '99 Fictional South Street');
+        }
+        record(viewport.name + ': actual same-name/different-address registered choices and selected scope distinguish exact API UUIDs');
+        assert(registered.some(row => row.text === 'Ordinary unique registered name'));
+        for (let index = 0; index < collisionIds.length; index++) {
+          const id = collisionIds[index], button = region.getByRole('button', { name: 'Registered location · ' + id + ' ' + longName, exact: true });
+          await button.scrollIntoViewIfNeeded(); assert.equal(await button.isVisible(), true);
+          const box = await button.boundingBox(); assert(box && box.width <= viewport.width && box.x >= -1 && box.x + box.width <= viewport.width + 1);
+          assert.equal(await button.evaluate(node => node.scrollWidth <= node.clientWidth + 1), true);
+          assert.equal(await button.locator('span').first().textContent(), 'Registered location · ' + id);
+          if (index) { await button.focus(); await page.keyboard.press('Enter'); } else await pointer(button, viewport);
+          await selected(page); assert.equal(await select.evaluate(node => node === document.activeElement), true);
+          assert.equal(await region.locator('.location-context-selected').textContent(), 'Registered location: ' + id + ' · ' + longName);
+        }
+        record(viewport.name + ': colliding UUID abbreviations fall back to visible wrapped full-reference native buttons with pointer/keyboard/focus');
+        const legacy = await options('Business Profile offices');
+        assert.equal(legacy.filter(row => row.text.endsWith(' · Headquarters')).length, 3);
+        for (const key of keys) {
+          const button = region.getByRole('button', { name: 'Profile office · ' + key + ' Headquarters', exact: true });
+          await button.scrollIntoViewIfNeeded(); assert.equal(await button.evaluate(node => node.scrollWidth <= node.clientWidth + 1), true);
+          const resolved = page.waitForRequest(request => request.url().endsWith('/api/enterprise/context/resolve') && request.method() === 'POST');
+          await pointer(button, viewport); assert.equal((await resolved).postDataJSON().location.locationKey, key); await selected(page);
+          assert.equal(await region.locator('.location-context-selected').textContent(), 'Profile office reference: ' + key + ' · Headquarters');
+        }
+        const equivalent = legacy.filter(row => /Office\.Cafe[AB] · /.test(row.text)); assert.equal(equivalent.length, 2); assert.equal(new Set(equivalent.map(row => row.text)).size, 2);
+        for (const option of equivalent) { await select.selectOption(option.value); await selected(page); assert.equal(await region.locator('.location-context-selected').textContent(), 'Profile office reference: ' + option.text); }
+        record(viewport.name + ': permitted duplicate office names and NFC/whitespace-equivalent names retain distinct raw legacy keys and labels');
+        const screenshot = viewport.name + '-duplicate-reference.png'; await region.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(output, screenshot), animations: 'disabled' }); screenshots.push(screenshot);
+        await pointer(region.getByRole('button', { name: 'Clear selection', exact: true }), viewport);
+        assert.equal(await region.locator('.location-context-selected').textContent(), ''); assert.equal(await region.locator('p.location-context-reference').textContent(), '');
+        const after = (await fixture.owner.query('SELECT count(*)::INTEGER AS count FROM public.canonical_enterprise_location_revisions_v1 WHERE organization_id=$1', [actor.organizationId])).rows[0].count;
+        assert.equal(after, before); record(viewport.name + ': unique ordinary name unchanged, duplicate review clears fully and appends no lifecycle history');
+      } finally { await context.close(); }
+    }
     // Empty state and loader recovery use additional isolated real accounts.
     const empty = await fixture.actor('Fictional empty registered workspace'), context = await browser.newContext();
     try {

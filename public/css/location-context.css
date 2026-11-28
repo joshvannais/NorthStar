@@ -14,6 +14,9 @@
 .northstar-location-context :is(button, select, a):focus-visible { outline: 3px solid var(--theme-text, #0f172a); outline-offset: 3px; }
 .northstar-location-context button:disabled, .northstar-location-context select:disabled { opacity: .65; cursor: default; }
 .location-context-selected { font-weight: 600; }
+.location-context-reference { font: 13px/1.5 ui-monospace, 'SFMono-Regular', Consolas, monospace; overflow-wrap: anywhere; word-break: break-word; }
+.location-context-full-choices { display: grid; gap: 8px; margin-top: 12px; }
+.northstar-location-context .location-context-full-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .location-context-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; }
 .location-context-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--theme-link, var(--brand-700, #6d5005)); text-decoration: underline; text-underline-offset: 3px; }
 .location-context-history { border-top: 1px solid var(--theme-border, #cbd5e1); margin-top: 14px; padding-top: 16px; }

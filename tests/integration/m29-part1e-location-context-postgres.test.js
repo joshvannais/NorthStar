@@ -33,6 +33,32 @@ actualPostgres('Mission29 1E actual canonical SQL/HTTP with the shipped UI contr
     try { await client.query('BEGIN READ ONLY'); await client.query("SELECT set_config('northstar.enterprise_company_id',$1,true)", [actor.organizationId]); return (await client.query('SELECT to_jsonb(r) AS value FROM public.canonical_enterprise_location_revisions_v1 r WHERE organization_id=$1 ORDER BY organization_revision', [actor.organizationId])).rows; }
     finally { await client.query('ROLLBACK'); client.release(); }
   }
+  test('actual reviewed duplicate-name locations with different addresses resolve exact distinct identities with presentation-only labels', async () => {
+    const north = await fixture.location(a, 'Shared registered name', '1 Fictional North Street'), south = await fixture.location(a, 'Shared registered name', '99 Fictional South Street');
+    const before = await ledger(a), h = await controller(a); await h.value.load();
+    const shown = ui.presentChoices(h.value.getState().context.choices), duplicates = shown.filter(row => row.rawLabel === 'Shared registered name');
+    expect(duplicates).toHaveLength(2); expect(new Set(duplicates.map(row => row.label)).size).toBe(2);
+    for (const receipt of [north, south]) {
+      await h.value.select('canonical:' + receipt.locationId); const state = h.value.getState();
+      expect(state.phase).toBe('selected'); expect(state.selected.reference.id).toBe(receipt.locationId); expect(state.selected.label).toBe('Shared registered name');
+      const history = await fixture.json(a, '/api/enterprise/locations/' + receipt.locationId + '/history');
+      expect(history.status).toBe(200); expect(history.body.data.history[0].address).toBe(receipt === north ? '1 Fictional North Street' : '99 Fictional South Street');
+    }
+    expect(await ledger(a)).toEqual(before); expect(fixture.outbound).toEqual([]);
+  });
+  test('actual colliding reference abbreviations and duplicate legacy office names retain exact raw selection and unchanged history', async () => {
+    const keys = ['OfficeAA.middle-one.ZZZZZZZZ', 'OfficeAA.middle-two.ZZZZZZZZ'], actor = await fixture.actor('Collision fixture', { offices: keys.map(id => ({ id, name: 'Headquarters' })) });
+    const ids = ['a4000000-1111-4000-8000-000000001111', 'a4000000-2222-4000-8000-000000001111'];
+    for (const id of ids) await fixture.location(actor, 'Shared registered name', null, id);
+    const before = await ledger(actor), h = await controller(actor); await h.value.load();
+    const shown = ui.presentChoices(h.value.getState().context.choices);
+    expect(shown.filter(row => row.kind === 'canonical').map(row => row.referenceCode).sort()).toEqual([...ids].sort());
+    expect(shown.filter(row => row.expanded)).toHaveLength(4);
+    for (const key of ['legacy:headquarters', ...keys.map(key => 'legacy:' + key), ...ids.map(id => 'canonical:' + id)]) {
+      await h.value.select(key); expect(h.value.getState().phase).toBe('selected'); expect(h.value.getState().selected.key).toBe(key);
+    }
+    expect(await ledger(actor)).toEqual(before);
+  });
   test('all286 exact migrations and separate runtime role remain; all three actual company page mounts and shared assets are served unchanged in identity', async () => {
     const history = (await fixture.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
     const source = fixture.db.loadMigrations(path.resolve(__dirname, '../../migrations'));

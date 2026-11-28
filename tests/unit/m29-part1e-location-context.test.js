@@ -33,6 +33,40 @@ function history() {
 }
 
 describe('Mission29 1E actual typed context and controller', () => {
+  test('ordinary unique names retain their raw label and cross-kind group names stay separate', () => {
+    const raw = context(); raw.canonicalContext.locations[0].label = 'Headquarters';
+    const choices = ui.validateContext(raw, account()).choices, shown = ui.presentChoices(choices);
+    expect(shown.map(row => row.label)).toEqual(choices.map(row => row.label));
+    expect(shown.every(row => !row.disambiguated)).toBe(true); expect(Object.isFrozen(shown)).toBe(true);
+  });
+  test.each(['exact', 'NFC', 'whitespace', 'case'])('duplicate %s display names get stable distinct identity codes without changing raw API values', variant => {
+    const raw = context(), rows = raw.canonicalContext.locations;
+    rows[0].label = variant === 'NFC' ? 'Café site' : 'Shared registered name';
+    rows[1].label = variant === 'NFC' ? 'Cafe\u0301 site' : variant === 'whitespace' ? 'Shared  registered\u00a0name' : variant === 'case' ? 'SHARED REGISTERED NAME' : rows[0].label;
+    const choices = ui.validateContext(raw, account()).choices, before = JSON.stringify(choices), requests = choices.map(ui.requestFor), shown = ui.presentChoices(choices);
+    const registered = shown.filter(row => row.kind === 'canonical');
+    expect(new Set(registered.map(row => row.label)).size).toBe(2); expect(registered.every(row => row.disambiguated && row.label.startsWith(row.referenceCode + ' · '))).toBe(true);
+    expect(registered.map(row => row.rawLabel)).toEqual(rows.map(row => row.label));
+    expect(ui.presentChoices([...choices].reverse()).slice().reverse()).toEqual(shown);
+    expect(JSON.stringify(choices)).toBe(before); expect(choices.map(ui.requestFor)).toEqual(requests);
+  });
+  test.each(['canonical', 'legacy'])('colliding shortened %s references expand to the exact full identity independent of ordering', kind => {
+    const raw = context(), identities = kind === 'canonical' ? ['a4000000-1111-4000-8000-000000001111', 'a4000000-2222-4000-8000-000000001111'] : ['OfficeAA.middle-one.ZZZZZZZZ', 'OfficeAA.middle-two.ZZZZZZZZ'];
+    if (kind === 'canonical') raw.canonicalContext.locations.forEach((row, index) => { row.reference.id = identities[index]; row.label = 'Shared name'; });
+    else { raw.locations.push(clone(raw.locations[0])); raw.locations.forEach((row, index) => { row.reference.locationKey = identities[index]; row.label = 'Headquarters'; }); }
+    const choices = ui.validateContext(raw, account()).choices, shown = ui.presentChoices(choices).filter(row => row.kind === kind);
+    expect(shown.map(row => row.referenceCode)).toEqual(identities); expect(shown.every(row => row.expanded)).toBe(true);
+    expect(new Set(shown.map(row => row.label)).size).toBe(2); expect(shown.every(Object.isFrozen)).toBe(true);
+    expect(ui.presentChoices([...choices].reverse()).slice().reverse()).toEqual(ui.presentChoices(choices));
+  });
+  test('a literal raw name resembling a decorated duplicate cannot collide with its visible label', () => {
+    const raw = context(), other = clone(raw.canonicalContext.locations[0]);
+    raw.canonicalContext.locations.forEach(row => { row.label = 'Shared name'; });
+    const decorated = ui.presentChoices(ui.validateContext(raw, account()).choices).find(row => row.kind === 'canonical').label;
+    other.reference.id = id(90); other.label = decorated; raw.canonicalContext.locations.push(other); raw.canonicalContext.total++;
+    const shown = ui.presentChoices(ui.validateContext(raw, account()).choices).filter(row => row.kind === 'canonical');
+    expect(new Set(shown.map(row => row.label)).size).toBe(3); expect(shown.every(row => row.disambiguated)).toBe(true);
+  });
   test('copies exact distinct office/canonical references and creates only matching versioned read-only selection requests', () => {
     const raw = context(), parsed = ui.validateContext(raw, account()); raw.canonicalContext.locations[0].label = 'mutated';
     expect(parsed.choices.map(c => c.kind)).toEqual(['legacy', 'canonical', 'canonical']);

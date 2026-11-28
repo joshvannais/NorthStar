@@ -158,6 +158,17 @@
     "changedForeignInactiveDeniedOrMalformed": "clear previous selection/history"
   },
   "presentation": {
+    "duplicateNames": {
+      "allowed": true,
+      "comparisonOnly": "within each kind: NFC, collapsed whitespace and case; raw labels and request matching unchanged",
+      "code": "exact UUID or legacy key; first8/last8 abbreviation for long references, full fallback on collisions",
+      "orderingDependent": false,
+      "dropdownAndSelectedScopeConsistent": true,
+      "literalDecoratedNameCollision": "prefix all shown choices of that kind with their unique reference code",
+      "ordinaryUniqueName": "unchanged",
+      "narrowFullFallback": "wrapped native full-reference/name buttons before selection plus wrapped full reference after selection",
+      "codeIsApiAuthorityOrRequestValue": false
+    },
     "states": [
       "module loading",
       "module unavailable/retry",
@@ -204,6 +215,14 @@
     "fresh1EProductionProof": false
   },
   "validation": {
+    "priorRejectedCandidate": {
+      "source": "e38719e22545e59e2caa204a9c30f832c68c6c89",
+      "finding": "M29-1E-UI-001",
+      "severity": "P2",
+      "meaning": "actual duplicate registered names had indistinguishable dropdown/selected text",
+      "rootReportSha256": "44DB1AFADD317C3F05E7C58EEBFE9974B8F712A61377A367689D03A9E64352D5",
+      "freshCorrectionAuditPending": true
+    },
     "independent": false,
     "directActualController": true,
     "actualDisposablePg17SeparateRoles": true,

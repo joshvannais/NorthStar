@@ -1,0 +1,591 @@
+{
+  "contract": "northstar.mission29.part2b.acceptance.v1",
+  "status": "writer_candidate_new_independent_whole_scope_audit_and_release_pending",
+  "authority": {
+    "approvedSource": "../roadmap/MISSION_29_APPROVED_SOURCE.md",
+    "rawSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391",
+    "parts": 8,
+    "slices": 44,
+    "terminal": [
+      "1A",
+      "1B",
+      "1C",
+      "1D",
+      "1E",
+      "1F",
+      "2A"
+    ],
+    "active": "2B",
+    "laterUnstarted": 36
+  },
+  "sourceBase": {
+    "commit": "5a8e023f6f3cd19bde425d65767deb5145965acf",
+    "tree": "c66d59530da8d8b452c48488b701a28884ecc820",
+    "tier": "Accepted2A baseline; new2B files are candidate source, not production or independent proof"
+  },
+  "contracts": {
+    "lifecycle": "northstar.enterprise.custom-role-lifecycle.v1",
+    "review": "northstar.enterprise.custom-role-review.v1",
+    "authority": "northstar.enterprise.custom-role-authority.v1",
+    "requirements": "northstar.enterprise.capability-contract.v1"
+  },
+  "definition": {
+    "fields": [
+      "name",
+      "capabilityContract",
+      "requirements"
+    ],
+    "requirementsFields": [
+      "operation",
+      "capability",
+      "scope"
+    ],
+    "acceptedRequirements": [
+      {
+        "operation": {
+          "method": "GET",
+          "path": "/api/enterprise/context",
+          "action": null
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "read"
+        },
+        "scope": "company_context"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/context/resolve",
+          "action": null
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "read"
+        },
+        "scope": "legacy_profile_office"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/context/resolve-canonical",
+          "action": null
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "read"
+        },
+        "scope": "canonical_active_location"
+      },
+      {
+        "operation": {
+          "method": "GET",
+          "path": "/api/enterprise/locations",
+          "action": null
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "read"
+        },
+        "scope": "company_location_catalogue"
+      },
+      {
+        "operation": {
+          "method": "GET",
+          "path": "/api/enterprise/locations/:locationId/history",
+          "action": null
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "read"
+        },
+        "scope": "company_location_history"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/preview",
+          "action": "create"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_creation"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/commit",
+          "action": "create"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_creation"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/preview",
+          "action": "activate"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_transition"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/commit",
+          "action": "activate"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_transition"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/preview",
+          "action": "deactivate"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_transition"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/commit",
+          "action": "deactivate"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_transition"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/preview",
+          "action": "rename"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_transition"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/commit",
+          "action": "rename"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_transition"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/preview",
+          "action": "correct"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_correction"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/commit",
+          "action": "correct"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_correction"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/preview",
+          "action": "relocate"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_relocation"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/commit",
+          "action": "relocate"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_relocation"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/preview",
+          "action": "transfer"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_succession"
+      },
+      {
+        "operation": {
+          "method": "POST",
+          "path": "/api/enterprise/locations/commit",
+          "action": "transfer"
+        },
+        "capability": {
+          "resource": "settings",
+          "action": "update"
+        },
+        "scope": "company_location_succession"
+      }
+    ],
+    "minimum": 1,
+    "maximum": 19,
+    "canonicalCatalogueOrderRequired": true,
+    "fixedRoleNamesReserved": true,
+    "name": "1..160 well-formed Unicode codepoints; no control/format-range or Unicode edge whitespace; NFKC+trim+case-fold reserved-name comparison only rejects, never rewrites stored labels into identity/grants",
+    "duplicateLabels": "Allowed as distinct explicit company-scoped UUID identities; name never resolves, adopts or assigns a role",
+    "unsupported": "No standalone broader40-pair grant, self-administration operation, specializedM27/M28 alias, wildcard, unknown version/op/capability/scope, duplicate or unordered list"
+  },
+  "administration": {
+    "operations": [
+      {
+        "method": "GET",
+        "path": "/api/enterprise/roles",
+        "capability": {
+          "resource": "organization",
+          "action": "read"
+        },
+        "fixedRoles": [
+          "owner",
+          "admin"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/enterprise/roles/:roleId/history",
+        "capability": {
+          "resource": "organization",
+          "action": "read"
+        },
+        "fixedRoles": [
+          "owner",
+          "admin"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/enterprise/roles/preview",
+        "actions": [
+          "create",
+          "revise",
+          "review",
+          "activate",
+          "revoke"
+        ],
+        "capability": {
+          "resource": "organization",
+          "action": "update"
+        },
+        "fixedRoles": [
+          "owner"
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/enterprise/roles/commit",
+        "actions": [
+          "create",
+          "revise",
+          "review",
+          "activate",
+          "revoke"
+        ],
+        "capability": {
+          "resource": "organization",
+          "action": "update"
+        },
+        "fixedRoles": [
+          "owner"
+        ]
+      }
+    ],
+    "patterns": 4,
+    "logicalOperations": 12,
+    "read": "Current active verified owner/admin with organization.read",
+    "write": "Current active verified owner with organization.update and current cookie/header/stored-hash CSRF",
+    "noCommercialPrerequisite": true,
+    "reason": "Individual accounts/core permission separation remains safe in every tier; this does not waive existing operating subscription/approval/stop/effect gates",
+    "currentCompany": "Derived only from fresh canonical session/actor/membership/company, never request body, GUC, enterprise grouping, brand, location or label"
+  },
+  "lifecycle": [
+    {
+      "action": "create",
+      "from": "absent",
+      "to": "draft",
+      "definitionVersion": "1",
+      "previous": "explicit empty pin",
+      "content": "required exact bounded definition"
+    },
+    {
+      "action": "revise",
+      "from": [
+        "draft",
+        "reviewed",
+        "active"
+      ],
+      "to": "draft",
+      "definitionVersion": "previous+1",
+      "previous": "exact current head",
+      "content": "required replacement definition",
+      "consequence": "Active head explicitly becomes draft; reviewed/active history remains attributable, not currently assignable authority"
+    },
+    {
+      "action": "review",
+      "from": "draft",
+      "to": "reviewed",
+      "definitionVersion": "unchanged",
+      "content": "must be null; copy current exact stored definition"
+    },
+    {
+      "action": "activate",
+      "from": "reviewed",
+      "to": "active",
+      "definitionVersion": "unchanged",
+      "content": "must be null; copy/revalidate current exact stored definition"
+    },
+    {
+      "action": "revoke",
+      "from": [
+        "draft",
+        "reviewed",
+        "active"
+      ],
+      "to": "revoked",
+      "definitionVersion": "unchanged",
+      "terminal": true,
+      "content": "must be null; immutable history remains"
+    }
+  ],
+  "meaning": {
+    "grantsAccess": false,
+    "assignments": "Not implemented here; no membership, current acting role or record scope is granted by definition/review/active state",
+    "review": "Explicit current owner preview+confirmation, not founder approval, a two-person rule or Part2D delegation",
+    "grantorBound": "Only current owner organization.update can manage; stored references are exact supported2A operations already eligible to that owner. Role-management operations themselves cannot be put in a definition.",
+    "specializedVocabulary": "Accepted2A v1/19 and earlierM27/M28 fixed/named capability matrices are byte-preserved and not aliased or broadened",
+    "history": "Immutable per-role revision chain and company ordinal, exact actor/session/source binding/reason/time/digest; previous definition versions remain attributable",
+    "recovery": "Fresh locked current owner/session/expiry/CSRF before receipt lookup; exact company+actor+session+key+body. Historical replay does not activate/revive a role or mutate history; refresh current catalogue for head state.",
+    "concurrency": "SERIALIZABLE company fence, current canonical identity SHARE locks, exact expected-head pin, current authority binding/recomputed review digest, scoped request/ordinal uniqueness and one bounded full-rollback retry",
+    "revocation": "Changes committed before the locked current check deny; later changes are seen by a later request. No in-flight cancellation, external reversal or old-record reassignment claim"
+  },
+  "limits": {
+    "bodyBytes": 32768,
+    "definitionNameCodepoints": 160,
+    "reasonCodepoints": 2000,
+    "requirements": 19,
+    "catalogueRows": 1000,
+    "historyRows": 100,
+    "historyCursorMaximum": 2147483647,
+    "revisionMaximum": 2147483647,
+    "scope": "Technical bounds, not commercial plan/seat/price allowances"
+  },
+  "persistence": {
+    "migration": "migrations/291_enterprise_custom_role_lifecycle_v1.sql",
+    "rawCandidateSqlSha256": "D01C44B7DDB68C7A0AFAF0DCB29A8D0713608CEC4011A561C943E3ED5EF7C32A",
+    "oldMigrationsProtected": 286,
+    "sourceMigrations": 287,
+    "through": 291,
+    "no292": true,
+    "table": "public.canonical_enterprise_role_revisions_v1",
+    "functionPrefix": "canonical_enterprise_role_v1_",
+    "functions": 14,
+    "runtimeEntrypoints": [
+      "read",
+      "preview",
+      "commit"
+    ],
+    "privateHelpersAndDirectDml": "Denied to runtime and PUBLIC; FORCE-RLS is company-scoped and client GUC is never authentication",
+    "readiness": "Separate migration owner/NOBYPASSRLS runtime; exact21 columns/defaults,13CHECKs,2 scoped FKs,6 index definitions/predicates/order/opclasses, policy/FORCE-RLS, immutable trigger and14 function signatures/bodies/owners/security/search_path; accepted2A catalogue equality and exact entrypoint ACLs",
+    "rollout": "Fresh287 or explicit286→287 upgrade, no backfill/adoption/rewriting prior auth or operational records; required fresh production backup belongs to root release lane",
+    "rollback": "An already applied291 absent from supplied old286 inventory must fail closed before mutation/startup. Recover with current source and a fresh normally protected runtime pool/process; never drop immutable history or promise an old-image/permissive fallback/restore"
+  },
+  "currentInventoryReconciliation": {
+    "updatedTests": [
+      "m29-part1c-authenticated-enterprise-context-postgres.test.js",
+      "m29-part1d-location-lifecycle-postgres.test.js",
+      "m29-part1e-location-context-postgres.test.js",
+      "m29-part1f-architecture-postgres.test.js",
+      "m29-part2a-capability-boundary-postgres.test.js"
+    ],
+    "boundary": "Only current migration count/latest/log/inventory assertions move to287/291/no292; all previous name/checksum, history/authority and negative coverage retained. All14 historical1A–2A architecture MD/JSON snapshots stay source-era immutable."
+  },
+  "tests": {
+    "unit": "tests/unit/m29-part2b-custom-role-contract.test.js",
+    "actualLifecycle": "tests/integration/m29-part2b-custom-role-lifecycle-postgres.test.js",
+    "actualUpgrade": "Old286 source with nonempty seven-table stored ownership per company and old2+2 location chains; genuine canonical process applies291; new role3+3 histories; fresh protected missing291 denial/recovery and second genuine canonical process preserve exact nonempty rows/cookies/checksums",
+    "direct": "Exact contract/list/schema/version/reserved-label/immutability/unknown/fuzzy/self-assignment denial with ordinary controls",
+    "realAuthority": "Actual restricted-role SQL/canonical HTTP, nonempty3+3 histories/known IDs, current owner/admin matrix, core-security subscription independence, explicit active→draft/review/activation/revocation, CAS/idempotency/current source and same-actor other-session denial, real blocking-fence downgrade/revocation/expiry, raw aliases, directSQL and catalog drift",
+    "fixtureProvenance": "Existing1F genuine-Jest child/nonce/PID/source/DB guard is reused unchanged. Fixture-v1 estimates prove stored ownership/currency/amount only, not a valid financial calculation, report or executed operating workflow.",
+    "artifactBoundary": "Writer-only isolated fictional proof. New immutable final exact-byte reports/logs/source bindings and zero-resource/normal-stop receipts remain outside product; entirely NEW independent root whole-scope audit is still required.",
+    "noNewBrowserOrPhysicalClaims": true
+  },
+  "sourceAnchors": [
+    {
+      "path": "src/auth/permissions.js",
+      "anchor": "const PERMISSIONS",
+      "line": 17,
+      "rawSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/auth/permissions.js#L17"
+    },
+    {
+      "path": "src/auth/middleware.js",
+      "anchor": "function validateCookieCsrf",
+      "line": 62,
+      "rawSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/auth/middleware.js#L62"
+    },
+    {
+      "path": "src/auth/middleware.js",
+      "anchor": "const requireVerifiedAccount",
+      "line": 148,
+      "rawSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/auth/middleware.js#L148"
+    },
+    {
+      "path": "src/accounts/service.js",
+      "anchor": "function accountView",
+      "line": 178,
+      "rawSha256": "FB30464A28FE9496B463A19C9B55E6922D724E758C215BA5AA9090851EE4AB1F",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/accounts/service.js#L178"
+    },
+    {
+      "path": "src/routes/workforce.js",
+      "anchor": "requirePermission('team', 'create'), requireRole('owner')",
+      "line": 96,
+      "rawSha256": "13E763F7BB9B09AC610BDD67DC7E7AF6CF9744522385F67520B2B99BC4DD46EB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/routes/workforce.js#L96"
+    },
+    {
+      "path": "src/enterprise/capabilityContract.js",
+      "anchor": "const CONTRACT = 'northstar.enterprise.capability-contract.v1'",
+      "line": 6,
+      "rawSha256": "B2A973145E0B8AA0B85D055469C14755FDDE65D23A39CC22AD67C137AC7473EF",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/enterprise/capabilityContract.js#L6"
+    },
+    {
+      "path": "src/enterprise/capabilityContract.js",
+      "anchor": "function matchRequirements",
+      "line": 166,
+      "rawSha256": "B2A973145E0B8AA0B85D055469C14755FDDE65D23A39CC22AD67C137AC7473EF",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/enterprise/capabilityContract.js#L166"
+    },
+    {
+      "path": "src/enterprise/capabilityContract.js",
+      "anchor": "function describeCapability",
+      "line": 176,
+      "rawSha256": "B2A973145E0B8AA0B85D055469C14755FDDE65D23A39CC22AD67C137AC7473EF",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/enterprise/capabilityContract.js#L176"
+    },
+    {
+      "path": "src/enterprise/contextRepository.js",
+      "anchor": "class EnterpriseContextRepository",
+      "line": 7,
+      "rawSha256": "CA2811D3472159C6D7CD75922D43DD8B96A291E4E8885DD5A12B64789A153304",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/enterprise/contextRepository.js#L7"
+    },
+    {
+      "path": "src/enterprise/locationDatabaseAuthority.js",
+      "anchor": "async function grantAndVerify",
+      "line": 55,
+      "rawSha256": "70A8A6E67F1DE6EEAC748FE63797C8EFBC66AA0FBFBB72EECFA49D3F606F2A73",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/enterprise/locationDatabaseAuthority.js#L55"
+    },
+    {
+      "path": "src/db.js",
+      "anchor": "async function runMigrations",
+      "line": 7857,
+      "rawSha256": "50FEEDEF6E30C907A65A8A9B9EC577C040075227EFFECB3C9E2ADBD8CC54E423",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/db.js#L7857"
+    },
+    {
+      "path": "src/db.js",
+      "anchor": "Applied migration source is missing:",
+      "line": 7907,
+      "rawSha256": "50FEEDEF6E30C907A65A8A9B9EC577C040075227EFFECB3C9E2ADBD8CC54E423",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/db.js#L7907"
+    },
+    {
+      "path": "src/server.js",
+      "anchor": "app.use('/api/enterprise/locations'",
+      "line": 485,
+      "rawSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "url": "https://github.com/joshvannais/NorthStar/blob/5a8e023f6f3cd19bde425d65767deb5145965acf/src/server.js#L485"
+    }
+  ],
+  "released2A": {
+    "source": "0fdd68b1a5977d47c5553cb09cd5a86284af775b",
+    "main": "5a8e023f6f3cd19bde425d65767deb5145965acf",
+    "pr": "https://github.com/joshvannais/NorthStar/pull/621",
+    "rootAuditSha256": "FFFF4FFD6E67F76EF5AED687FA039AE6D21919C1AE3E682A7D2203183D98FD8D",
+    "terminalCheckpointSha256": "D9CED2F0BFA74250C8BEE9A92F6705284988F6E7C4A2D47AD2BC5C330BFA628A",
+    "finalLedgerSha256": "C5B766B4B2BFF44618543819E2858716B98C9992B5541EC69BE656EB12FED292",
+    "soleAutomaticDeployment": "b26b215a-88fe-462f-ae46-971fb37167a8",
+    "image": "sha256:c22f01fba517c85bda8ba8157919a8c04d90db64353913fc26111384d20e0a4e",
+    "releaseProof": "Normal exact-head review/guarded squash, canonical startup, direct authenticated read-only286/286 through290/no291, both-domain10routes/11assets/source/API checks and immediate verified remote/local temporary-key cleanup passed",
+    "backup": {
+      "snapshotId": "09c517f7-4ab6-4045-9d6e-26e62324194c",
+      "externalSnapshotId": "vs_1795897490952_bkm8ray5tbhu8a9v",
+      "referencedMBAtObservation": 223,
+      "retention": "Replacement confirmed before older e63a6b82 snapshot removed; one newest confirmed snapshot retained",
+      "backingVolume": "Unchanged READY500MB backing volume; cached usedMB is not immutable physical snapshot size",
+      "restoreAndWorkflowCompletion": "Unclaimed"
+    }
+  },
+  "excluded": [
+    "2C assignments or effective-role resolution",
+    "2D delegation/self-approval/separation-of-duties policy",
+    "2E SSO/MFA/provider setup",
+    "later region/franchise/report/brand/API resources",
+    "implicit old-record adoption or historical ownership moves",
+    "UI/auth fixed-matrix/subscription-policy/dependency/config changes",
+    "provider/live/recipients/messages/money/destructive production/TLS/secrets/legal/founder approval"
+  ],
+  "preservedLimits": [
+    "M27 Part1C unchanged latest272 assertion had6PASS/1FAIL at baseline290; candidate with authorized291 still has that historical expected272 assertion and now receives291. Neither aggregate is green or identical received text.",
+    "Six older baseline full-parity failures and older static demo-regex failure stay separately unclaimed passing.",
+    "Original superseded1E-v7 raw writer log bytes stay unavailable.",
+    "Empty hosted checks are not green CI; physical/manual/provider/private-production/founder/professional/legal/SLA/restore evidence stays separate.",
+    "Complete Mission28all14parts66slices and Missions21–28/30/31/33 ownership remains frozen."
+  ]
+}

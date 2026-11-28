@@ -1,0 +1,290 @@
+{
+  "contract": "northstar.mission29.part1e.mounted-location-context.v1",
+  "status": "writer_candidate_independent_exact_head_audit_and_release_pending",
+  "scope": {
+    "currentSlice": "1E",
+    "approvedParts": 8,
+    "approvedSlices": 44,
+    "acceptedSlices": 4,
+    "laterNotStarted": 39,
+    "nextAfterTerminalAcceptance": "1F",
+    "base": "6bb4fd19823924fc90e58e31f7d7fccda8532a23",
+    "baseTree": "93ae8fc7405bbd584b55f63a590204bf0ec580b0",
+    "approvedSourceRawSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391"
+  },
+  "implementation": {
+    "sharedNav": "public/js/nav-component.js",
+    "component": "public/js/location-context.js",
+    "stylesheet": "public/css/location-context.css",
+    "serverUnchanged": "src/server.js",
+    "contextRepositoryUnchanged": "src/enterprise/contextRepository.js",
+    "contextRouterUnchanged": "src/routes/enterpriseContext.js",
+    "historyRouterUnchanged": "src/routes/enterpriseLocations.js",
+    "unitTests": "tests/unit/m29-part1e-location-context.test.js",
+    "postgresHttpTests": "tests/integration/m29-part1e-location-context-postgres.test.js",
+    "fixture": "tests/helpers/m29-enterprise-ui-fixture.js",
+    "browserCampaign": "tests/browser/m29-part1e-location-context.js",
+    "browserEntry": "tests/integration/m29-part1e-location-context-browser.test.js"
+  },
+  "consumers": [
+    {
+      "path": "/dashboard",
+      "actualFile": "public/demo-dashboard.html",
+      "activePage": "command-center"
+    },
+    {
+      "path": "/dashboard/business-profile",
+      "actualFile": "public/dashboard/business-profile.html",
+      "activePage": "business-profile"
+    },
+    {
+      "path": "/dashboard/settings",
+      "actualFile": "public/dashboard/settings.html",
+      "activePage": "settings"
+    }
+  ],
+  "compatibility": {
+    "retiredDashboardFileUnchanged": "public/dashboard.html",
+    "paidNavigationAuthorityRequired": true,
+    "demoSelectorAndPaidApiCallsAdded": false,
+    "legacyOfficeKeysReclassified": false,
+    "canonicalIdentityAdoption": false,
+    "operationalRecordFiltersChanged": false,
+    "unrelatedDraftsFormsCachesOrWorkflowsMutated": false,
+    "selectedIdsInUrlsOrPersistentStorage": false,
+    "sharedSelectionPreference": false,
+    "serverAuthRolesEntitlementsDependenciesConfigProviderPathsChanged": false,
+    "historical1ATo1DSnapshotsUnchanged": true
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "meaning": "fresh owned account comparison; never publish/cancel shared account load"
+    },
+    {
+      "method": "GET",
+      "path": "/api/enterprise/context",
+      "meaning": "current server-owned discovery; no selection"
+    },
+    {
+      "method": "POST",
+      "path": "/api/enterprise/context/resolve",
+      "meaning": "read-only exact legacy reference/binding"
+    },
+    {
+      "method": "POST",
+      "path": "/api/enterprise/context/resolve-canonical",
+      "meaning": "read-only exact canonical identity/pin/binding"
+    },
+    {
+      "method": "GET",
+      "path": "/api/enterprise/locations/:id/history",
+      "meaning": "explicit current owner/admin same-company bounded immutable history"
+    }
+  ],
+  "selection": {
+    "default": null,
+    "groups": [
+      "Registered locations",
+      "Business Profile offices"
+    ],
+    "pageLocal": true,
+    "registeredLocations": "active canonical identities only",
+    "profileOffices": "exact existing legacy references, never canonical aliases",
+    "scopeCopy": "administrative review only; jobs/customers/financial records keep existing scope",
+    "truncated": "server-authorized shown/total only; no unlisted selection or inferred access",
+    "changedAccountOrRole": "fail closed and explicit page reload recovery",
+    "changedBindingSourceOrPin": "clear instead of silent adoption",
+    "entitlementPermissionRecordScopeDistinct": true
+  },
+  "boundary": {
+    "exactOwnDataRecords": true,
+    "gettersSymbolsExtraMissingInvalidValues": "deny",
+    "nullableUnselectedFields": null,
+    "typedCurrentActorCompanyMembershipRoleProfile": true,
+    "strictCompanyAndReferenceKind": true,
+    "uuidRevisionDigestAndProvenanceValidation": true,
+    "labels": "bounded Unicode textContent/native option text, never HTML",
+    "requestCache": "no-store",
+    "uiIsAuthorization": false
+  },
+  "async": {
+    "generationChecked": "after headers, after separately awaited response.json and immediately before publication",
+    "requestDeadlineMs": 12000,
+    "deadlineIncludes": [
+      "headers",
+      "complete JSON",
+      "owned account read"
+    ],
+    "abortOn": [
+      "timeout",
+      "reset",
+      "supersession",
+      "invalidation",
+      "denial",
+      "destroy"
+    ],
+    "ignoredAbortAdapter": "bounded promise race settles owner; late work cannot publish",
+    "testDeadlineOverride": "positive safe integer no greater than12000; mount always default",
+    "pendingRefreshAccumulation": false,
+    "sessionFence": "existing readable northstar_csrf opaque closure-only continuity comparison; never returned/rendered/logged/persisted; not API authority",
+    "sameActorDifferentSessionNoEvent": "changed/missing/ambiguous marker denies late bodies",
+    "sharedAuthLoadCancelledOrPublished": false,
+    "serverQueryCancellationOrEffectReversalClaimed": false
+  },
+  "lifecycle": {
+    "accountAndAuthGeneration": "clear own state",
+    "pagehide": "invalidate and clear",
+    "persistedPageshow": "fresh account/context resolution",
+    "hidden": "invalidate and clear",
+    "foreground": "fresh resolution before values",
+    "pageNavigation": "new document has no selection",
+    "observedAt": "last checked snapshot, no perpetual-currentness claim"
+  },
+  "history": {
+    "explicitCanonicalSelectionRequired": true,
+    "uiRole": [
+      "owner",
+      "admin"
+    ],
+    "serverEnforcementRetained": true,
+    "protocol": "re-resolve exact pin, bounded history read, fresh context comparison before publish",
+    "maximumRows": 100,
+    "count": "matches current selected revision",
+    "order": "strict contiguous descending revisions",
+    "firstPage": "exact selected active head",
+    "olderCursor": "exact last returned revision when more remain",
+    "changedForeignInactiveDeniedOrMalformed": "clear previous selection/history"
+  },
+  "presentation": {
+    "themeContrast": {
+      "existingDefinedTokens": ["theme-surface", "theme-surface-soft", "theme-text", "theme-field-border", "theme-focus"],
+      "sharedThemeAuthorityChanged": false,
+      "undefinedHoverOrLinkTokensUsed": false,
+      "links": "theme text with persistent underline; paired surface on hover/focus",
+      "actualStates": ["normal", "pointer hover", "keyboard focus-visible"],
+      "touchOnlyMobile": "hover capability explicitly absent; normal/focus checked, pointer hover covered by desktop in both themes",
+      "minimumTextRatio": 4.5,
+      "minimumControlAndFocusRatio": 3,
+      "minimumFocusWidthPx": 3,
+      "unknownUnderlyingPaint": "computed translucent layers bounded over black and white",
+      "wholeProductCertificationOrManualAtClaimed": false
+    },
+    "duplicateNames": {
+      "allowed": true,
+      "comparisonOnly": "within each kind: NFC, collapsed whitespace and case; raw labels and request matching unchanged",
+      "code": "exact UUID or legacy key; first8/last8 abbreviation for long references, full fallback on collisions",
+      "orderingDependent": false,
+      "dropdownAndSelectedScopeConsistent": true,
+      "literalDecoratedNameCollision": "prefix all shown choices of that kind with their unique reference code",
+      "ordinaryUniqueName": "unchanged",
+      "narrowFullFallback": "wrapped native full-reference/name buttons before selection plus wrapped full reference after selection",
+      "codeIsApiAuthorityOrRequestValue": false
+    },
+    "states": [
+      "module loading",
+      "module unavailable/retry",
+      "checking",
+      "ready",
+      "selected",
+      "no active registered locations with separate office references",
+      "bounded partial",
+      "denied",
+      "unavailable",
+      "explicit retry/clear"
+    ],
+    "nativeControls": true,
+    "ariaStatusAndBusy": true,
+    "minimumButtonHeightPx": 44,
+    "keyboardFocusVisible": true,
+    "selectionFocus": "returns to native select",
+    "historyFocus": "heading or recovery button",
+    "moduleRetryFocus": "inside new component",
+    "desktopMobileLightDark": true
+  },
+  "persistence": {
+    "newMigrations": 0,
+    "all286InheritedMigrationBytesUnchanged": true,
+    "through": 290,
+    "nextAbsent": 291,
+    "newTables": 0,
+    "backfillOrOwnershipMoves": false,
+    "rollout": "additive presentation assets and bounded shared navigation mount",
+    "rollback": "presentation can be removed without data reversal; existing missing290 protection remains",
+    "productionRollbackOrRestoreExercised": false
+  },
+  "historical1DRelease": {
+    "source": "7b9ece6db9d3aa1b67faa989ac2d6edc13b187b3",
+    "tree": "93ae8fc7405bbd584b55f63a590204bf0ec580b0",
+    "main": "6bb4fd19823924fc90e58e31f7d7fccda8532a23",
+    "pr": "https://github.com/joshvannais/NorthStar/pull/618",
+    "rootAuditSha256": "A67D0B3A016714DFC23994A2C3303224CA98D89C18F8DD0D656C0E4C84A801A5",
+    "rootReleaseSha256": "1BEA99DD406BD822427F873436230FC36AB56C47088059832708ABFC85EFADAE",
+    "finalLedgerSha256": "23A6A1ADB99666F703626E79EEE63D245E89C468E27B8FA4AE3B303705AEFC74",
+    "deployment": "863226de-5676-479e-b81d-d0c82aefe042",
+    "image": "sha256:c80149acea2e48ca090964159b3ecca90b9dd5241405fa992147757d61ece102",
+    "productionMigrations": "286/286 through290/no291",
+    "fresh1EProductionProof": false
+  },
+  "validation": {
+    "secondRejectedCandidate": {
+      "source": "fb78cc5075ba032e4b22b090cd277f24519f5669",
+      "priorUi001IndependentlyResolved": true,
+      "finding": "M29-1E-UI-002",
+      "severity": "P2",
+      "meaning": "actual dark hover used near-white foreground on undefined-token light fallback; links also required measured contrast",
+      "rootReportSha256": "2D4356D05D8ACF7F6D810476DC197A778A52003D2663E058D0A649AD5690EF91",
+      "freshCorrectionAuditPending": true
+    },
+    "priorRejectedCandidate": {
+      "source": "e38719e22545e59e2caa204a9c30f832c68c6c89",
+      "finding": "M29-1E-UI-001",
+      "severity": "P2",
+      "meaning": "actual duplicate registered names had indistinguishable dropdown/selected text",
+      "rootReportSha256": "44DB1AFADD317C3F05E7C58EEBFE9974B8F712A61377A367689D03A9E64352D5",
+      "findingIndependentlyResolvedOn": "fb78cc5075ba032e4b22b090cd277f24519f5669",
+      "freshCorrectionAuditPending": false
+    },
+    "independent": false,
+    "directActualController": true,
+    "actualDisposablePg17SeparateRoles": true,
+    "all286ExactChecksums": true,
+    "actualCanonicalHttpAndCookies": true,
+    "sqlOrRepositoryMocks": false,
+    "actualNeverHeadersAndPartialBodyLoopbackFaults": "explicit transport-only failures, separate from SQL/permission evidence",
+    "genuineChromeAndPlaywrightWebKit": "desktop/mobile/lightdark/native keyboard/pointer/touch/focus; fictional local environment",
+    "controlledBrowserFaults": [
+      "delayed responses",
+      "outage",
+      "asset failure",
+      "bfcache/visibility events",
+      "never headers/body transport"
+    ],
+    "physicalSafariDevicesManualAtFounderApproval": false,
+    "fixtureCleanup": "generated DB/roles removed and local cluster stopped per campaign",
+    "outsideFrozenEvidence": "exact runs/source/log hashes reported separately; no future source/release stamped",
+    "legacySixParityFailures": "baseline-reproduced separately, unclaimed passing",
+    "olderStaticDemoRegexFailure": "independently baseline-reproduced in1D, unclaimed passing",
+    "emptyHostedChecksAreGreen": false
+  },
+  "remainingReleaseGates": [
+    "new complete fresh isolated full-history whole-scope exact-head root audit zeroP0-P3 after every SHA change",
+    "normal exact-head review",
+    "confirmed replacement backup/standing rotation retaining newest confirmed copy",
+    "guarded normal merge",
+    "one automatic deployment",
+    "authorized bounded read-only source/image/migration/startup/health/render/key-cleanup verification",
+    "truthful source-linked terminal ledger"
+  ],
+  "excluded": [
+    "1F and all later slices unstarted",
+    "Part2 custom roles/scoped assignments/SSO",
+    "regions/franchise/legal ownership",
+    "reports/branding/machine API",
+    "Missions21-28/30/31/33 ownership changes",
+    "provider sandbox/live/private-production",
+    "real recipients/messages/money/automatic financial effects",
+    "physical/manual/founder/professional/legal/SLA/restore claims"
+  ]
+}

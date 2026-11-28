@@ -59,11 +59,11 @@ actualPostgres('Mission29 1E actual canonical SQL/HTTP with the shipped UI contr
     }
     expect(await ledger(actor)).toEqual(before);
   });
-  test('all286 exact migrations and separate runtime role remain; all three actual company page mounts and shared assets are served unchanged in identity', async () => {
+  test('all287 exact migrations and separate runtime role remain; all three actual company page mounts and shared assets are served unchanged in identity', async () => {
     const history = (await fixture.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
     const source = fixture.db.loadMigrations(path.resolve(__dirname, '../../migrations'));
-    expect(history).toHaveLength(286); expect(history.map(row => [row.filename, row.checksum])).toEqual(source.map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('290_enterprise_location_lifecycle_v1.sql');
+    expect(history).toHaveLength(287); expect(history.map(row => [row.filename, row.checksum])).toEqual(source.map(row => [row.file, row.digest]));
+    expect(history.at(-1).filename).toBe('291_enterprise_custom_role_lifecycle_v1.sql');
     expect((await fixture.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]).toEqual({ role: fixture.roles.runtime, rolsuper: false, rolbypassrls: false });
     for (const [url, file] of [['/dashboard', 'public/demo-dashboard.html'], ['/dashboard/business-profile', 'public/dashboard/business-profile.html'], ['/dashboard/settings', 'public/dashboard/settings.html'], ['/js/location-context.js?v=m29-part1e', 'public/js/location-context.js'], ['/css/location-context.css?v=m29-part1e', 'public/css/location-context.css']]) {
       const response = await fixture.fetchAs(a, url); expect(response.status).toBe(200); expect(await response.text()).toBe(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'));

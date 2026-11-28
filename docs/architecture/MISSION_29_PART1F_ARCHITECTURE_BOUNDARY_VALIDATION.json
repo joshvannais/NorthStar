@@ -1,0 +1,1060 @@
+{
+  "contract": "northstar.mission29.part1f.architecture-boundary-validation.v1",
+  "status": "writer_candidate_new_independent_exact_head_audit_and_release_pending",
+  "scope": {
+    "currentSlice": "1F",
+    "approvedParts": 8,
+    "approvedSlices": 44,
+    "accepted": 5,
+    "laterNotStarted": 38,
+    "nextAfterTerminalAcceptanceAndRootInstruction": "2A",
+    "base": "1d795880f01cefe844a3b97ca0dd2f8c267b67f4",
+    "baseTree": "25665a8bbfa221d27aa62f966ef3e9d0df7bfa11",
+    "approvedSourceRawSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391"
+  },
+  "implementation": {
+    "actualCampaign": "tests/integration/m29-part1f-architecture-postgres.test.js",
+    "fixture": "tests/helpers/m29-part1f-fixture.js",
+    "genuineJestProcessEntry": "tests/integration/m29-part1f-mounted-process.test.js",
+    "historicalSqlRuntimeUiAuthConfigDependenciesChanged": false
+  },
+  "campaign": {
+    "providerEnvironmentDisabled": true,
+    "repositoryOrSqlMocks": false,
+    "baseline": "285 exact inherited migrations through289/no290 with nonempty two-company ownership fixtures",
+    "upgrade": "genuine new-process canonical startup to286/290/no291; all285 previous checksums and ownership retained",
+    "repositoryReload": "new actual repository instances and new explicit runtime pool",
+    "ledgerSnapshots": "separate per-company READ ONLY transactions/set_config for BOTH tenants; positive exact counts, known location IDs/head receipt IDs/digests, complete revision chains/company ordinals; exact rows preserved across each boundary",
+    "processRecovery": "four genuine Jest/canonical HTTP process instances with actual PID plus fresh nonce identity on the same durable DB; existing bootstrap adapter unchanged",
+    "handshake": "fresh per-child nonce/control path; actual PID/source/database/runtime/port identity; atomic complete files; bounded readiness/stop; stale files cannot report readiness",
+    "postgresRestart": "one real bounded local postmaster restart, exact configured loopback maintenance DB/version17/port/listen/address/data_directory and zero other client connections; no writer/root cluster substitution",
+    "idempotency": "samebody/key201new and200replay with equal receipt and exactlyone durable append, including after process/PG restart",
+    "concurrency": "actual distinct-key CAS201/409, dependent target change/review denial, fresh retry",
+    "isolation": "foreign company/session/location/revision, spoofed client GUC, invalid canonical-as-legacy workforce key and actual revocation denial",
+    "ownershipFixture": [
+      "organizations",
+      "canonical_business_profiles",
+      "workforce_profiles",
+      "canonical_operations",
+      "canonical_customers",
+      "canonical_opportunities",
+      "canonical_estimates"
+    ],
+    "ownershipMeaning": "nonempty stored scope/provenance preservation; synthetic fixture-v1 estimate is not a financial calculation or workflow result",
+    "rollback": "fresh unopened non-owner runtime pool for each old-source/current-source attempt; missing applied290 fails closed, history preserved, current286 startup recovers; no down migration/old-image/restore guarantee",
+    "mounted": [
+      "/api/auth/me",
+      "/api/v1/business-profile",
+      "/api/workforce",
+      "/api/enterprise/context",
+      "/api/enterprise/context/resolve-canonical",
+      "/api/enterprise/locations/preview",
+      "/api/enterprise/locations/commit",
+      "/api/enterprise/locations/:id/history",
+      "/dashboard",
+      "/dashboard/business-profile",
+      "/dashboard/settings",
+      "/demo"
+    ],
+    "otherConsumerProof": "explicitly tiered in all14 consumer dispositions, not every consumer claimed newly runtime-tested"
+  },
+  "invocation": {
+    "isolatedOnly": true,
+    "arguments": "--runInBand --runTestsByPath tests/integration/m29-part1f-architecture-postgres.test.js",
+    "requiredEnvironment": [
+      "NODE_ENV=test",
+      "M19_PG_ADMIN_URL=approved exact loopback maintenance postgres URL",
+      "M19_EXPECTED_PG_DATA_DIR=exact approved disposable cluster directory",
+      "M19_EXPECTED_PG_PORT=exact approved non5432 loopback port",
+      "M19_TEST_RUN_ID=new unique run",
+      "M29_DISPOSABLE_RESTART=1",
+      "M29_PG_CTL_PATH=approved local pg_ctl executable",
+      "M29_GIT_PATH=local Git executable",
+      "M29_PART1F_EVIDENCE_DIR=new unique evidence directory",
+      "AUTH_ACCESS_SECRET=fictional local test secret shared only by fixture processes"
+    ],
+    "writerCluster": 55864,
+    "independentRootClusterExample": 55862,
+    "noHardcodedWriterClusterSubstitution": true,
+    "processEntry": "only real child launch setsM29_PART1F_PROCESS_WORKER/config; otherwise worker entry intentionally skips",
+    "noRestartDuringParallelCampaign": true,
+    "failureCleanup": "all child/pool/ownedDB/role cleanup stages attempted; normal wrapper stop and fresh exact-identity read-only zero-resource reconciliation; earlier red flags retained"
+  },
+  "inheritedEvidence": {
+    "historicalSnapshots1ATo1EUnchanged": true,
+    "retainedTestsAreSeparateFromNewRestartProof": true,
+    "actualChromeWebKit": "retained accepted1E genuine-browser campaign rerun against final1F bytes; desktop/mobile/lightdark/native interactions/contrast; physical/manual/founder unclaimed",
+    "sixLegacyParityFailures": "baseline-reproduced separately and unclaimed passing",
+    "olderStaticDemoRegexFailure": "unchanged baseline-reproduced separately and unclaimed passing",
+    "originalSupersededWriterV7Log": "rawbytes unavailable per existing sealed reconciliation; new proof does not rely on them"
+  },
+  "historical1ERelease": {
+    "source": "d89720fc8589764dc0c1470844c551ada3564da5",
+    "tree": "25665a8bbfa221d27aa62f966ef3e9d0df7bfa11",
+    "main": "1d795880f01cefe844a3b97ca0dd2f8c267b67f4",
+    "pr": "https://github.com/joshvannais/NorthStar/pull/619",
+    "checkpointSha256": "186853BCABD5DEC0DD0CC7A9FAC4AB771E6E6B75E231ADCE10282A9D40C88D95",
+    "ledgerSha256": "0BCC8D6DE052A6A44EC260C18F86ED2CA2BE03BDFF02A3EC7D9E91A1CEE7BD0B",
+    "production286ChecksumsReadOnly": true,
+    "oneAutomaticDeployment": "2a1af789-54b1-42ae-a088-b219d7b31976",
+    "temporarySshRemoteLocalCleanupVerified": true,
+    "backupId": "9987d0be-1b6d-4e0f-89ed-8722cba4998e",
+    "backupExternalId": "vs_1795888646383_zy2xifpyh04qtc0z",
+    "confirmedReplacementBeforeOldRotation": true,
+    "fresh1FProductionProof": false,
+    "restoreExercised": false,
+    "emptyHostedChecksAreGreen": false
+  },
+  "staticInspection": {
+    "currentBasePinnedAnchors": 67,
+    "originalConsumerGroups": 14,
+    "literalImportGraphFiles": 631,
+    "legacyPublicApiInInspectedGraph": false,
+    "runtimeExecutionClaimedFromStaticInspection": false
+  },
+  "consumerReconciliation": [
+    {
+      "id": "production-composition",
+      "current": "Production launcher/pipe authority and canonical server precedence remain unchanged.",
+      "evidenceDisposition": "New genuine Jest child/canonical HTTP process recovery; production launcher itself is static preservation only, not a new production restart.",
+      "excluded": "No bootstrap bypass, manual deployment or production restart.",
+      "references": [
+        "production-command",
+        "production-launch",
+        "production-child",
+        "account-mount",
+        "api-mount"
+      ]
+    },
+    {
+      "id": "organization-and-company",
+      "current": "organizations.id remains company/tenant authority; canonical active Business Profile owns offices and pricing source.",
+      "evidenceDisposition": "New nonempty SQL ownership/profile preservation across285-to286 upgrade, pool/process/PostgreSQL restart, and actual account/profile HTTP reads.",
+      "excluded": "No enterprise grouping identity, company adoption, backfill or legal/common-ownership inference.",
+      "references": [
+        "organization-schema",
+        "organization-profile",
+        "organization-write",
+        "business-profile-mount",
+        "enterprise-context-mount",
+        "enterprise-location-mount"
+      ]
+    },
+    {
+      "id": "actor-session-membership",
+      "current": "Exact cookie/session/current actor and membership remain server authorities; UNIQUE(user_id) and fixed role vocabulary remain.",
+      "evidenceDisposition": "New recovered real cookies, forced tenant/session/revision denial and actual SQL/HTTP revocation plus fresh-binding recovery; inherited role/session tests retained.",
+      "excluded": "No multi-company membership widening, role assignments, SSO or cached grants.",
+      "references": [
+        "membership-schema",
+        "membership-unique",
+        "session-repository",
+        "cookie-claims",
+        "tenant-context",
+        "session-auth",
+        "enterprise-context-repository",
+        "canonical-selection"
+      ]
+    },
+    {
+      "id": "locations-and-offices",
+      "current": "Canonical immutable location identities/history remain distinct from headquarters/additionalOffices and workforce/asset homeLocation references.",
+      "evidenceDisposition": "New current SQL/context/repository reads and nonempty workforce preservation; canonical UUID-as-legacy homeLocation denial. Asset homeLocation path is static preservation, not new asset lifecycle evidence.",
+      "excluded": "No implicit mapping/adoption/asset move or operational filtering.",
+      "references": [
+        "location-profile",
+        "workforce-location",
+        "workforce-location-match",
+        "workforce-schema",
+        "asset-location",
+        "office-ui",
+        "enterprise-context-repository",
+        "canonical-selection"
+      ]
+    },
+    {
+      "id": "workforce-and-work-profiles",
+      "current": "Mounted WorkforceService derives tenant from current cookie context; homeLocation resolves active Business Profile references. Work-profile authority remains separate.",
+      "evidenceDisposition": "New actual workforce HTTP read and invalid-homeLocation denial with nonempty stored workforce unchanged; work-profile routines are retained/source preservation, not a newly exercised full worker workflow.",
+      "excluded": "No invitations/messages, reassignment or new work-profile capability.",
+      "references": [
+        "workforce-mount",
+        "workforce-read",
+        "workforce-access",
+        "work-profile",
+        "workforce-schema"
+      ]
+    },
+    {
+      "id": "permissions-and-entitlements",
+      "current": "Fixed owner/admin/member/viewer roles, server permission checks, subscription and account mutation policies remain distinct authorities.",
+      "evidenceDisposition": "New actual NOSUPERUSER/NOBYPASSRLS runtime identity and revocation/forged-principal denial; retained fixed-role/account policy suites. No new entitlement product claim.",
+      "excluded": "Core security stays independent of premium plans; Part2 roles/assurance remain unstarted.",
+      "references": [
+        "fixed-roles",
+        "canonical-role-schema",
+        "permission-check",
+        "navigation-permission",
+        "subscription",
+        "account-policy",
+        "availability-limit"
+      ]
+    },
+    {
+      "id": "operations-and-canonical-records",
+      "current": "Command Center, Today, operational overview and canonicalPolaris derive their own tenant/record authority; page-local administrative selection does not change their record scope.",
+      "evidenceDisposition": "New nonempty stored operation/customer/opportunity/estimate ownership snapshots remain byte-for-value unchanged across location changes/transfer/restart. Route/source preservation and retained UI evidence are distinct from a newly executed complete operating workflow.",
+      "excluded": "No scheduling/work/estimate execution, operational record remap, new calculation or historical owner move.",
+      "references": [
+        "operational-mount",
+        "command-center",
+        "today",
+        "operational-overview",
+        "canonical-context",
+        "operator-context",
+        "enterprise-repository"
+      ]
+    },
+    {
+      "id": "learning-and-forecasting",
+      "current": "Learning/forecast mounted routes retain current tenant permission, pinned source and existing calculation authority.",
+      "evidenceDisposition": "Current base-pinned source/import registration and raw-byte preservation only; no new learning/forecast calculation or regional aggregation campaign.",
+      "excluded": "Missions25/26/30/33 boundaries and unknown/partial evidence semantics remain.",
+      "references": [
+        "learning",
+        "forecast-mount",
+        "forecast"
+      ]
+    },
+    {
+      "id": "financial-and-enterprise-reporting",
+      "current": "Existing customer-financial reporting stays with its canonical authorized company reads; Mission29 enterprise reporting is laterPart5.",
+      "evidenceDisposition": "Current route/source preservation plus nonempty estimate ownership/currency/amount row preservation. The synthetic fixture-v1 row is ownership evidence, not a calculation/report accuracy or money-flow test.",
+      "excluded": "No financial effect, new report, aggregation, currency conversion or legal/professional assertion.",
+      "references": [
+        "financial-mount",
+        "financial-reporting"
+      ]
+    },
+    {
+      "id": "automation-and-approval-boundaries",
+      "current": "Automation Center and upstream explicit approval/currentness/stop/effect boundaries remain unchanged.",
+      "evidenceDisposition": "Current base-pinned source preservation and retained scope/UI tests only; no new provider, dispatch or consequential operation campaign.",
+      "excluded": "Administrative context cannot bypass previews, approval or provider/money effects.",
+      "references": [
+        "automation-center"
+      ]
+    },
+    {
+      "id": "integrations-and-governance",
+      "current": "Existing canonical integration owner/status/catalogue remain company-bound; a provider/external identity resolves through canonical ownership.",
+      "evidenceDisposition": "Current source/import-registration preservation only; no new live connector, credential, provider account or synchronization evidence.",
+      "excluded": "No connector setup, domain/DNS/sender action, sandbox/live call or automatic external delivery.",
+      "references": [
+        "integration-mount",
+        "integration-status",
+        "integration-owner",
+        "integration-catalogue"
+      ]
+    },
+    {
+      "id": "canonical-versus-historical-public-api",
+      "current": "Canonical versioned APIs and retirement precedence remain mounted; publicApi.js remains a historical file outside the inspected production literal-import/registration graph.",
+      "evidenceDisposition": "Current base-pinned registration/import inspection and raw-byte preservation. New canonical process proof does not activate the historical router.",
+      "excluded": "No revival of API-key-era routes or Part7 machine credential/API scope.",
+      "references": [
+        "canonical-mount",
+        "legacy-public-api",
+        "retirement-mount",
+        "legacy-retirement",
+        "api-mount",
+        "session-auth"
+      ]
+    },
+    {
+      "id": "ui-branding-and-scope",
+      "current": "Accepted1E shared selector mounts on actual /dashboard=>demo-dashboard.html, Business Profile and Settings; selection is page-local administrative review.",
+      "evidenceDisposition": "New actual three-file/asset HTTP parity after recovery plus fresh retained genuine Chrome/WebKit campaigns. Their technical rendering evidence is separate from physical/manual/founder approval.",
+      "excluded": "No new UI/branding, selection persistence, unrelated draft/cache mutation or shared preference.",
+      "references": [
+        "shared-routes",
+        "navigation-brand",
+        "navigation-session",
+        "company-logo",
+        "office-ui",
+        "paid-selector"
+      ]
+    },
+    {
+      "id": "demo-and-future-enterprise-deltas",
+      "current": "Isolated account-free demo keeps tenant/session/generation separation and shared engines; paid enterprise authority never comes from a demo or label.",
+      "evidenceDisposition": "New actual public /demo and unauthenticated paid-context negatives plus retained genuine-browser no-paid-selector/demo isolation checks. Broader demo engines retain their own historical scope.",
+      "excluded": "No paid-record copying, provider effect or Mission31 guided-simulation pullforward.",
+      "references": [
+        "shared-page-mount",
+        "demo-mount",
+        "demo-automation",
+        "demo-repository"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "production-command",
+      "path": "Dockerfile",
+      "anchor": "CMD [\"/usr/bin/setpriv\"",
+      "currentMatchingLines": [
+        208
+      ],
+      "rawGitBlobSha256": "BBB420182E01F52A580D47C9B67A1A285A70B3477C153B24B5890D0C9A5A9CA9",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/Dockerfile#L208",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "production-launch",
+      "path": "scripts/start-production.sh",
+      "anchor": "child=\"$CANONICAL_ROOT/src/productionChild.js\"",
+      "currentMatchingLines": [
+        497
+      ],
+      "rawGitBlobSha256": "97D388EFA5355D97F04C24F91E7F7BC45C2E546402A96F67A45F0AEA0826D4E9",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/scripts/start-production.sh#L497",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "production-child",
+      "path": "src/productionChild.js",
+      "anchor": "const server = require(expectedServer);",
+      "currentMatchingLines": [
+        233
+      ],
+      "rawGitBlobSha256": "BDE339E4553040677E39BC117E92D95EBC5D05D7E68E9856F9FB72559A8ABD03",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/productionChild.js#L233",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "account-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/auth', createAuthRouter({",
+      "currentMatchingLines": [
+        479
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L479",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "workforce-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/workforce', createWorkforceRouter());",
+      "currentMatchingLines": [
+        486
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L486",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "operational-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/v1/command-center', createCommandCenterRouter());",
+      "currentMatchingLines": [
+        511
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L511",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "forecast-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/v1/forecast/drilldowns', createForecastDrilldownsRouter());",
+      "currentMatchingLines": [
+        531
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L531",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "financial-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/v1/customer-financial/reporting',",
+      "currentMatchingLines": [
+        563,
+        565,
+        567
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L563",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "canonical-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/v1/canonical', createCanonicalRouter({",
+      "currentMatchingLines": [
+        592
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L592",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "business-profile-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/v1/business-profile', businessProfileRoutes);",
+      "currentMatchingLines": [
+        603
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L603",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "integration-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/v1/integrations', createIntegrationStatusRouter());",
+      "currentMatchingLines": [
+        606
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L606",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "retirement-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/v1', createLegacyAuthorityRetirementRouter());",
+      "currentMatchingLines": [
+        609
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L609",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "api-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api', apiRoutes);",
+      "currentMatchingLines": [
+        643
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L643",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "organization-schema",
+      "path": "migrations/005_canonical_organization_authority.sql",
+      "anchor": "CREATE TABLE IF NOT EXISTS canonical_business_profiles",
+      "currentMatchingLines": [
+        7
+      ],
+      "rawGitBlobSha256": "B45C61D2DA94D6ABA753D3D2BBD1EBF657AF4626FF1BCBABD2E45434E0E529F6",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/migrations/005_canonical_organization_authority.sql#L7",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "organization-profile",
+      "path": "src/services/organizationAuthority.js",
+      "anchor": "async function getActiveBusinessProfile(pool, organizationId)",
+      "currentMatchingLines": [
+        154
+      ],
+      "rawGitBlobSha256": "1279C99C30E7E38174780B8748738C17424C00797A3F62A63367071502DD14AC",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/services/organizationAuthority.js#L154",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "organization-write",
+      "path": "src/services/organizationAuthority.js",
+      "anchor": "async function putBusinessProfile(pool, input)",
+      "currentMatchingLines": [
+        192
+      ],
+      "rawGitBlobSha256": "1279C99C30E7E38174780B8748738C17424C00797A3F62A63367071502DD14AC",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/services/organizationAuthority.js#L192",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "membership-schema",
+      "path": "migrations/010_account_session_authority.sql",
+      "anchor": "CREATE TABLE IF NOT EXISTS organization_memberships",
+      "currentMatchingLines": [
+        105
+      ],
+      "rawGitBlobSha256": "0087278B1FB0062BA88A4DD7E4699E2E5C4C98D78E822193E2E7C0BFF5C9CA48",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/migrations/010_account_session_authority.sql#L105",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "membership-unique",
+      "path": "migrations/010_account_session_authority.sql",
+      "anchor": "CONSTRAINT organization_memberships_user_unique UNIQUE (user_id)",
+      "currentMatchingLines": [
+        115
+      ],
+      "rawGitBlobSha256": "0087278B1FB0062BA88A4DD7E4699E2E5C4C98D78E822193E2E7C0BFF5C9CA48",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/migrations/010_account_session_authority.sql#L115",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "session-repository",
+      "path": "src/accounts/repository.js",
+      "anchor": "async sessionAuthority(sessionId, userId)",
+      "currentMatchingLines": [
+        280
+      ],
+      "rawGitBlobSha256": "763F42960A4825C0BAEB7941F2893EF5A9310451A3C717D862A17661C82690E8",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/accounts/repository.js#L280",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "cookie-claims",
+      "path": "src/auth/credentials.js",
+      "anchor": "function signAccess(userId, sessionId)",
+      "currentMatchingLines": [
+        40
+      ],
+      "rawGitBlobSha256": "29F20EC728FEEDBAF6C553CCB2C7C6DC708DF16E821A61A5D1F499AF9AC9F8E7",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/auth/credentials.js#L40",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "tenant-context",
+      "path": "src/auth/middleware.js",
+      "anchor": "function attachTenantContext(req, authority, session)",
+      "currentMatchingLines": [
+        31
+      ],
+      "rawGitBlobSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/auth/middleware.js#L31",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "session-auth",
+      "path": "src/auth/middleware.js",
+      "anchor": "async function requireSession(req, res, next)",
+      "currentMatchingLines": [
+        122
+      ],
+      "rawGitBlobSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/auth/middleware.js#L122",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "account-policy",
+      "path": "src/auth/middleware.js",
+      "anchor": "const requireAccountMutation = afterSession(",
+      "currentMatchingLines": [
+        160
+      ],
+      "rawGitBlobSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/auth/middleware.js#L160",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "fixed-roles",
+      "path": "src/auth/permissions.js",
+      "anchor": "const CANONICAL_ACCESS_ROLES = Object.freeze(['owner', 'admin', 'member', 'viewer']);",
+      "currentMatchingLines": [
+        9
+      ],
+      "rawGitBlobSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/auth/permissions.js#L9",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "permission-check",
+      "path": "src/auth/permissions.js",
+      "anchor": "function hasPermission(role, resource, action)",
+      "currentMatchingLines": [
+        97
+      ],
+      "rawGitBlobSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/auth/permissions.js#L97",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "navigation-permission",
+      "path": "src/auth/permissions.js",
+      "anchor": "function navigationForRole(role)",
+      "currentMatchingLines": [
+        105
+      ],
+      "rawGitBlobSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/auth/permissions.js#L105",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "location-profile",
+      "path": "src/services/businessProfileAdapter.js",
+      "anchor": "function validateHeadquarters(headquarters, errors)",
+      "currentMatchingLines": [
+        341
+      ],
+      "rawGitBlobSha256": "42552C65CACAE2BCD411BD1B68F47DD9FB233723512C4C5DDD5CE0229A5DCD0A",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/services/businessProfileAdapter.js#L341",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "workforce-location",
+      "path": "src/workforce/repository.js",
+      "anchor": "async profileReferences(client, organizationId)",
+      "currentMatchingLines": [
+        81
+      ],
+      "rawGitBlobSha256": "6F9ECC92BE8997BE7F6D46B183ACDB8A6805C20F40C28ACF9397D0F50BFB0B54",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/workforce/repository.js#L81",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "workforce-location-match",
+      "path": "src/workforce/repository.js",
+      "anchor": "canonicalLocation(references, locationId)",
+      "currentMatchingLines": [
+        128
+      ],
+      "rawGitBlobSha256": "6F9ECC92BE8997BE7F6D46B183ACDB8A6805C20F40C28ACF9397D0F50BFB0B54",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/workforce/repository.js#L128",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "workforce-read",
+      "path": "src/routes/workforce.js",
+      "anchor": "router.get('/', requireTenantAccess, requirePermission('team', 'read')",
+      "currentMatchingLines": [
+        83
+      ],
+      "rawGitBlobSha256": "13E763F7BB9B09AC610BDD67DC7E7AF6CF9744522385F67520B2B99BC4DD46EB",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/workforce.js#L83",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "workforce-access",
+      "path": "src/routes/workforce.js",
+      "anchor": "router.patch('/members/:membershipId/access'",
+      "currentMatchingLines": [
+        125
+      ],
+      "rawGitBlobSha256": "13E763F7BB9B09AC610BDD67DC7E7AF6CF9744522385F67520B2B99BC4DD46EB",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/workforce.js#L125",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "work-profile",
+      "path": "src/routes/workProfile.js",
+      "anchor": "function createWorkProfileRouter()",
+      "currentMatchingLines": [
+        10
+      ],
+      "rawGitBlobSha256": "C182BCF0D6B850F3A05A670A4A644EC1CBFC5A0AE1530326DF7880C0FDD71734",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/workProfile.js#L10",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "workforce-schema",
+      "path": "migrations/015_workforce_authority.sql",
+      "anchor": "home_location_id VARCHAR(64)",
+      "currentMatchingLines": [
+        21,
+        58,
+        199
+      ],
+      "rawGitBlobSha256": "DC3B9B205AC835D958E16C414B832D2E94D634229F9215CB26950B4F82B4A22D",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/migrations/015_workforce_authority.sql#L21",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "asset-location",
+      "path": "src/assets/repository.js",
+      "anchor": "homeLocationId: row.home_location_id",
+      "currentMatchingLines": [
+        187
+      ],
+      "rawGitBlobSha256": "B1D1E09B8CB02EFB50271E05EE34970DB3BA010E1E1F121558F4CF833BDC77D4",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/assets/repository.js#L187",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "subscription",
+      "path": "src/accounts/subscriptionPolicy.js",
+      "anchor": "function projectSubscription(authority)",
+      "currentMatchingLines": [
+        16
+      ],
+      "rawGitBlobSha256": "51D05D0EE80D1F332CA160104F20273CE8478EB3AFDC8F288AB53A8DC8CD166C",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/accounts/subscriptionPolicy.js#L16",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "availability-limit",
+      "path": "src/middleware/rateLimit.js",
+      "anchor": "function getLimitConfig(group, plan = 'starter')",
+      "currentMatchingLines": [
+        61
+      ],
+      "rawGitBlobSha256": "A99400033D8E4E8BF605BDAAC6D64FACAC570D36F8CCD86E1F50A2F8DB02F9AA",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/middleware/rateLimit.js#L61",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "command-center",
+      "path": "src/routes/commandCenter.js",
+      "anchor": "router.get('/workspace', auth, permission('dashboard', 'read')",
+      "currentMatchingLines": [
+        74
+      ],
+      "rawGitBlobSha256": "3C9DF86A36A61DFF439014680F4DBB71F9054D9AC8673F152D8839D68A228147",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/commandCenter.js#L74",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "today",
+      "path": "src/routes/today.js",
+      "anchor": "function createTodayRouter(options = {})",
+      "currentMatchingLines": [
+        24
+      ],
+      "rawGitBlobSha256": "78A8FC89A2B5077340B6D8B2CB77A34DDB44EE3D8C426520F077D1E89FED09D3",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/today.js#L24",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "operational-overview",
+      "path": "src/routes/operationalOverview.js",
+      "anchor": "function createOperationalOverviewRouter(options = {})",
+      "currentMatchingLines": [
+        11
+      ],
+      "rawGitBlobSha256": "77E57B16A9FA5101D7257E82F77BDBFF1B1EC76C9FC8C21713BAE5FADB870FFB",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/operationalOverview.js#L11",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "canonical-context",
+      "path": "src/routes/canonicalPolaris.js",
+      "anchor": "function requestContext(req)",
+      "currentMatchingLines": [
+        105
+      ],
+      "rawGitBlobSha256": "0B8B1DB98A6A0815D9697D17C70FC49914A2EF673BFAF5FAC126626F9AE0D89B",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/canonicalPolaris.js#L105",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "operator-context",
+      "path": "src/scheduling/operatorDirectory.js",
+      "anchor": "function actorInput(req)",
+      "currentMatchingLines": [
+        20
+      ],
+      "rawGitBlobSha256": "C6F920998EA98BC5D24490EE2AC16A0ED9C6AAB6013C0CDA119C56C192424687",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/scheduling/operatorDirectory.js#L20",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "learning",
+      "path": "src/routes/learning.js",
+      "anchor": "function createLearningRouter(options = {})",
+      "currentMatchingLines": [
+        153
+      ],
+      "rawGitBlobSha256": "0CAE879A32B8FD619CC30A3862CA4A8FECDE671C5F510A51C41C2157AB693AA8",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/learning.js#L153",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "forecast",
+      "path": "src/routes/forecastDrilldowns.js",
+      "anchor": "router.get('/:originId', auth, permission, throttle",
+      "currentMatchingLines": [
+        263
+      ],
+      "rawGitBlobSha256": "629235C5E57C60BAAD996614CAE1EB0ABB7BEED30EFD53545914C881337B7409",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/forecastDrilldowns.js#L263",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "financial-reporting",
+      "path": "src/routes/customerFinancialReporting.js",
+      "anchor": "function createCustomerFinancialReportingRouter(options = {})",
+      "currentMatchingLines": [
+        95
+      ],
+      "rawGitBlobSha256": "A2092F0FF192923E22DB6A743A5FAF45E199D08E7F7789394B35B7D9BD075879",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/customerFinancialReporting.js#L95",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "automation-center",
+      "path": "src/routes/automationCenter.js",
+      "anchor": "function createAutomationCenterRouter(options = {})",
+      "currentMatchingLines": [
+        24
+      ],
+      "rawGitBlobSha256": "7A572F0D2454B0C2E81DD23925FC89127EB05FDBA77C0BCD4F6F85FB0AD92195",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/automationCenter.js#L24",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "integration-status",
+      "path": "src/routes/integrationStatus.js",
+      "anchor": "function createIntegrationStatusRouter(options = {})",
+      "currentMatchingLines": [
+        14
+      ],
+      "rawGitBlobSha256": "76BDC606B65FCF9889EC7E1EE4338EC019E2854BF0050BC6CADCAE6B53BF59AB",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/integrationStatus.js#L14",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "integration-owner",
+      "path": "src/services/organizationAuthority.js",
+      "anchor": "async function resolveIntegrationOwner(pool, provider, externalIntegrationId)",
+      "currentMatchingLines": [
+        334
+      ],
+      "rawGitBlobSha256": "1279C99C30E7E38174780B8748738C17424C00797A3F62A63367071502DD14AC",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/services/organizationAuthority.js#L334",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "integration-catalogue",
+      "path": "src/integrations/catalogue.js",
+      "anchor": "async function readIntegrationCatalogue(pool, organizationId, options = {})",
+      "currentMatchingLines": [
+        296
+      ],
+      "rawGitBlobSha256": "A4475FCBB4F8545D591688DFBB6505852DE3779249CBFB78DBDA362560F5B620",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/integrations/catalogue.js#L296",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "legacy-public-api",
+      "path": "src/routes/publicApi.js",
+      "anchor": "const router = express.Router();",
+      "currentMatchingLines": [
+        28
+      ],
+      "rawGitBlobSha256": "2117C185E0A4F3B631F1EE090F132CA51843F04C18E1F881A61A748CA2EDAA79",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/publicApi.js#L28",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "legacy-retirement",
+      "path": "src/routes/legacyAuthorityRetirement.js",
+      "anchor": "const retiredAuthority =",
+      "currentMatchingLines": [
+        46
+      ],
+      "rawGitBlobSha256": "E66E514126DD4C30F1449DC4A05D33F239A5AA56C653F13AD3D86105233C27CF",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/legacyAuthorityRetirement.js#L46",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "shared-page-mount",
+      "path": "src/server.js",
+      "anchor": "const demoPageFiles = Object.freeze({",
+      "currentMatchingLines": [
+        387
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L387",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "shared-routes",
+      "path": "public/js/command-center-contract.js",
+      "anchor": "var PAID_ROUTES = Object.freeze",
+      "currentMatchingLines": [
+        32
+      ],
+      "rawGitBlobSha256": "1E2538E5435ADC7D3CC0C77454513426C7778C5A2AB178002ED33B6A4771A7DA",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/public/js/command-center-contract.js#L32",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "navigation-brand",
+      "path": "public/js/nav-component.js",
+      "anchor": "class=\"mobile-logo\"",
+      "currentMatchingLines": [
+        98
+      ],
+      "rawGitBlobSha256": "1296899FFB4BD774CA1D79CD0F17C0FEA131E8FD0E72950B9CCCAE57ECE20898",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/public/js/nav-component.js#L98",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "navigation-session",
+      "path": "public/js/nav-component.js",
+      "anchor": "return window.NorthStarAccountSession.load().then(function(account)",
+      "currentMatchingLines": [
+        275
+      ],
+      "rawGitBlobSha256": "1296899FFB4BD774CA1D79CD0F17C0FEA131E8FD0E72950B9CCCAE57ECE20898",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/public/js/nav-component.js#L275",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "company-logo",
+      "path": "public/dashboard/business-profile.html",
+      "anchor": "setVal('company-logo', company.logo);",
+      "currentMatchingLines": [
+        2476
+      ],
+      "rawGitBlobSha256": "5E0A73A229B022A900AB1860882A088186452945AC94BACC7EF63F76A2E31D30",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/public/dashboard/business-profile.html#L2476",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "office-ui",
+      "path": "public/dashboard/business-profile.html",
+      "anchor": "renderAdditionalOffices(headquarters.additionalOffices);",
+      "currentMatchingLines": [
+        2489
+      ],
+      "rawGitBlobSha256": "5E0A73A229B022A900AB1860882A088186452945AC94BACC7EF63F76A2E31D30",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/public/dashboard/business-profile.html#L2489",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "demo-mount",
+      "path": "src/routes/api.js",
+      "anchor": "router.use('/demo', demoRouter);",
+      "currentMatchingLines": [
+        132
+      ],
+      "rawGitBlobSha256": "D428678C4ACEFCA7F443646F5EC79DE0FFECCCA108D376EF3891711F51B01D71",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/api.js#L132",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "demo-automation",
+      "path": "src/routes/demo.js",
+      "anchor": "router.get('/automation-center',",
+      "currentMatchingLines": [
+        334
+      ],
+      "rawGitBlobSha256": "F6AC4C3FE1E4A8C5FF6021444E21A0264964BD8BD4409EF7522406FEF78C0E87",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/routes/demo.js#L334",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "demo-repository",
+      "path": "src/commandCenter/demoRepository.js",
+      "anchor": "workspaceGeneration: record.state.generation",
+      "currentMatchingLines": [
+        140
+      ],
+      "rawGitBlobSha256": "5B25247B3D6C8062F6B113D872C7E53E216702849F2B32A0EC77971F5CCFBDF2",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/commandCenter/demoRepository.js#L140",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "canonical-role-schema",
+      "path": "migrations/020_canonical_workforce_access_roles.sql",
+      "anchor": "ALTER TABLE organization_memberships ADD CONSTRAINT organization_memberships_role_check CHECK (",
+      "currentMatchingLines": [
+        41
+      ],
+      "rawGitBlobSha256": "DFB81E5A90FBC8D80F5AC63459BA894A4BD9635B2D75B0120E17B87090B02217",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/migrations/020_canonical_workforce_access_roles.sql#L41",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "enterprise-context-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/enterprise/context', createEnterpriseContextRouter());",
+      "currentMatchingLines": [
+        484
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L484",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "enterprise-location-mount",
+      "path": "src/server.js",
+      "anchor": "app.use('/api/enterprise/locations', createEnterpriseLocationsRouter());",
+      "currentMatchingLines": [
+        485
+      ],
+      "rawGitBlobSha256": "E8B72A689DB1E889ADA9C7F9A9D75A03499228C7519E7A9C6C08DD58DB0FF586",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/server.js#L485",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "enterprise-repository",
+      "path": "src/enterprise/locationRepository.js",
+      "anchor": "class EnterpriseLocationRepository",
+      "currentMatchingLines": [
+        13
+      ],
+      "rawGitBlobSha256": "3B844CE57F87E4ECE260F07EF3F19CE8F17290F5AFFC091B43FDA383A273DC65",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/enterprise/locationRepository.js#L13",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "enterprise-context-repository",
+      "path": "src/enterprise/contextRepository.js",
+      "anchor": "class EnterpriseContextRepository",
+      "currentMatchingLines": [
+        7
+      ],
+      "rawGitBlobSha256": "CA2811D3472159C6D7CD75922D43DD8B96A291E4E8885DD5A12B64789A153304",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/enterprise/contextRepository.js#L7",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "canonical-selection",
+      "path": "src/enterprise/canonicalLocationContext.js",
+      "anchor": "function resolveCanonicalContext(context, catalogue, input)",
+      "currentMatchingLines": [
+        42
+      ],
+      "rawGitBlobSha256": "B060522CE836F0364CD32BDDC3E2387587B612E83A071B82EB34F93B3E07DDCE",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/enterprise/canonicalLocationContext.js#L42",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "missing-source",
+      "path": "src/db.js",
+      "anchor": "Applied migration source is missing:",
+      "currentMatchingLines": [
+        7907
+      ],
+      "rawGitBlobSha256": "50FEEDEF6E30C907A65A8A9B9EC577C040075227EFFECB3C9E2ADBD8CC54E423",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/src/db.js#L7907",
+      "tier": "current_base_static_source_inspection"
+    },
+    {
+      "id": "paid-selector",
+      "path": "public/js/location-context.js",
+      "anchor": "function mount(options)",
+      "currentMatchingLines": [
+        262
+      ],
+      "rawGitBlobSha256": "F1D043721592C2B6E92BA0870753F2D62AB44204A9C561973269439AE0D3BE28",
+      "source": "https://github.com/joshvannais/NorthStar/blob/1d795880f01cefe844a3b97ca0dd2f8c267b67f4/public/js/location-context.js#L262",
+      "tier": "current_base_static_source_inspection"
+    }
+  ],
+  "remainingGates": [
+    "NEW fresh full-history isolated complete whole-scope exact-head root audit zeroP0-P3 after every SHA change",
+    "normal exact-head review",
+    "confirmed replacement backup/standing rotation",
+    "guarded normal merge",
+    "one automatic deployment",
+    "authorized read-only commit/image/migration/startup/health/render/key-cleanup verification",
+    "truthful source-linked terminal ledger"
+  ],
+  "excluded": [
+    "Part2 through8 unstarted; no new role/assignment/SSO/region/franchise/report/brand/API feature",
+    "production writes/restarts/restore/provider accounts or sandbox/live calls",
+    "real recipients/messages/money/automatic financial effects",
+    "adoption/backfill/ownership moves/oldSQL changes",
+    "TLS weakening/secrets/legal/professional/SLA/founder/physical/manual approval claims"
+  ]
+}

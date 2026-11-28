@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const empty = () => ({ id: null, revision: 0, digest: null });
 
 actualPostgres('Mission29 2B actual nonempty upgrade and protected rollback-source recovery', () => {
-  test('286→287 preserves both companies and old2+2 location chains, denies missing291, and recovers role3+3 histories through two genuine canonical processes', async () => {
+  test('286→288 preserves both companies and old2+2 location chains, denies missing291, and recovers role3+3 histories through two genuine canonical processes', async () => {
     const oldDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'm29-part2b-old286-'));
     let fixture, server, successful = false; const pools = new Set(), proof = { fictionalOnly: true, independent: false, groups: [] };
     function freshRuntime() { const pool = new Pool({ connectionString: roleUrl(fixture.database.connectionString, fixture.roles.runtime), max: 2 }); pools.add(pool); return pool; }
@@ -67,12 +67,12 @@ actualPostgres('Mission29 2B actual nonempty upgrade and protected rollback-sour
       proof.groups.push('actual old286 source with nonempty seven-table ownership per company and two positive scoped location chains');
       server = await fixture.startServer(); const firstNonce = server.nonce, firstPid = server.pid;
       const upgraded = (await fixture.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-      expect(upgraded).toHaveLength(287); expect(upgraded.slice(0, 286)).toEqual(oldHistory); expect(upgraded.map(row => [row.filename, row.checksum])).toEqual(fixture.db.loadMigrations(path.join(ROOT, 'migrations')).map(row => [row.file, row.digest]));
-      expect(upgraded.at(-1).filename).toBe('291_enterprise_custom_role_lifecycle_v1.sql');
+      expect(upgraded).toHaveLength(288); expect(upgraded.slice(0, 286)).toEqual(oldHistory); expect(upgraded.map(row => [row.filename, row.checksum])).toEqual(fixture.db.loadMigrations(path.join(ROOT, 'migrations')).map(row => [row.file, row.digest]));
+      expect(upgraded.at(-1).filename).toBe('292_enterprise_scoped_assignments_v1.sql');
       expect([await fixture.ownershipSnapshot(a), await fixture.ownershipSnapshot(b)]).toEqual(ownership);
       expect(await bothHistories('canonical_enterprise_location_revisions_v1', actors, locations, 2)).toEqual(legacy);
       for (const actor of actors) expect((await server.request(actor, '/api/enterprise/roles')).body.data.roles).toEqual([]);
-      proof.groups.push('genuine canonical process applies291 with old286 exact checksums, no role adoption and all nonempty inherited ownership/history preserved');
+      proof.groups.push('genuine canonical process applies291+292 with old286 exact checksums, no role adoption and all nonempty inherited ownership/history preserved');
       const heads = [];
       for (const actor of actors) {
         const id = crypto.randomUUID(), content = { name: 'Explicit upgrade role', capabilityContract: 'northstar.enterprise.capability-contract.v1', requirements: [role.catalogue()[0]] };
@@ -99,7 +99,7 @@ actualPostgres('Mission29 2B actual nonempty upgrade and protected rollback-sour
       expect(await bothHistories('canonical_enterprise_role_revisions_v1', actors, heads, 3)).toEqual(roleHistory); expect(await bothHistories('canonical_enterprise_location_revisions_v1', actors, locations, 2)).toEqual(legacy);
       expect([await fixture.ownershipSnapshot(a), await fixture.ownershipSnapshot(b)]).toEqual(ownership);
       proof.groups.push('fresh protected current-source recovery and second genuine canonical process retain saved sessions/definitions and nonempty both-company ownership/history');
-      proof.migrations = { before: 286, after: 287, through: 291, no292: true, exactNamesAndChecksums: true };
+      proof.migrations = { before: 286, after: 288, through: 292, no293: true, exactNamesAndChecksums: true };
       proof.roleHistory = roleHistory; proof.locationHistory = legacy; proof.processInstances = [{ pid: firstPid, nonce: firstNonce }, { pid: server.pid, nonce: server.nonce }];
       proof.seedBoundary = 'Existing fixture-v1 estimates prove stored ownership/currency/amount preservation only, not a valid financial calculation or executed financial workflow.';
       await server.stop(); server = null; successful = true;

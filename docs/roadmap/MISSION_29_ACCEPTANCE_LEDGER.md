@@ -59,6 +59,8 @@ The [1E mounted context contract](../architecture/MISSION_29_PART1E_MOUNTED_LOCA
 
 The prior e38719e22545e59e2caa204a9c30f832c68c6c89 candidate was rejected for P2 M29-1E-UI-001: actual duplicate registered names were visually ambiguous. The additive correction supplies stable per-kind reference labels, full collision fallback and matching dropdown/current-scope presentation while preserving raw names and server authority. New exact-head independent acceptance and all release gates remain pending; four prior slices remain released.
 
+Root independently resolved UI-001 on fb78cc5075ba032e4b22b090cd277f24519f5669 but rejected that source for P2 M29-1E-UI-002, actual dark hover text/background contrast. The current additive correction uses existing paired theme tokens and measured normal/hover/focus button/link contrast checks. No new independent acceptance or release is claimed; 1F and all 39 later slices remain unstarted.
+
 ## Preserved limitations and release discipline
 
 Six older baseline-reproduced full-parity failures and the unchanged older static demo-regex failure independently reproduced during 1D remain unclaimed passing. Empty/unavailable hosted checks are not green CI. Current 1E local actual SQL/canonical HTTP and genuine Chrome/Playwright WebKit campaigns use isolated fictional fixtures; specifically controlled browser transports/lifecycle events are identified separately. They are not fresh private-production/provider, physical Safari/devices, manual AT, founder page-by-page visual approval, real recipients/messages/money, professional/legal/SLA or disaster-restore proof.

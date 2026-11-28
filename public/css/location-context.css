@@ -8,17 +8,18 @@
 .location-context-status { min-height: 21px; }
 .location-context-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .location-context-controls label { font-weight: 600; }
-.location-context-controls select { flex: 1 1 220px; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 32px 8px 12px; border: 1px solid var(--theme-border, #94a3b8); border-radius: 9px; background: var(--theme-input, var(--theme-surface, #fff)); color: var(--theme-text, #0f172a); font: inherit; text-overflow: ellipsis; }
-.northstar-location-context .location-context-button { min-height: 44px; max-width: 100%; padding: 8px 13px; border: 1px solid var(--theme-border, #94a3b8); border-radius: 9px; background: transparent; color: var(--theme-text, #0f172a); font: 600 13px/1.4 var(--font-sans, system-ui, sans-serif); cursor: pointer; }
-.northstar-location-context button:hover:not(:disabled) { background: var(--theme-hover, #f1f5f9); }
-.northstar-location-context :is(button, select, a):focus-visible { outline: 3px solid var(--theme-text, #0f172a); outline-offset: 3px; }
+.location-context-controls select { flex: 1 1 220px; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 32px 8px 12px; border: 1px solid var(--theme-field-border, #64748b); border-radius: 9px; background: var(--theme-surface, #fff); color: var(--theme-text, #0f172a); font: inherit; text-overflow: ellipsis; }
+.northstar-location-context .location-context-button { min-height: 44px; max-width: 100%; padding: 8px 13px; border: 1px solid var(--theme-field-border, #64748b); border-radius: 9px; background: transparent; color: var(--theme-text, #0f172a); font: 600 13px/1.4 var(--font-sans, system-ui, sans-serif); cursor: pointer; }
+.northstar-location-context button:hover:not(:disabled) { background: var(--theme-surface-soft, var(--theme-surface, #fff)); }
+.northstar-location-context :is(button, select, a):focus-visible { outline: 3px solid var(--theme-focus, var(--theme-text, #0f172a)); outline-offset: 3px; }
 .northstar-location-context button:disabled, .northstar-location-context select:disabled { opacity: .65; cursor: default; }
 .location-context-selected { font-weight: 600; }
 .location-context-reference { font: 13px/1.5 ui-monospace, 'SFMono-Regular', Consolas, monospace; overflow-wrap: anywhere; word-break: break-word; }
 .location-context-full-choices { display: grid; gap: 8px; margin-top: 12px; }
 .northstar-location-context .location-context-full-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .location-context-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; }
-.location-context-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--theme-link, var(--brand-700, #6d5005)); text-decoration: underline; text-underline-offset: 3px; }
+.northstar-location-context .location-context-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--theme-text, #0f172a); text-decoration: underline; text-underline-offset: 3px; }
+.northstar-location-context .location-context-links a:is(:hover, :focus-visible) { background: var(--theme-surface-soft, var(--theme-surface, #fff)); color: var(--theme-text, #0f172a); }
 .location-context-history { border-top: 1px solid var(--theme-border, #cbd5e1); margin-top: 14px; padding-top: 16px; }
 .location-context-history ol { margin: 0; padding-left: 22px; }
 .location-context-history li { padding: 10px 0; }

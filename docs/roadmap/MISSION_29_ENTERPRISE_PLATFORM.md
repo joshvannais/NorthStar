@@ -42,6 +42,8 @@ Active 1E adds [mounted location selection/navigation](../architecture/MISSION_2
 
 Root rejected the prior 1E e387 candidate for duplicate-name presentation finding M29-1E-UI-001. The current additive correction distinguishes equivalent display names by stable per-kind reference codes, uses visible wrapped full-reference controls on abbreviation collisions, and keeps raw server labels/requests unchanged. Its entirely new exact-head audit and release remain pending; no later slice starts from writer test results.
 
+Root independently resolved UI-001 on fb78, then rejected that candidate for dark-hover contrast finding M29-1E-UI-002. The subsequent bounded correction pairs existing theme surface/text/focus/border tokens and adds actual computed button/link normal/hover/focus contrast gates in both real browser engines. Whole-source independent audit and release remain pending; shared theme/server/auth/SQL authority is unchanged.
+
 Mission 28 inherited acceptance remains source-linked in [PR614](https://github.com/joshvannais/NorthStar/pull/614); its earlier source artifacts correctly retain pre-release provenance.
 
 ## Operating boundaries

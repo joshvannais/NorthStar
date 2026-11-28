@@ -10,7 +10,7 @@ const output = process.env.NORTHSTAR_M29_BROWSER_OUTPUT;
 const engine = process.env.NORTHSTAR_M29_BROWSER_ENGINE === 'webkit' ? 'webkit' : 'chrome';
 assert(output && !fs.existsSync(output), 'Supply a new fictional evidence output directory');
 fs.mkdirSync(output, { recursive: true });
-const checks = [], screenshots = [], blockedExternalOrigins = new Set(), errors = [];
+const checks = [], screenshots = [], contrastChecks = [], blockedExternalOrigins = new Set(), errors = [];
 let cancelledControlledRoutes = 0;
 const record = name => { checks.push(name); process.stdout.write('PASS ' + name + '\n'); };
 const pendingReleases = new Set();
@@ -41,6 +41,60 @@ async function main() {
       }
     }
     async function pointer(locator, viewport) { if (viewport.mobile) await locator.tap(); else await locator.click(); }
+    async function checkContrast(page, viewport, mount) {
+      assert.equal(await page.locator('html').getAttribute('data-theme'), viewport.colorScheme);
+      const hoverAvailable = await page.evaluate(() => matchMedia('(hover: hover)').matches);
+      assert.equal(hoverAvailable, !viewport.mobile);
+      const region = page.locator('#northstar-location-context'), controls = region.locator('button:not(:disabled):visible, a:visible, select:not(:disabled):visible');
+      let canonicalCaptured = false;
+      for (let index = 0; index < await controls.count(); index++) {
+        const control = controls.nth(index), name = await control.evaluate(node => node.getAttribute('aria-label') || node.textContent.trim() || node.id);
+        const canonicalCapture = !canonicalCaptured && name.startsWith('Registered location · '), capture = mount === 'full-reference collision controls' && (name === 'Refresh locations' || canonicalCapture);
+        for (const state of hoverAvailable ? ['normal', 'hover', 'focus'] : ['normal', 'focus']) {
+          await page.mouse.move(0, 0); await control.evaluate(node => { node.blur(); node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); });
+          if (state === 'hover') { await control.hover(); assert.equal(await control.evaluate(node => node.matches(':hover')), true); }
+          if (state === 'focus') { await page.keyboard.press('Tab'); await control.focus(); assert.equal(await control.evaluate(node => node.matches(':focus-visible')), true); }
+          await control.evaluate(node => node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+          const actual = await control.evaluate(node => {
+            function rgba(value) {
+              const values = value.match(/[\d.]+/g)?.map(Number); if (!values || ![3, 4].includes(values.length)) throw new Error('Unsupported computed color: ' + value);
+              return [values[0], values[1], values[2], values.length === 4 ? values[3] : 1];
+            }
+            const mix = (top, bottom) => top.slice(0, 3).map((channel, index) => channel * top[3] + bottom[index] * (1 - top[3]));
+            const luminance = rgb => rgb.map(value => { const s = value / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+            const ratio = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+            function backgrounds(element) {
+              const layers = []; for (let current = element; current; current = current.parentElement) {
+                const style = getComputedStyle(current); if (style.opacity !== '1') throw new Error('Unmeasured opacity layer');
+                if (style.backgroundImage !== 'none') break;
+                layers.push(rgba(style.backgroundColor)); if (layers.at(-1)[3] === 1) break;
+              }
+              // Bound unknown underlying paint (including ancestor gradients)
+              // by black and white; never assume an unmeasured image is white.
+              return [[0, 0, 0], [255, 255, 255]].map(base => layers.slice().reverse().reduce((color, layer) => mix(layer, color), base));
+            }
+            const style = getComputedStyle(node), samples = [node, ...node.querySelectorAll('*')].filter(element => [...element.childNodes].some(child => child.nodeType === 3 && child.textContent.trim()));
+            if (!samples.length) samples.push(node);
+            const text = samples.map(element => { const color = getComputedStyle(element).color; return { foreground: color, backgrounds: backgrounds(element), minimum: Math.min(...backgrounds(element).map(bg => ratio(mix(rgba(color), bg), bg))) }; });
+            const outline = { style: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor, minimum: Math.min(...backgrounds(node.parentElement).map(bg => ratio(mix(rgba(style.outlineColor), bg), bg))) };
+            return { tag: node.tagName, background: style.backgroundColor, text, outline, border: { color: style.borderTopColor, minimum: Math.min(...backgrounds(node).map(bg => ratio(mix(rgba(style.borderTopColor), bg), bg))) }, underline: style.textDecorationLine };
+          });
+          contrastChecks.push({ viewport: viewport.name, theme: viewport.colorScheme, mount, name, hoverAvailable, state, actual });
+          assert(actual.text.every(sample => sample.minimum >= 4.5), mount + '/' + viewport.name + '/' + name + '/' + state + ' text contrast');
+          if (state === 'focus') assert(actual.outline.style !== 'none' && actual.outline.width >= 3 && actual.outline.minimum >= 3, 'visible contrasting focus outline');
+          if (actual.tag === 'A') assert(actual.underline.includes('underline'), 'link remains visibly underlined');
+          else assert(actual.border.minimum >= 3, 'control boundary contrast');
+          if (capture) {
+            const box = await control.boundingBox(), pad = 5, x = Math.max(0, box.x - pad), y = Math.max(0, box.y - pad);
+            const screenshot = viewport.name + '-' + (canonicalCapture ? 'full-reference' : 'refresh') + '-' + state + '.png';
+            await page.screenshot({ path: path.join(output, screenshot), clip: { x, y, width: Math.min(viewport.width - x, box.width + 2 * pad), height: Math.min(viewport.height - y, box.height + 2 * pad) }, animations: 'disabled' }); screenshots.push(screenshot);
+          }
+        }
+        if (canonicalCapture) canonicalCaptured = true;
+      }
+      await page.mouse.move(0, 0); await page.evaluate(() => document.activeElement?.blur());
+      record(viewport.name + ': ' + mount + ' actual normal/' + (hoverAvailable ? 'pointer-hover/' : 'touch-without-hover/') + 'keyboard-focus text, control-boundary and focus contrast');
+    }
     async function releaseRoute(route, response) {
       try { await route.fulfill({ response }); }
       catch (error) { if (!/already handled|Target.*closed|aborted|cancelled/i.test(error.message)) throw error; cancelledControlledRoutes++; }
@@ -68,6 +122,7 @@ async function main() {
         assert(!(await region.innerText()).includes('FOREIGN_PRIVATE_SITE_'));
         assert.equal(await region.locator('optgroup[label="Registered locations"] option').count(), 2);
         assert.equal(await region.locator('optgroup[label="Business Profile offices"] option').count(), 2);
+        await checkContrast(page, viewport, 'Command Center');
         record(viewport.name + ': mounted actual Command Center, explicit distinct scope/no default/foreign disclosure');
         const select = region.getByLabel('Location to review', { exact: true });
         await select.focus(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await selected(page);
@@ -83,6 +138,7 @@ async function main() {
         assert.equal(await region.locator('.location-context-history').isVisible(), false);
         await Promise.all([page.waitForURL(url => url.pathname === '/dashboard/settings'), pointer(region.getByRole('link', { name: 'Company settings', exact: true }), viewport)]); await ready(page);
         assert.equal(new URL(page.url()).pathname, '/dashboard/settings');
+        await checkContrast(page, viewport, 'Settings');
         assert.equal(await region.locator('.location-context-selected').textContent(), '');
         const draft = page.locator('#companyName'); await draft.waitFor({ state: 'visible' });
         await page.waitForFunction(() => !document.getElementById('companyName').disabled);
@@ -169,6 +225,7 @@ async function main() {
         page.once('dialog', dialog => dialog.accept());
         await Promise.all([page.waitForURL(url => url.pathname === '/dashboard/business-profile'), pointer(region.getByRole('link', { name: 'Business Profile offices', exact: true }), viewport)]); await ready(page);
         assert.equal(new URL(page.url()).pathname, '/dashboard/business-profile'); assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        await checkContrast(page, viewport, 'Business Profile');
         record(viewport.name + ': actual Business Profile navigation resets page-local review without persisted preference');
       } finally { pendingReleases.forEach(release => release()); await context.close(); }
     }
@@ -190,6 +247,7 @@ async function main() {
         await page.goto(fixture.origin + '/dashboard', { waitUntil: 'domcontentloaded' }); await ready(page);
         await pointer(page.getByRole('button', { name: 'Close quick start', exact: true }), viewport);
         const region = page.locator('#northstar-location-context'), select = region.getByLabel('Location to review', { exact: true });
+        await checkContrast(page, viewport, 'full-reference collision controls');
         async function options(group) { return select.locator('optgroup[label="' + group + '"] option').evaluateAll(nodes => nodes.map(node => ({ value: node.value, text: node.textContent }))); }
         const registered = await options('Registered locations'), duplicateOptions = registered.filter(row => row.text.endsWith(' · Shared registered name'));
         assert.equal(duplicateOptions.length, 2); assert.equal(new Set(duplicateOptions.map(row => row.text)).size, 2);
@@ -268,11 +326,11 @@ async function main() {
       record('isolated demo navigation adds no paid enterprise selector or authority');
     } finally { pendingReleases.forEach(release => release()); await context.close(); }
     assert.deepEqual(fixture.outbound, []); assert.deepEqual(errors, []);
-    const report = { engine, version, genuineBrowser: true, physicalDeviceOrSafariOrManualAt: false, founderApproval: false, fixture: 'actual disposable role-separated PostgreSQL/canonical HTTP with synthetic accounts; controlled delayed/failure/lifecycle and explicit never-headers/body loopback transport faults are separate browser evidence', requestDeadlineMs: 12000, cancelledControlledRoutes, checks, screenshots, blockedExternalOrigins: [...blockedExternalOrigins], pageErrors: errors, serverOutboundAttempts: fixture.outbound, passed: true };
+    const report = { engine, version, genuineBrowser: true, physicalDeviceOrSafariOrManualAt: false, founderApproval: false, fixture: 'actual disposable role-separated PostgreSQL/canonical HTTP with synthetic accounts; controlled delayed/failure/lifecycle and explicit never-headers/body loopback transport faults are separate browser evidence', requestDeadlineMs: 12000, cancelledControlledRoutes, checks, screenshots, contrastChecks, contrastThresholds: { text: 4.5, focusAndControlBoundary: 3, focusWidthPx: 3, paint: 'computed RGBA layers bounded over black/white behind unmeasured paint; no whole-product compliance claim' }, blockedExternalOrigins: [...blockedExternalOrigins], pageErrors: errors, serverOutboundAttempts: fixture.outbound, passed: true };
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
     process.stdout.write(JSON.stringify({ engine, checks: checks.length, screenshots: screenshots.length, passed: true }) + '\n');
   } catch (error) {
-    fs.writeFileSync(path.join(output, 'failure.json'), JSON.stringify({ engine, passed: false, error: error.message, checks, pageErrors: errors }, null, 2) + '\n'); throw error;
+    fs.writeFileSync(path.join(output, 'failure.json'), JSON.stringify({ engine, passed: false, error: error.message, checks, contrastChecks, pageErrors: errors }, null, 2) + '\n'); throw error;
   } finally { if (browser) await browser.close(); if (fixture) await fixture.close(); }
 }
 module.exports = { run: main };

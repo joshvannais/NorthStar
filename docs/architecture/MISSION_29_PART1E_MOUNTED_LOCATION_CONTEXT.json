@@ -158,6 +158,19 @@
     "changedForeignInactiveDeniedOrMalformed": "clear previous selection/history"
   },
   "presentation": {
+    "themeContrast": {
+      "existingDefinedTokens": ["theme-surface", "theme-surface-soft", "theme-text", "theme-field-border", "theme-focus"],
+      "sharedThemeAuthorityChanged": false,
+      "undefinedHoverOrLinkTokensUsed": false,
+      "links": "theme text with persistent underline; paired surface on hover/focus",
+      "actualStates": ["normal", "pointer hover", "keyboard focus-visible"],
+      "touchOnlyMobile": "hover capability explicitly absent; normal/focus checked, pointer hover covered by desktop in both themes",
+      "minimumTextRatio": 4.5,
+      "minimumControlAndFocusRatio": 3,
+      "minimumFocusWidthPx": 3,
+      "unknownUnderlyingPaint": "computed translucent layers bounded over black and white",
+      "wholeProductCertificationOrManualAtClaimed": false
+    },
     "duplicateNames": {
       "allowed": true,
       "comparisonOnly": "within each kind: NFC, collapsed whitespace and case; raw labels and request matching unchanged",
@@ -215,13 +228,23 @@
     "fresh1EProductionProof": false
   },
   "validation": {
+    "secondRejectedCandidate": {
+      "source": "fb78cc5075ba032e4b22b090cd277f24519f5669",
+      "priorUi001IndependentlyResolved": true,
+      "finding": "M29-1E-UI-002",
+      "severity": "P2",
+      "meaning": "actual dark hover used near-white foreground on undefined-token light fallback; links also required measured contrast",
+      "rootReportSha256": "2D4356D05D8ACF7F6D810476DC197A778A52003D2663E058D0A649AD5690EF91",
+      "freshCorrectionAuditPending": true
+    },
     "priorRejectedCandidate": {
       "source": "e38719e22545e59e2caa204a9c30f832c68c6c89",
       "finding": "M29-1E-UI-001",
       "severity": "P2",
       "meaning": "actual duplicate registered names had indistinguishable dropdown/selected text",
       "rootReportSha256": "44DB1AFADD317C3F05E7C58EEBFE9974B8F712A61377A367689D03A9E64352D5",
-      "freshCorrectionAuditPending": true
+      "findingIndependentlyResolvedOn": "fb78cc5075ba032e4b22b090cd277f24519f5669",
+      "freshCorrectionAuditPending": false
     },
     "independent": false,
     "directActualController": true,

@@ -1844,7 +1844,7 @@
     "productionMigrationHistory": "286/286 exact through290/no291; bounded read-only release verification and immediate verified SSH remote/local cleanup",
     "backupId": "e63a6b82-65b4-48f9-a9a2-a6fa8cf17c22",
     "externalSnapshotId": "vs_1795893364662_rmd0xu7oyao7lnfm",
-    "backupBoundary": "Confirmed before older copy rotated; one retained READY500MB; restore/workflow completion unclaimed"
+    "backupBoundary": "Confirmed before older copy rotated; one newest confirmed snapshot retained; unchanged backing volume READY at 500MB; restore/workflow completion unclaimed"
   },
   "limits": [
     "Six older baseline-reproduced full-parity failures and one older unchanged static demo-regex failure remain unclaimed passing.",

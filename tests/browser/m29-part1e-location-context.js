@@ -1,0 +1,217 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { createEnterpriseUiFixture } = require('../helpers/m29-enterprise-ui-fixture');
+const { provisionDurableSession } = require('../helpers/account-session-fixture');
+const { resolveBrowserRuntime } = require('../helpers/playwright-runtime');
+const output = process.env.NORTHSTAR_M29_BROWSER_OUTPUT;
+const engine = process.env.NORTHSTAR_M29_BROWSER_ENGINE === 'webkit' ? 'webkit' : 'chrome';
+assert(output && !fs.existsSync(output), 'Supply a new fictional evidence output directory');
+fs.mkdirSync(output, { recursive: true });
+const checks = [], screenshots = [], blockedExternalOrigins = new Set(), errors = [];
+let cancelledControlledRoutes = 0;
+const record = name => { checks.push(name); process.stdout.write('PASS ' + name + '\n'); };
+const pendingReleases = new Set();
+const deferred = () => { let finish; const promise = new Promise(done => { finish = done; }); const resolve = value => { pendingReleases.delete(resolve); finish(value); }; pendingReleases.add(resolve); return { promise, resolve }; };
+async function bounded(promise, label) { let timer; try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Browser fixture observation deadline: ' + label)), 5000); })]); } finally { clearTimeout(timer); } }
+const viewports = [
+  { name: 'desktop-light', width: 1280, height: 900, colorScheme: 'light' },
+  { name: 'mobile-light', width: 390, height: 844, colorScheme: 'light', mobile: true },
+  { name: 'desktop-dark', width: 1280, height: 900, colorScheme: 'dark' },
+  { name: 'mobile-dark', width: 390, height: 844, colorScheme: 'dark', mobile: true },
+];
+async function main() {
+  let fixture, browser;
+  try {
+    fixture = await createEnterpriseUiFixture();
+    const runtime = resolveBrowserRuntime(engine);
+    browser = await runtime.browserType.launch({ headless: true, executablePath: runtime.executablePath, timeout: 20000 });
+    const version = browser.version();
+    async function cookies(context, actor) {
+      await context.addCookies(Object.entries(actor.session.cookies).map(([name, value]) => ({ name, value, url: fixture.origin, httpOnly: name === 'northstar_access', sameSite: 'Lax' })));
+    }
+    async function ready(page) { await page.waitForFunction(() => document.querySelector('#northstar-location-context')?.dataset.state === 'ready', null, { timeout: 15000 }); }
+    async function selected(page) {
+      try { await page.waitForFunction(() => ['selected', 'history-ready'].includes(document.querySelector('#northstar-location-context')?.dataset.state), null, { timeout: 15000 }); }
+      catch (error) {
+        const state = await page.evaluate(() => ({ phase: document.querySelector('#northstar-location-context')?.dataset.state, text: document.querySelector('#northstar-location-context')?.innerText, value: document.querySelector('#locationContextSelect')?.value, active: document.activeElement?.id }));
+        fs.writeFileSync(path.join(output, 'selection-timeout.json'), JSON.stringify(state, null, 2) + '\n'); throw error;
+      }
+    }
+    async function pointer(locator, viewport) { if (viewport.mobile) await locator.tap(); else await locator.click(); }
+    async function releaseRoute(route, response) {
+      try { await route.fulfill({ response }); }
+      catch (error) { if (!/already handled|Target.*closed|aborted|cancelled/i.test(error.message)) throw error; cancelledControlledRoutes++; }
+    }
+    for (const viewport of viewports) {
+      const suffix = crypto.randomBytes(3).toString('hex'), actor = await fixture.actor('Fictional local company ' + suffix), foreign = await fixture.actor('Foreign fictional company ' + suffix);
+      const longLabel = ('North · 北 · 🌲 ' + '長い場所名 '.repeat(18)).trim();
+      const first = await fixture.location(actor, longLabel), second = await fixture.location(actor, '<img src=x onerror=alert(1)> · registered');
+      await fixture.location(foreign, 'FOREIGN_PRIVATE_SITE_' + suffix);
+      const secondSession = await provisionDurableSession(fixture.owner, { organizationId: actor.organizationId, userId: actor.userId, role: 'owner' });
+      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, colorScheme: viewport.colorScheme, reducedMotion: 'reduce', isMobile: Boolean(viewport.mobile), hasTouch: Boolean(viewport.mobile), serviceWorkers: 'block' });
+      try {
+        await context.route('**/*', route => {
+          const url = new URL(route.request().url());
+          if (url.origin !== fixture.origin) { blockedExternalOrigins.add(url.origin); return route.abort(); }
+          return route.continue();
+        });
+        await cookies(context, actor); const page = await context.newPage(); page.setDefaultTimeout(15000);
+        page.on('pageerror', error => errors.push({ viewport: viewport.name, message: error.message }));
+        await page.goto(fixture.origin + '/dashboard', { waitUntil: 'domcontentloaded' }); await ready(page);
+        await pointer(page.getByRole('button', { name: 'Close quick start', exact: true }), viewport);
+        let region = page.locator('#northstar-location-context');
+        assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        assert((await region.innerText()).includes('Jobs, customers and financial records keep their existing scope.'));
+        assert(!(await region.innerText()).includes('FOREIGN_PRIVATE_SITE_'));
+        assert.equal(await region.locator('optgroup[label="Registered locations"] option').count(), 2);
+        assert.equal(await region.locator('optgroup[label="Business Profile offices"] option').count(), 2);
+        record(viewport.name + ': mounted actual Command Center, explicit distinct scope/no default/foreign disclosure');
+        const select = region.getByLabel('Location to review', { exact: true });
+        await select.focus(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await selected(page);
+        assert.equal(await select.evaluate(node => node === document.activeElement), true);
+        assert((await region.locator('.location-context-selected').textContent()).startsWith('Registered location:'));
+        await pointer(region.getByRole('button', { name: 'View location history', exact: true }), viewport);
+        await page.waitForFunction(() => document.querySelector('#northstar-location-context')?.dataset.state === 'history-ready');
+        assert.equal(await region.locator('.location-context-history li').count(), 2);
+        assert.equal(await region.locator('h3').evaluate(node => node === document.activeElement), true);
+        record(viewport.name + ': genuine keyboard native select, pointer/touch history, focus and actual SQL history');
+        await pointer(region.getByRole('button', { name: 'Clear selection', exact: true }), viewport);
+        assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        assert.equal(await region.locator('.location-context-history').isVisible(), false);
+        await Promise.all([page.waitForURL(url => url.pathname === '/dashboard/settings'), pointer(region.getByRole('link', { name: 'Company settings', exact: true }), viewport)]); await ready(page);
+        assert.equal(new URL(page.url()).pathname, '/dashboard/settings');
+        assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        const draft = page.locator('#companyName'); await draft.waitFor({ state: 'visible' });
+        await page.waitForFunction(() => !document.getElementById('companyName').disabled);
+        await draft.fill('Unrelated unsaved company draft ' + suffix);
+        const dirtyBefore = await page.locator('#settingsDirtyStatus').textContent();
+        const options = await select.locator('option').evaluateAll(nodes => nodes.map(node => ({ value: node.value, text: node.textContent })));
+        const value = options.find(option => option.text === longLabel).value;
+        await select.selectOption(value); await selected(page);
+        assert((await region.locator('.location-context-selected').textContent()).includes(longLabel));
+        assert.equal(await draft.inputValue(), 'Unrelated unsaved company draft ' + suffix);
+        assert.equal(await page.locator('#settingsDirtyStatus').textContent(), dirtyBefore);
+        assert.equal(await region.locator('img').count(), 0);
+        const before = await region.boundingBox(); assert(before && before.x >= -1 && before.x + before.width <= viewport.width + 1);
+        await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+        const titleBox = await region.locator('h2').boundingBox(), fixedHeader = await page.locator('.mobile-header').boundingBox();
+        if (viewport.mobile) assert(titleBox && fixedHeader && titleBox.y >= fixedHeader.y + fixedHeader.height);
+        const screenshot = viewport.name + '.png'; await page.screenshot({ path: path.join(output, screenshot), animations: 'disabled' }); screenshots.push(screenshot);
+        record(viewport.name + ': actual Settings navigation, long/unicode rendering, unchanged unrelated draft and contained layout');
+
+        const held = deferred(), entered = deferred(), finished = deferred();
+        await page.route('**/api/enterprise/locations/*/history', async route => {
+          const response = await route.fetch(); entered.resolve(); await held.promise; await releaseRoute(route, response); finished.resolve();
+        }, { times: 1 });
+        await pointer(region.getByRole('button', { name: 'View location history', exact: true }), viewport); await bounded(entered.promise, 'history reached');
+        assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        await pointer(region.getByRole('button', { name: 'Clear selection', exact: true }), viewport); held.resolve();
+        await bounded(finished.promise, 'history released'); await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await region.locator('.location-context-selected').textContent(), ''); assert.equal(await region.locator('.location-context-history').isVisible(), false);
+        assert.equal(await draft.inputValue(), 'Unrelated unsaved company draft ' + suffix);
+        record(viewport.name + ': real delayed history transport/reset never restores cached scope or edits draft');
+
+        await page.route('**/api/enterprise/context', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"success":false}' }), { times: 1 });
+        await pointer(region.getByRole('button', { name: 'Refresh locations', exact: true }), viewport);
+        await page.waitForFunction(() => document.querySelector('#northstar-location-context')?.dataset.state === 'unavailable');
+        assert.equal(await select.locator('option').count(), 1); assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        await pointer(region.getByRole('button', { name: 'Refresh locations', exact: true }), viewport); await ready(page);
+        assert.equal(await draft.inputValue(), 'Unrelated unsaved company draft ' + suffix);
+        record(viewport.name + ': controlled browser outage/cleared values/explicit recovery preserves draft');
+
+        const accountHeld = deferred(), accountEntered = deferred(), accountFinished = deferred();
+        await page.route('**/api/auth/me', async route => { const response = await route.fetch(); accountEntered.resolve(); await accountHeld.promise; await releaseRoute(route, response); accountFinished.resolve(); }, { times: 1 });
+        await pointer(region.getByRole('button', { name: 'Refresh locations', exact: true }), viewport); await bounded(accountEntered.promise, 'account reached');
+        await pointer(region.getByRole('button', { name: 'Clear selection', exact: true }), viewport); accountHeld.resolve(); await bounded(accountFinished.promise, 'account released');
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await region.getAttribute('data-state'), 'idle'); assert.equal(await select.locator('option').count(), 1);
+        await pointer(region.getByRole('button', { name: 'Refresh locations', exact: true }), viewport); await ready(page);
+        record(viewport.name + ': reset cancels the outer account-response continuation as well as context bodies');
+
+        const lifecycleHeld = deferred(), lifecycleEntered = deferred(), lifecycleFinished = deferred();
+        await page.route('**/api/enterprise/context', async route => { const response = await route.fetch(); lifecycleEntered.resolve(); await lifecycleHeld.promise; await releaseRoute(route, response); lifecycleFinished.resolve(); }, { times: 1 });
+        await pointer(region.getByRole('button', { name: 'Refresh locations', exact: true }), viewport); await bounded(lifecycleEntered.promise, 'lifecycle body reached');
+        await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+        lifecycleHeld.resolve(); await bounded(lifecycleFinished.promise, 'lifecycle body released'); await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await region.getAttribute('data-state'), 'idle'); assert.equal(await select.locator('option').count(), 1);
+        await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); await ready(page);
+        await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
+        assert.equal(await region.getAttribute('data-state'), 'idle');
+        await page.evaluate(() => { delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); }); await ready(page);
+        assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        record(viewport.name + ': controlled bfcache/visibility events deny delayed bodies and require fresh foreground context');
+
+        const oldBody = deferred(), oldEntered = deferred();
+        await page.route('**/api/enterprise/context', async route => { const response = await route.fetch(); oldEntered.resolve(); await oldBody.promise; await releaseRoute(route, response); }, { times: 1 });
+        await pointer(region.getByRole('button', { name: 'Refresh locations', exact: true }), viewport); await bounded(oldEntered.promise, 'old session body reached');
+        await cookies(context, { ...actor, session: secondSession }); oldBody.resolve();
+        await page.waitForFunction(() => document.querySelector('#northstar-location-context')?.dataset.state === 'unavailable');
+        assert.equal(await select.locator('option').count(), 1); assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        await pointer(region.getByRole('button', { name: 'Refresh locations', exact: true }), viewport); await ready(page);
+        record(viewport.name + ': actual same-actor second session/CSRF swap denies delayed body without account event');
+        const htmlSafeValue = (await select.locator('option').evaluateAll(nodes => nodes.map(node => ({ value: node.value, text: node.textContent })))).find(option => option.text.includes('<img src=x')).value;
+        await select.selectOption(htmlSafeValue); await selected(page); assert.equal(await region.locator('img').count(), 0);
+        assert((await region.locator('.location-context-selected').textContent()).includes('<img src=x'));
+        await fixture.owner.query("UPDATE public.organization_memberships SET status='revoked',revoked_at=clock_timestamp(),updated_at=clock_timestamp() WHERE user_id=$1", [actor.userId]);
+        await pointer(region.getByRole('button', { name: 'View location history', exact: true }), viewport);
+        await page.waitForFunction(() => document.querySelector('#northstar-location-context')?.dataset.state === 'denied');
+        assert.equal(await region.locator('.location-context-selected').textContent(), ''); assert.equal(await region.locator('.location-context-history').isVisible(), false);
+        await fixture.owner.query("UPDATE public.organization_memberships SET status='active',revoked_at=NULL,updated_at=clock_timestamp() WHERE user_id=$1", [actor.userId]);
+        await pointer(region.getByRole('button', { name: 'Refresh locations', exact: true }), viewport); await ready(page);
+        record(viewport.name + ': safe literal labels and actual SQL revocation/denial/explicit recovery');
+        const stored = await page.evaluate(() => [...Object.values(localStorage), ...Object.values(sessionStorage)]);
+        assert(!stored.some(value => value.includes(first.locationId) || value.includes(second.locationId)));
+        // Exercise the ordinary mounted navigation with explicit user consent to
+        // leave the unrelated unsaved draft; no selector initiates this handoff.
+        page.once('dialog', dialog => dialog.accept());
+        await Promise.all([page.waitForURL(url => url.pathname === '/dashboard/business-profile'), pointer(region.getByRole('link', { name: 'Business Profile offices', exact: true }), viewport)]); await ready(page);
+        assert.equal(new URL(page.url()).pathname, '/dashboard/business-profile'); assert.equal(await region.locator('.location-context-selected').textContent(), '');
+        record(viewport.name + ': actual Business Profile navigation resets page-local review without persisted preference');
+      } finally { pendingReleases.forEach(release => release()); await context.close(); }
+    }
+    // Empty state and loader recovery use additional isolated real accounts.
+    const empty = await fixture.actor('Fictional empty registered workspace'), context = await browser.newContext();
+    try {
+      await context.route('**/*', route => new URL(route.request().url()).origin === fixture.origin ? route.continue() : route.abort());
+      await cookies(context, empty); const page = await context.newPage();
+      await page.route('**/js/location-context.js?*', route => route.abort(), { times: 1 });
+      await page.goto(fixture.origin + '/dashboard', { waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: 'Close quick start', exact: true }).click();
+      const retry = page.getByRole('button', { name: 'Retry location context', exact: true }); await retry.waitFor({ state: 'visible' }); await retry.click(); await ready(page);
+      assert((await page.locator('#northstar-location-context').innerText()).includes('No active registered locations.'));
+      assert.equal(await page.locator('#locationContextSelect optgroup[label="Registered locations"]').count(), 0);
+      record('loader error explicit retry and actual empty registered scope retain separate office references');
+      await page.addScriptTag({ url: fixture.origin + '/js/location-context.js?v=late-duplicate-module' });
+      assert.equal(await page.evaluate(() => Boolean(window.NorthStarLocationContext.mount({ activePage: 'command-center' }))), true);
+      assert.equal(await page.locator('#northstar-location-context').count(), 1); assert.equal(await page.locator('#locationContextSelect').count(), 1);
+      record('late duplicate real module response reuses one document instance without extra controls or listeners');
+      for (const mode of ['headers', 'body']) {
+        const fault = fixture.transportFault('/api/enterprise/context', mode);
+        try {
+          const started = Date.now();
+          await page.locator('#northstar-location-context').getByRole('button', { name: 'Refresh locations', exact: true }).click(); await bounded(fault.seen, 'never-' + mode + ' reached');
+          await page.waitForFunction(() => document.querySelector('#northstar-location-context')?.dataset.state === 'unavailable', null, { timeout: 17000 });
+          assert(Date.now() - started >= 11000 && Date.now() - started < 17000);
+          await bounded(fault.closed, 'never-' + mode + ' native abort'); assert.equal(fault.aborted, true); assert.equal(await page.locator('#locationContextSelect option').count(), 1);
+        } finally { fault.clear(); }
+        await page.locator('#northstar-location-context').getByRole('button', { name: 'Refresh locations', exact: true }).click(); await ready(page);
+        record('actual never-' + mode + ' loopback transport reaches production-default deadline, aborts and recovers');
+      }
+      await page.goto(fixture.origin + '/demo', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.documentElement.dataset.northstarNavigation === 'ready');
+      assert.equal(await page.locator('#northstar-location-context,#northstar-location-context-startup').count(), 0);
+      record('isolated demo navigation adds no paid enterprise selector or authority');
+    } finally { pendingReleases.forEach(release => release()); await context.close(); }
+    assert.deepEqual(fixture.outbound, []); assert.deepEqual(errors, []);
+    const report = { engine, version, genuineBrowser: true, physicalDeviceOrSafariOrManualAt: false, founderApproval: false, fixture: 'actual disposable role-separated PostgreSQL/canonical HTTP with synthetic accounts; controlled delayed/failure/lifecycle and explicit never-headers/body loopback transport faults are separate browser evidence', requestDeadlineMs: 12000, cancelledControlledRoutes, checks, screenshots, blockedExternalOrigins: [...blockedExternalOrigins], pageErrors: errors, serverOutboundAttempts: fixture.outbound, passed: true };
+    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+    process.stdout.write(JSON.stringify({ engine, checks: checks.length, screenshots: screenshots.length, passed: true }) + '\n');
+  } catch (error) {
+    fs.writeFileSync(path.join(output, 'failure.json'), JSON.stringify({ engine, passed: false, error: error.message, checks, pageErrors: errors }, null, 2) + '\n'); throw error;
+  } finally { if (browser) await browser.close(); if (fixture) await fixture.close(); }
+}
+module.exports = { run: main };
+if (require.main === module) throw new Error('Run the environment-gated m29-part1e-location-context-browser.test.js through genuine Jest; direct server composition is unavailable.');

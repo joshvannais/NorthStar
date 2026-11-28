@@ -347,6 +347,45 @@
         }
 
         root.setAttribute('data-northstar-navigation', 'ready');
+        // Location review is a page-local administrative context. Operational
+        // work and the isolated demo retain their established scope.
+        if (mode === 'paid' && ['command-center', 'business-profile', 'settings'].indexOf(ACTIVE_PAGE) >= 0) {
+          if (!document.querySelector('link[data-northstar-location-context]')) {
+            var locationStyles = document.createElement('link');
+            locationStyles.rel = 'stylesheet'; locationStyles.href = '/css/location-context.css?v=m29-part1e';
+            locationStyles.dataset.northstarLocationContext = 'true'; document.head.appendChild(locationStyles);
+          }
+          var locationMain = document.querySelector('main.main-content');
+          var startup = document.getElementById('northstar-location-context-startup');
+          if (locationMain && !startup && !document.getElementById('northstar-location-context')) {
+            startup = document.createElement('section'); startup.id = 'northstar-location-context-startup';
+            startup.className = 'northstar-location-context'; startup.setAttribute('aria-label', 'Location context');
+            var startupStatus = document.createElement('p'); startupStatus.setAttribute('role', 'status');
+            startupStatus.textContent = 'Loading location context…';
+            var startupRetry = document.createElement('button'); startupRetry.type = 'button'; startupRetry.hidden = true;
+            startupRetry.className = 'location-context-button'; startupRetry.textContent = 'Retry location context';
+            startup.append(startupStatus, startupRetry); locationMain.insertBefore(startup, locationMain.firstChild);
+            var loadLocationContext = function () {
+              startupRetry.hidden = true; startupStatus.textContent = 'Loading location context…';
+              if (window.NorthStarLocationContext) {
+                window.NorthStarLocationContext.mount({ activePage: ACTIVE_PAGE }); return;
+              }
+              var pendingScript = document.querySelector('script[data-northstar-location-context]');
+              if (pendingScript) pendingScript.remove();
+              var locationScript = document.createElement('script');
+              locationScript.src = '/js/location-context.js?v=m29-part1e'; locationScript.dataset.northstarLocationContext = 'true';
+              var timeout = window.setTimeout(function () { startupStatus.textContent = 'Location context could not be loaded.'; startupRetry.hidden = false; }, 10000);
+              locationScript.addEventListener('load', function () {
+                window.clearTimeout(timeout);
+                if (window.NorthStarLocationContext) window.NorthStarLocationContext.mount({ activePage: ACTIVE_PAGE });
+                else { startupStatus.textContent = 'Location context could not be loaded.'; startupRetry.hidden = false; }
+              }, { once: true });
+              locationScript.addEventListener('error', function () { window.clearTimeout(timeout); startupStatus.textContent = 'Location context could not be loaded.'; startupRetry.hidden = false; }, { once: true });
+              document.head.appendChild(locationScript);
+            };
+            startupRetry.addEventListener('click', loadLocationContext); loadLocationContext();
+          } else if (window.NorthStarLocationContext) window.NorthStarLocationContext.mount({ activePage: ACTIVE_PAGE });
+        }
         // The existing paid Quick Start enumerates Command Center, Business
         // Profile, Settings, and Integrations. That setup authority is useful on
         // broad operator pages but is intentionally not applicable to the

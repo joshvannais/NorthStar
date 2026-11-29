@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('node:crypto'), ui = require('../../public/js/permissions-admin');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const roles = require('../../src/enterprise/customRoleContract'), assignments = require('../../src/enterprise/assignmentContract'), delegation = require('../../src/enterprise/delegationContract'), assurance = require('../../src/enterprise/assuranceContract'), recovery = require('../../src/enterprise/recoveryContract');
 const id = n => 'a2000000-0000-4000-8000-' + String(n).padStart(12, '0'), digest = 'a'.repeat(64), pin = () => ({ id: id(5), revision: 1, digest });
 const account = role => ({ user: { id: id(1), status: 'active' }, organization: { id: id(2), name: 'Fictional company' }, membership: { id: id(3), status: 'active', role: role || 'owner' } });
@@ -57,6 +58,36 @@ describe('Mission29 2G requests compose actual accepted contracts without creati
     for (const locationIds of [[id(99)], ['Office.Legacy'], [id(11), id(11)]]) expect(() => build('assignment', { action: 'grant', roleId: id(4), subjectUserId: id(7), requirements: [8], scope: 'locations', locationIds, reason: basic.reason })).toThrow();
     expect(() => build('assignment', { action: 'grant', roleId: id(4), subjectUserId: id(99), requirements: [0], scope: 'company', reason: basic.reason })).toThrow();
   });
+});
+
+describe('Mission29 2G actual presentation entry refuses private initialization in the demo namespace', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../../public/js/permissions-admin-view.js'), 'utf8');
+  const demoUrls = ['/demo/permissions', '/demo/permissions/', '/DEMO/permissions', '/demo/Permissions', '/DEMO/PERMISSIONS/', '/DeMo/PeRmIsSiOnS/?source=fictional#review', '/demo/permissions?source=fictional#review', '/demo/permissions/?source=fictional#review', '/DEMO'];
+  function entry(url) {
+    const nodes = new Map(), reads = [], classes = [];
+    function node(id) { if (!nodes.has(id)) nodes.set(id, { hidden: false, textContent: 'PRIOR_PRIVATE_CONTENT', children: ['private-control'], replaceChildren() { this.children = []; this.textContent = ''; } }); return nodes.get(id); }
+    const window = { location: { pathname: new URL(url, 'http://fictional.invalid').pathname }, document: { getElementById: node, querySelector: node, body: { classList: { add: value => classes.push(value) } } } };
+    for (const key of ['NorthStarPermissionsAdmin', 'NorthStarAccountSession', 'NavComponent', 'fetch']) Object.defineProperty(window, key, { get() { reads.push(key); throw new Error('Private initialization reached: ' + key); } });
+    return { nodes, reads, classes, run: () => vm.runInNewContext(source, { window }, { timeout: 1000 }) };
+  }
+  test.each(demoUrls)('%s renders unavailable before any private-global read', url => {
+    const h = entry(url); h.run(); expect(h.reads).toEqual([]); expect(h.classes).toEqual(['pa-demo']);
+    expect(h.nodes.get('permissionsSettingsLink').href).toBe('/demo/settings'); expect(h.nodes.get('permissionsTeamLink').href).toBe('/demo/team');
+    expect(h.nodes.get('permissionsAccount').textContent).toContain('private permissions administration unavailable'); expect(h.nodes.get('permissionsCompany').textContent).toBe('');
+    for (const id of ['permissionsWorkspace', 'permissionsReview', 'permissionsHistory']) { expect(h.nodes.get(id).hidden).toBe(true); expect(h.nodes.get(id).children).toEqual([]); }
+    expect(h.nodes.get('permissionsRefresh').hidden).toBe(true); expect(h.nodes.get('.pa-sections').hidden).toBe(true);
+  });
+  test.each(['/dashboard/permissions', '/DASHBOARD/PERMISSIONS/', '/demoish/permissions', '/demolition/permissions', '/demo-permissions'])('%s is not silently classified as demo', url => {
+    const h = entry(url); expect(h.run).toThrow('Private initialization reached'); expect(h.reads).toEqual(['NorthStarPermissionsAdmin']); expect(h.classes).toEqual([]); expect(h.nodes.get('permissionsSettingsLink').href).toBe('/dashboard/settings');
+  });
+  for (const [file, id, destination] of [['settings.html', 'permissionsAdministrationLink', 'settings'], ['team.html', 'teamPermissionsAdministrationLink', 'team']]) {
+    const html = fs.readFileSync(path.join(__dirname, '../../public/dashboard', file), 'utf8'), scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]).filter(text => text.includes("getElementById('" + id + "')"));
+    test.each(['/demo/' + destination, '/DEMO/' + destination.toUpperCase() + '/', '/DeMo/' + destination + '/?from=fictional#review', '/dashboard/' + destination, '/demoish/' + destination])('%s new entry adapter preserves its namespace', url => {
+      expect(scripts).toHaveLength(1); const link = { href: '/dashboard/permissions' }, pathname = new URL(url, 'http://fictional.invalid').pathname;
+      vm.runInNewContext(scripts[0], { location: { pathname }, document: { getElementById: value => { expect(value).toBe(id); return link; } } }, { timeout: 1000 });
+      expect(link.href).toBe(pathname.toLowerCase().startsWith('/demo/') ? '/demo/permissions' : '/dashboard/permissions');
+    });
+  }
 });
 describe('Mission29 2G actual component async/currentness protocol (controlled transport only)', () => {
   test.each(['challenge', 'evidence'])('actual accepted assurance projection kind %s stays explicitly non-authorizing history', async kind => {

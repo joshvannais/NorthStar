@@ -41,6 +41,14 @@ actual('Mission29 2G actual restricted PostgreSQL, normal issued sessions and mo
     for (const path of ['/dashboard/permissions', '/demo/permissions']) { const response = await global.fetch(f.origin + path); expect(response.status).toBe(200); const html = await response.text(); expect(html).toContain('permissions-admin-view.js'); expect(html).toContain('permissionsReview'); }
     const response = await global.fetch(f.origin + '/api/enterprise/recovery/mine'); expect(response.status).toBe(401); expect(response.headers.get('cache-control')).toBe('no-store');
   });
+  test('actual mounted case/slash/query demo aliases share the shell while lookalikes remain unmounted and paid access remains current', async () => {
+    const aliases = ['/demo/permissions', '/demo/permissions/', '/DEMO/permissions', '/demo/Permissions', '/DEMO/PERMISSIONS/', '/DeMo/PeRmIsSiOnS/?source=fictional', '/demo/permissions?source=fictional'];
+    for (const actor of [null, a]) for (const url of aliases) { const response = actor ? await f.fetchAs(actor, url) : await global.fetch(f.origin + url); expect(response.status).toBe(200); const html = await response.text(); expect(html).toContain('permissions-admin-view.js'); expect(html).not.toContain(a.organizationId); }
+    for (const url of ['/demo/permissions//', '/demoish/permissions', '/demolition/permissions', '/demo-permissions']) { const response = await global.fetch(f.origin + url); expect(response.status).toBe(404); }
+    for (const url of ['/dashboard/permissions', '/DASHBOARD/PERMISSIONS/']) expect((await f.fetchAs(a, url)).status).toBe(200);
+    const current = await f.account(a); expect(current.organization.id).toBe(a.organizationId); const c = await controller(a); expect(c.getState().data.account.organization.id).toBe(a.organizationId);
+    for (const url of ['/DEMO/SETTINGS/', '/demo/Settings', '/DEMO/TEAM/', '/demo/Team']) { const response = await global.fetch(f.origin + url); expect(response.status).toBe(200); expect(await response.text()).toContain("/^\\/demo(?:\\/|$)/i"); }
+  });
   test('actual UI protocol creates/reviews/activates, reloads and isolates nonempty A+B role histories', async () => {
     const ca = await controller(a), cb = await controller(b), ra = await activeRole(ca), rb = await activeRole(cb, 'Different company private role');
     expect(ca.getState().data.roles.roles.map(row => row.roleId)).toContain(ra.roleId); expect(ca.getState().data.roles.roles.map(row => row.roleId)).not.toContain(rb.roleId);

@@ -6,7 +6,7 @@ const { createDelegationClient } = require('../helpers/m29-part2d-delegation-cli
 const { resolveBrowserRuntime } = require('../helpers/playwright-runtime');
 const output = process.env.NORTHSTAR_M29_PART2G_BROWSER_OUTPUT, engine = process.env.NORTHSTAR_M29_BROWSER_ENGINE === 'webkit' ? 'webkit' : 'chrome';
 assert(output && path.isAbsolute(output) && !fs.existsSync(output), 'Fresh explicit fictional browser output required'); fs.mkdirSync(output);
-const checks = [], measurements = [], screenshots = [], pageErrors = [], blocked = new Set();
+const checks = [], measurements = [], screenshots = [], pageErrors = [], demoVariants = [], blocked = new Set();
 const record = name => { checks.push(name); process.stdout.write('PASS ' + name + '\n'); };
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 async function bounded(work, name) { let timer; try { return await Promise.race([work, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Bounded browser observation not reached: ' + name)), 5000); })]); } finally { clearTimeout(timer); } }
@@ -160,12 +160,32 @@ async function run() {
       if (actor !== admin) { assert(!(await page.locator('#permissionsWorkspace').innerText()).includes('OWNER_PRIVATE_POLICY_NOTE_2G_BROWSER')); assert.equal(await page.getByRole('form', { name: 'Scoped assignment change', exact: true }).count(), 0); }
       assert(await page.getByRole('form', { name: 'Security recovery change', exact: true }).isVisible()); await shot(page, actor.role + '-dark-own-security'); record(actor.role + ' real current role read boundaries, minimal own assurance and safe own security'); await ctx.close();
     }
-    const demo = await context(null, { width: 390, height: 844 }, 'dark'), demoPage = await pageFor(demo), privateRequests = [];
-    demoPage.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/')) privateRequests.push(new URL(request.url()).pathname); }); await demoPage.goto(f.origin + '/demo/permissions');
-    assert((await demoPage.locator('#permissionsStatus').innerText()).includes('no paid account')); assert(await demoPage.locator('#permissionsWorkspace').isHidden()); assert.equal(await demoPage.locator('form').count(), 0); await shot(demoPage, 'demo-unavailable');
-    assert.deepEqual(privateRequests, []); record('shared account-free demo truthfully unavailable with zero paid/private API requests'); await demo.close();
+    const demoPaidLogin = await accounts.login(owner); assert.equal(demoPaidLogin.status, 200); const demoPaid = demoPaidLogin.actor;
+    for (const url of ['/dashboard/permissions', '/DASHBOARD/PERMISSIONS/']) {
+      const paid = await context(demoPaid, { width: 390, height: 844 }, 'dark'), paidPage = await pageFor(paid), paths = [];
+      paidPage.on('request', request => { const path = new URL(request.url()).pathname; if (path.startsWith('/api/')) paths.push(path); }); const response = await paidPage.goto(f.origin + url); assert.equal(response.status(), 200); await ready(paidPage);
+      assert((await paidPage.locator('#permissionsCompany').innerText()).includes(owner.organizationId)); assert.equal(await paidPage.getByRole('form', { name: 'Role definition change', exact: true }).count(), 1); assert(paths.includes('/api/auth/me'));
+      record('canonical paid positive ' + url + ' uses the genuinely current normal session'); await paid.close();
+    }
+    const aliases = ['/demo/permissions', '/demo/permissions/', '/DEMO/permissions', '/demo/Permissions', '/DEMO/PERMISSIONS/', '/DeMo/PeRmIsSiOnS/?source=fictional#review', '/demo/permissions?source=fictional#review', '/demo/permissions/?source=fictional#review'];
+    for (const actor of [null, demoPaid]) for (const url of aliases) {
+      const demo = await context(actor, { width: 390, height: 844 }, 'dark'), demoPage = await pageFor(demo), privateRequests = [];
+      demoPage.on('request', request => { const path = new URL(request.url()).pathname; if (path.startsWith('/api/')) privateRequests.push({ method: request.method(), path }); });
+      const response = await demoPage.goto(f.origin + url); assert.equal(response.status(), 200); await demoPage.waitForLoadState('networkidle', { timeout: 10000 });
+      assert((await demoPage.locator('#permissionsStatus').innerText()).includes('no paid account')); assert(await demoPage.locator('#permissionsWorkspace').isHidden()); assert(await demoPage.locator('#permissionsReview').isHidden()); assert(await demoPage.locator('#permissionsHistory').isHidden());
+      assert.equal(await demoPage.locator('form').count(), 0); assert.equal(await demoPage.locator('.sidebar').count(), 0); assert(!(await demoPage.content()).includes(owner.organizationId)); assert(!(await demoPage.content()).includes('Fictional permissions company'));
+      assert.equal(await demoPage.locator('#permissionsSettingsLink').getAttribute('href'), '/demo/settings'); assert.equal(await demoPage.locator('#permissionsTeamLink').getAttribute('href'), '/demo/team'); assert.deepEqual(privateRequests, []);
+      if (!actor && url === '/demo/permissions') await shot(demoPage, 'demo-unavailable');
+      demoVariants.push({ url, paidCookie: Boolean(actor), expectedStatus: 200, actualStatus: response.status(), privateRequests, privateCompanyRendered: false, mutationForms: 0, navigationInitialized: false });
+      record((actor ? 'paid-cookie' : 'anonymous') + ' demo alias ' + url + ' stays unavailable with zero private requests/data/controls'); await demo.close();
+    }
+    for (const actor of [null, demoPaid]) for (const url of ['/demo/permissions//', '/demoish/permissions', '/demolition/permissions', '/demo-permissions']) {
+      const rejected = await context(actor, { width: 390, height: 844 }, 'dark'), page = await pageFor(rejected), requests = [];
+      page.on('request', request => { const path = new URL(request.url()).pathname; if (path.startsWith('/api/')) requests.push(path); }); const response = await page.goto(f.origin + url); assert.equal(response.status(), 404); await page.waitForLoadState('networkidle', { timeout: 10000 }); assert.deepEqual(requests, []); assert(!(await page.content()).includes(owner.organizationId));
+      demoVariants.push({ url, paidCookie: Boolean(actor), expectedStatus: 404, actualStatus: response.status(), privateRequests: requests }); record((actor ? 'paid-cookie' : 'anonymous') + ' rejected/lookalike ' + url + ' remains unmounted'); await rejected.close();
+    }
     assert.deepEqual(pageErrors, []); assert.deepEqual(f.outbound, []); completed = true;
-    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ at: new Date().toISOString(), writerOnly: true, engine, version, actualBrowser: true, actualCanonicalHttpAndRoleSeparatedPostgres: true, normalIssuedLogin: true, controlledTransportHoldCases: 2, controlledBrowserAbortCases: 1, actualPartialBodyFaultCases: 1, checks, measurements, screenshots, blockedExternalOrigins: [...blocked], pageErrors, providerFederationDemonstrated: false, founderApproval: false, physicalDeviceOrManualAT: false }, null, 2) + '\n', { flag: 'wx' });
+    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ at: new Date().toISOString(), writerOnly: true, engine, version, actualBrowser: true, actualCanonicalHttpAndRoleSeparatedPostgres: true, normalIssuedLogin: true, controlledTransportHoldCases: 2, controlledBrowserAbortCases: 1, actualPartialBodyFaultCases: 1, checks, measurements, screenshots, demoVariants, blockedExternalOrigins: [...blocked], pageErrors, providerFederationDemonstrated: false, founderApproval: false, physicalDeviceOrManualAT: false }, null, 2) + '\n', { flag: 'wx' });
   } catch (error) {
     let ordinal = 0;
     for (const contextValue of contexts) for (const page of contextValue.pages()) if (!page.isClosed()) {
@@ -175,7 +195,7 @@ async function run() {
     } throw error;
   } finally {
     releases.forEach(release => release()); for (const contextValue of contexts) await contextValue.close().catch(() => {}); if (browser) await browser.close(); if (f) await f.close();
-    fs.writeFileSync(path.join(output, 'observations.json'), JSON.stringify({ writerOnly: true, completed, checks, measurements, screenshots, pageErrors }, null, 2) + '\n', { flag: 'wx' });
+    fs.writeFileSync(path.join(output, 'observations.json'), JSON.stringify({ writerOnly: true, completed, checks, measurements, screenshots, demoVariants, pageErrors }, null, 2) + '\n', { flag: 'wx' });
     fs.writeFileSync(path.join(output, 'cleanup.json'), JSON.stringify({ at: new Date().toISOString(), completed, fixtureClosed: true, browserClosed: true, checks: checks.length, measurements: measurements.length }, null, 2) + '\n', { flag: 'wx' });
   }
 }

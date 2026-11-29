@@ -1,8 +1,22 @@
 (function (global) {
   'use strict';
-  var doc = global.document, api = global.NorthStarPermissionsAdmin, session = global.NorthStarAccountSession;
-  var workspace = doc.getElementById('permissionsWorkspace'); if (!workspace || !api || !session) return;
+  var doc = global.document, workspace = doc.getElementById('permissionsWorkspace'); if (!workspace) return;
   var status = doc.getElementById('permissionsStatus'), reviewArea = doc.getElementById('permissionsReview'), historyArea = doc.getElementById('permissionsHistory');
+  // Express accepts case variants and a trailing slash for the mounted shell.
+  // Classify the segment-bounded account-free namespace BEFORE even reading
+  // private client globals, rather than treating a noncanonical spelling as paid.
+  var demo = /^\/demo(?:\/|$)/i.test(global.location.pathname);
+  doc.getElementById('permissionsSettingsLink').href = demo ? '/demo/settings' : '/dashboard/settings'; doc.getElementById('permissionsTeamLink').href = demo ? '/demo/team' : '/dashboard/team';
+  if (demo) {
+    doc.body.classList.add('pa-demo');
+    doc.getElementById('permissionsAccount').textContent = 'Public demo · private permissions administration unavailable';
+    doc.getElementById('permissionsCompany').textContent = '';
+    status.textContent = 'The isolated public demo has no paid account, enterprise membership or assurance authority. This shared page does not read or change private roles, assignments, sessions or policies.';
+    workspace.replaceChildren(); reviewArea.replaceChildren(); historyArea.replaceChildren();
+    workspace.hidden = true; reviewArea.hidden = true; historyArea.hidden = true;
+    doc.getElementById('permissionsRefresh').hidden = true; doc.querySelector('.pa-sections').hidden = true; return;
+  }
+  var api = global.NorthStarPermissionsAdmin, session = global.NorthStarAccountSession; if (!api || !session) return;
   var lastData = null, controller, active = true, markerAtLoad = null, reviewTimer = null, sequence = 0, loadGeneration = 0;
   function node(tag, text, className) { var value = doc.createElement(tag); if (text !== undefined && text !== null) value.textContent = String(text); if (className) value.className = className; return value; }
   function button(text, work) { var value = node('button', text); value.type = 'button'; value.addEventListener('click', work); return value; }
@@ -226,14 +240,6 @@
     if (state.data.account) { doc.getElementById('permissionsAccount').textContent = state.data.account.organization.name + ' · fixed role: ' + state.data.account.membership.role; doc.getElementById('permissionsCompany').textContent = 'Company ' + state.data.account.organization.id + ' · actor ' + state.data.account.user.id + ' · membership ' + state.data.account.membership.id; }
     else { doc.getElementById('permissionsAccount').textContent = 'No current company evidence displayed.'; doc.getElementById('permissionsCompany').textContent = ''; }
     renderReview(state); renderHistory(state);
-  }
-  var demo = global.location.pathname === '/demo/permissions';
-  doc.getElementById('permissionsSettingsLink').href = demo ? '/demo/settings' : '/dashboard/settings'; doc.getElementById('permissionsTeamLink').href = demo ? '/demo/team' : '/dashboard/team';
-  if (demo) {
-    doc.body.classList.add('pa-demo');
-    doc.getElementById('permissionsAccount').textContent = 'Public demo · private permissions administration unavailable';
-    status.textContent = 'The isolated public demo has no paid account, enterprise membership or assurance authority. This shared page does not read or change private roles, assignments, sessions or policies.';
-    doc.getElementById('permissionsRefresh').hidden = true; doc.querySelector('.pa-sections').hidden = true; return;
   }
   global.NavComponent?.init('settings');
   controller = api.createController({ fetch: session.fetch, getAccount: session.getAccount, getSessionMarker: marker, uuid: function () { return global.crypto.randomUUID(); }, onChange: render });

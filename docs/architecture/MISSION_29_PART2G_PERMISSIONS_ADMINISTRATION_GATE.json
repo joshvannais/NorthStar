@@ -78,7 +78,17 @@
     "labelsRenderAs": "textContent",
     "newPageReviewFocusScrolling": "immediate_not_inherited_animated_scroll_no_shared_page_change"
   },
-  "demo": { "sharedPageAndPresentation": true, "privateAdministrationAvailable": false, "paidEnterpriseRequests": 0, "privateRecordAdoption": false, "parallelPermissionEngine": false, "mission31GuidedSimulation": false },
+  "demo": { "sharedPageAndPresentation": true, "privateAdministrationAvailable": false, "paidEnterpriseRequests": 0, "privateRecordAdoption": false, "parallelPermissionEngine": false, "mission31GuidedSimulation": false,
+    "entryBoundary": "case_insensitive_segment_bounded_demo_namespace_before_private_global_reads_or_session_nav_controller_use",
+    "serverAcceptedCaseAndTrailingSlashAliasesRemainUnavailableWithPaidCookies": true,
+    "queryAndHashDoNotChangeNamespace": true,
+    "canonicalLinks": ["/demo/settings", "/demo/team", "/demo/permissions"],
+    "newSettingsAndTeamEntryAdaptersShareBoundary": true,
+    "inheritedRoutingDemoRuntimeAuthAndNavigationUnchanged": true,
+    "allInheritedPagesAliasPrivacyClaimed": false,
+    "requiredNativeControls": ["anonymous_and_valid_paid_cookie_aliases", "zero_private_requests_data_and_mutation_forms", "actual_404_lookalikes", "canonical_paid_positive"] },
+  "normalReviewCorrection": { "pr": "https://github.com/joshvannais/NorthStar/pull/627", "rejectedSource": "fe273b812d14b19c292b7f9299c3cded35a3b3c3", "severity": "P2", "boundary": "demo_URL_alias_private_initialization", "independentReproductionSha256": "6F29F6C1E718C8A896EBBBF4EEC74BC8DF98982CB1E5DABE0A83C27EFB1F0718", "priorSourceAcceptanceSuperseded": true, "correctedSourceIndependentAcceptance": "unearned", "exactHeadReReview": "required", "productionStillPrior2F": true,
+    "reviewHoldBackup": { "id": "1832eaf3-4101-4640-91cc-c6b46decd450", "externalSnapshotId": "vs_1795958360266_96tspws4ijl0mts1", "referencedMbAtObservation": 225, "confirmedBeforePriorRotation": true, "writerAction": false, "restoreOrWorkflowCompletionClaimed": false } },
   "verification": {
     "unit": "tests/unit/m29-part2g-permissions-admin.test.js",
     "actualPostgresAndMountedHttp": "tests/integration/m29-part2g-permissions-admin-postgres.test.js",

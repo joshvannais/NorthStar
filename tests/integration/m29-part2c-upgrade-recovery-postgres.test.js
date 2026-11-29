@@ -11,7 +11,7 @@ const actual = process.env.M19_PG_ADMIN_URL ? describe : describe.skip;
 const ROOT = path.resolve(__dirname, '../..'), empty = () => ({ id: null, revision: 0, digest: null });
 
 actual('Mission29 2C actual nonempty upgrade, mounted reload and missing292 recovery', () => {
-  test('old287→current288 preserves both companies, explicitly assigns scoped authority, and reloads nonempty grant/use histories through genuine canonical processes', async () => {
+  test('old287→current289 preserves both companies, explicitly assigns scoped authority, and reloads nonempty grant/use histories through genuine canonical processes', async () => {
     const oldDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'm29-part2c-old287-'));
     const priorEvidence = { present: Object.hasOwn(process.env, 'M29_PART1F_EVIDENCE_DIR'), value: process.env.M29_PART1F_EVIDENCE_DIR };
     // The complete matrix also retains2B's architecture fixture. Give this new
@@ -91,9 +91,9 @@ actual('Mission29 2C actual nonempty upgrade, mounted reload and missing292 reco
       proof.groups.push('actual old287 restricted-role SQL with nonempty seven-table ownership and known2+2 canonical-location/3+3 active-role histories');
       server = await f.startServer(); const first = { pid: server.pid, nonce: server.nonce };
       const upgraded = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-      expect(upgraded).toHaveLength(288); expect(upgraded.slice(0, 287)).toEqual(oldHistory);
+      expect(upgraded).toHaveLength(289); expect(upgraded.slice(0, 287)).toEqual(oldHistory);
       expect(upgraded.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(ROOT, 'migrations')).map(row => [row.file, row.digest]));
-      expect(upgraded.at(-1).filename).toBe('292_enterprise_scoped_assignments_v1.sql');
+      expect(upgraded.at(-1).filename).toBe('293_enterprise_delegation_approval_governance_v1.sql');
       for (const actor of actors) {
         const mine = await server.request(actor, '/api/enterprise/assignments/mine'); expect(mine.status).toBe(200); expect(mine.body.data.assignments).toEqual([]);
         expect((await server.request(actor, '/api/enterprise/context')).status).toBe(200);
@@ -101,7 +101,7 @@ actual('Mission29 2C actual nonempty upgrade, mounted reload and missing292 reco
       expect(await both('canonical_enterprise_location_revisions_v1', actors, locations, 2)).toEqual(oldLocations);
       expect(await both('canonical_enterprise_role_revisions_v1', actors, definitions, 3)).toEqual(oldRoles);
       expect([await f.ownershipSnapshot(a), await f.ownershipSnapshot(b)]).toEqual(ownership);
-      proof.groups.push('genuine canonical process upgrades287→288 with exact prior checksums, no implicit assignments or old-record adoption and unchanged fixed owner behavior');
+      proof.groups.push('genuine canonical process upgrades287→289 with exact prior checksums, no implicit assignments or old-record adoption and unchanged fixed owner behavior');
       const assignments = [await assign(a, definitions[0]), await assign(b, definitions[1])], useRequests = [], keys = [], receipts = [];
       for (let index = 0; index < actors.length; index++) {
         const actor = actors[index], assignment = assignments[index], location = locations[index];
@@ -145,7 +145,7 @@ actual('Mission29 2C actual nonempty upgrade, mounted reload and missing292 reco
       expect(await both('canonical_enterprise_role_revisions_v1', actors, definitions, 3)).toEqual(oldRoles);
       expect([await f.ownershipSnapshot(a), await f.ownershipSnapshot(b)]).toEqual(ownership);
       proof.groups.push('fresh current-source recovery and second genuine canonical process retain cookies, explicit grants, exact-use recovery and all nonempty scoped/ownership rows');
-      proof.migrations = { before: 287, after: 288, through: 292, no293: true, exactNamesAndChecksums: true };
+      proof.migrations = { before: 287, after: 289, through: 293, no294: true, exactNamesAndChecksums: true };
       proof.assignmentHistory = assignmentRows; proof.useHistory = useRows; proof.locationHistory = locationRows; proof.roleHistory = oldRoles;
       proof.processInstances = [first, { pid: server.pid, nonce: server.nonce }];
       proof.seedBoundary = 'Fixture-v1 estimates prove stored ownership/currency/amount only, not a valid financial calculation or executed financial workflow.';

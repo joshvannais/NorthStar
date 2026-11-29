@@ -112,12 +112,12 @@ actualPostgres('Mission 29 Part 1D actual lifecycle/history, SQL authority and m
     for (const [key, prior] of borrowed) { if (prior.present) process.env[key] = prior.value; else delete process.env[key]; }
   }, 180000);
 
-  test('fresh startup binds all 288 source names/checksums through 292 and leaves every old office unadopted', async () => {
+  test('fresh startup binds all 289 source names/checksums through 293 and leaves every old office unadopted', async () => {
     const history = (await owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
     const source = db.loadMigrations(path.join(ROOT, 'migrations'));
-    expect(history).toHaveLength(288);
+    expect(history).toHaveLength(289);
     expect(history.map(row => [row.filename, row.checksum])).toEqual(source.map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('292_enterprise_scoped_assignments_v1.sql');
+    expect(history.at(-1).filename).toBe('293_enterprise_delegation_approval_governance_v1.sql');
     const context = await getContext(a);
     expect(context.body.data.locations.map(choice => choice.reference.locationKey)).toEqual(['headquarters', 'Office.Legacy']);
     expect(context.body.data.canonicalContext.locations).toEqual([]);
@@ -331,9 +331,9 @@ actualPostgres('Mission 29 Part 1D actual lifecycle/history, SQL authority and m
         [a.organizationId, a.userId, 'owner', a.session.sessionId, a.session.csrfToken, crypto.randomUUID(), {}])).rejects.toMatchObject({ code: '42501' });
     } finally { await client.query("SELECT set_config('northstar.enterprise_company_id','',false)"); client.release(); }
     const before = await rows(a);
-    //292 adds only this incoming receipt FK. Include its exact child, without
-    //CASCADE, so the original immutable BEFORE trigger remains the tested gate.
-    for (const sql of [`UPDATE ${TABLE} SET name='Tampered'`, `DELETE FROM ${TABLE}`, `TRUNCATE ${TABLE},public.canonical_enterprise_assignment_uses_v1`]) await expect(owner.query(sql)).rejects.toMatchObject({ code: '42501' });
+    //292/293 add only these incoming receipt/governance FKs. Include exact
+    //children withoutCASCADE, preserving the original immutable BEFORE42501 gate.
+    for (const sql of [`UPDATE ${TABLE} SET name='Tampered'`, `DELETE FROM ${TABLE}`, `TRUNCATE ${TABLE},public.canonical_enterprise_assignment_uses_v1,public.canonical_enterprise_delegation_revisions_v1`]) await expect(owner.query(sql)).rejects.toMatchObject({ code: '42501' });
     expect(await rows(a)).toEqual(before);
   });
 

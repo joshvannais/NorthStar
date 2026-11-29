@@ -1,0 +1,405 @@
+{
+  "status": "writer_candidate_new_complete_independent_audit_and_release_pending",
+  "slice": "2D",
+  "frozenDeliverable": "Delegation and approval governance. Define explicit bounded delegation, approval thresholds, separation of duties and self-approval restrictions for operations whose existing contracts support them. A threshold or enterprise role cannot waive an upstream approval or effect gate. Unsupported combinations deny.",
+  "sourceBase": {
+    "commit": "03a22f7476ee64c6b032a1887e02c67c78515e86",
+    "tree": "cc2b93511cc1c67ed0a49322a74080d99b937268"
+  },
+  "approvedSourceRawSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391",
+  "order": "1A-F/2A-G/3A-E/4A-E/5A-E/6A-D/7A-F/8A-F",
+  "parts": 8,
+  "slices": 44,
+  "terminalSlices": 9,
+  "futureSlices": 34,
+  "historicalSnapshotsPreserved": 18,
+  "contracts": {
+    "lifecycle": "northstar.enterprise.delegation-governance.v1",
+    "review": "northstar.enterprise.delegation-review.v1",
+    "authority": "northstar.enterprise.delegation-authority.v1",
+    "upstream": "northstar.enterprise.location-lifecycle.v1",
+    "upstreamReview": "northstar.enterprise.location-review.v1",
+    "scopedUse": "northstar.enterprise.assignment-use.v1",
+    "requirements": "northstar.enterprise.capability-contract.v1"
+  },
+  "surface": {
+    "prefix": "/api/enterprise/delegations",
+    "patterns": [
+      "GET /",
+      "GET /mine",
+      "GET /:delegationId/history",
+      "POST /preview",
+      "POST /commit"
+    ],
+    "logicalOperations": 13,
+    "exactActions": [
+      "issue",
+      "approve",
+      "reject",
+      "cancel",
+      "execute"
+    ],
+    "original19OperationCatalogueUnchanged": true,
+    "supportedUnderlyingOperations": [
+      {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "create"
+      },
+      {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "activate"
+      },
+      {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "deactivate"
+      },
+      {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "rename"
+      },
+      {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "correct"
+      },
+      {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "relocate"
+      },
+      {
+        "method": "POST",
+        "path": "/api/enterprise/locations/commit",
+        "action": "transfer"
+      }
+    ],
+    "interpretation": "An additional explicit per-intent lane; no global mandatory threshold/filter or change of existing v1 fixed-role/assignment behavior. This new versioned governance contract does not silently expand2A-v1 or make a catalogue a grant."
+  },
+  "authority": {
+    "issuer": "Current exact owner session/CSRF plus own exact active2C assignment/role/grantor ceiling for this operation and touched scope. Executor and approvers must be distinct actors/memberships from issuer.",
+    "executor": "Exact named current owner/admin actor and membership revision, own current2C assignment/active-role ceiling, and a fresh exact acting session/binding for each preview/commit. No synthetic effectiveRole.",
+    "approvers": "Explicit1..8 named distinct owner/admin actors/memberships, each with its own current exact2C assignment/active-role/grantor ceiling and touched scope. Latest currently valid approval per actor counts once across simultaneous sessions.",
+    "threshold": "Explicit integer1..namedApproverCount, no default. Eight is a technical request bound, not a commercial or human-identity assurance limit. Threshold does not waive upstream confirmation or another effect gate.",
+    "issuerSession": "Original issuing session and exact current authority binding remain current. Refresh/revocation/expiry makes this short-lived intent unavailable and requires a new intent; no silent renewal. Core owner cancellation remains available.",
+    "approverSession": "The latest approval counts only while its exact recorded original session and authority binding remain current; explicit fresh reapproval may replace that actor decision, never count twice.",
+    "upstreamGrantor": "Unchanged2C original grantor login is historical attribution; its current canonical owner/account/membership ceiling remains mandatory. This differs from the explicit issuer/approver-session boundary.",
+    "versionAndTime": "Current microsecond account/membership versions, exact active role/assignment pins and server-clock expiry; restoring a changed role/account does not silently rebind old grants.",
+    "coreSecurity": "Owner may cancel an open issued intent even when its operating source/entitlement has become unavailable; cancellation itself grants/executes nothing and is not premium security."
+  },
+  "scope": {
+    "creation": "Explicit company scope; all participants require matching company authority.",
+    "otherActions": "Precisely the source canonical location ID, plus distinct exact target ID for transfer, sorted without implicit widening. Each participant assignment must cover these IDs and the exact operation.",
+    "exclusions": [
+      "region",
+      "operational record",
+      "legacy profile office",
+      "cross-company",
+      "franchise",
+      "financial/provider operations",
+      "role or assignment administration",
+      "onward delegation"
+    ],
+    "immutableOwnership": "No adoption, remapping, movement or filtering of historical jobs/customers/workforce/financial/learning records; original operating ownership and existing UI remain unchanged."
+  },
+  "lifecycle": [
+    {
+      "action": "issue",
+      "previous": "explicit empty pin",
+      "next": "open revision1",
+      "authority": "distinct current owner issuer; all named participant ceilings and valid exact source"
+    },
+    {
+      "action": "approve",
+      "previous": "exact open head",
+      "next": "open next revision",
+      "authority": "named current distinct approver; latest per actor decision, no inferred quorum or cached active grant"
+    },
+    {
+      "action": "reject",
+      "previous": "exact open head",
+      "next": "terminal rejected",
+      "authority": "named current distinct approver"
+    },
+    {
+      "action": "cancel",
+      "previous": "exact open head",
+      "next": "terminal cancelled",
+      "authority": "current exact original owner actor/membership; underlying unavailability never forces an effect"
+    },
+    {
+      "action": "execute",
+      "previous": "exact open head",
+      "next": "terminal executed with linked actual canonical receipts",
+      "authority": "named current executor; current distinct threshold plus separately confirmed original290 review and every292/290 operating gate"
+    }
+  ],
+  "reset": "No reset/reissue/replacement/renewal of a ticket identity. New material/source/scope/participant/threshold changes require a new reviewed identity. Historical open state is not a current grant; reads explicitly report not_evaluated.",
+  "currentness": {
+    "source": "Exact core intent and original290 semantic plan excluding only actor-specific reviewDigest; profile/source/correction/transfer pins remain mandatory. Every approving or executing actor recomputes the actual upstream preview.",
+    "confirmation": "Both governance review and unchanged290 operationReview must be exact and explicitly confirmed for execute; nonexecution commits require operationReview=null.",
+    "concurrency": "SERIALIZABLE, unchanged role→location/company/private292 revision fence, current identity/session SHARE locks and one whole retry. New293 event INSERT advances that existing private fence; no oldtable trigger/schema rewrite.",
+    "reads": "REPEATABLE READ READ ONLY coherent metadata snapshot, not cached authorization. Later revocations affect later requests; no in-flight cancellation or external-effect reversal claim.",
+    "postEffect": "Own legitimate transfer may terminally change its source; current identity/ceiling/time checks still run after effect, while location-scope checks resume on the NEXT request including identical receipt recovery."
+  },
+  "recovery": {
+    "keys": "Exact organization+key+full body+actor+session provenance. No new ticket adopts an existing290/292 effect or another ticket key, even an identical inner envelope.",
+    "execute": "Current issuer/executor/approver/assignment/role/scope/session/expiry before recovery; retrieve the same linked292/290 result without another append. operationExecuted denotes the logical canonical result, not a repeated side effect.",
+    "management": "Historical identical acknowledgements require current acting authority and remain not_evaluated; they never revive a ticket or approval."
+  },
+  "persistence": {
+    "migration": "migrations/293_enterprise_delegation_approval_governance_v1.sql",
+    "rawGitSha256": "50BAFA846E60F6DF4D3D672C6CD9942E4D040E3F77E1ECDB65974AF73DACADED",
+    "oldRawSqlUnchanged": 288,
+    "totalMigrations": 289,
+    "latest": 293,
+    "no294": true,
+    "table": "canonical_enterprise_delegation_revisions_v1",
+    "columns": 34,
+    "notNullColumns": 31,
+    "checks": 18,
+    "foreignKeys": 5,
+    "primaryKeys": 1,
+    "uniqueConstraints": 4,
+    "structuralConstraints": 28,
+    "indexes": 6,
+    "functions": 14,
+    "triggers": 2,
+    "runtimeEntries": [
+      "read",
+      "preview",
+      "commit"
+    ],
+    "directRuntimeAndPublicStorage": "denied",
+    "privateHelpers": "denied",
+    "forceRls": true,
+    "links": "Exact scoped previous head, issuer assignment, recipient assignment, scoped-use receipt; governance→292use→290location is atomic.",
+    "readiness": "Source-complete function body/signature/language/security/search_path/ACL; exact columns/defaults/nullability/CHECK/FK/keys/indexes/predicates/RLS/policy/triggers/noinheritance/partition. PostgreSQL17 versus18 NOTNULL/enforcement fields distinguished."
+  },
+  "validationBoundary": {
+    "repositoryOrSqlResponseMocks": false,
+    "actualLocalSql": "PostgreSQL17 only",
+    "controlled18": "Explicit documentation-derived metadata representations, not new293 actual PostgreSQL18 execution or a fabricated SQL response.",
+    "requiredNewProductionGate": "Actual293 PostgreSQL18 startup/catalogue remains unclaimed until separate root release gate.",
+    "genuinePriorSource": {
+      "commit": "03a22f7476ee64c6b032a1887e02c67c78515e86",
+      "tree": "cc2b93511cc1c67ed0a49322a74080d99b937268",
+      "sourceMigrations": 288,
+      "latest": 292,
+      "env": "M29_PART2D_PRIOR_SOURCE_ROOT",
+      "requirement": "Separate clean full-history accepted03a checkout; raw runtime/migration/data Git bytes verified, real prior canonical process; no current-source prefix-only fallback.",
+      "writerPreparation": "Prior-only detached worktree/shared writer common Git/existing locked dependencies is labeled, never a fresh independent clone."
+    },
+    "positiveUpgradeHistory": "Prior both-company assignment3+3/use1+1/location3+3/role3+3 and seven nonempty ownership tables; current explicit governance3+3/use2+2/location4+4. Fresh old canonical process missing293 must deny before startup/mutation; second current process recovers exact rows and receipts.",
+    "physical": "Optional exclusive M29_PART2D_PHYSICAL_RESTART=1 plus M29_DISPOSABLE_RESTART=1 invokes guarded actual loopback stop/start. Claim only campaigns that actually ran it.",
+    "fixtureFinancial": "Stored fixture-v1 estimate amounts/currency prove persistence/ownership, not valid financial calculation or executed financial workflow.",
+    "evidence": "Unique outside-source before/after hashes, logs, actual known positive histories, cleanup and normalstop receipts; writer evidence is not independent. Final source needs NEW complete isolated full-history root audit after every SHA change."
+  },
+  "retainedChanges": {
+    "inventory": "Nine current-source integration files reconcile only289/latest293/no294, retaining original baseline cutoffs/missing-source gates.",
+    "immutableFixtures": "Necessary exact incoming293 FK closure adds only newdelegation table when targeting old290,old291 or292 immutable TRUNCATE; still42501 BEFORE-trigger/nonempty-row proof, no CASCADE or widened error list.",
+    "indexDriftDependency": "Retained2C use-index fixture separately verifies and detaches only the new293 governance-to-use FK inside the same rollback-only fault transaction, then preserves its original missing-unique/partial-index Assignment rejection. Rollback restores both readiness validators and exact nonempty histories. Earlier serial-v1 failed at the FK setup precondition, not readiness; preserved as fixture failure."
+  },
+  "limitations": [
+    "No2E/2F/2G or other future implementation; all34 later slices unstarted.",
+    "No new UI/browser/founder/physical-device/manualAT/provider/live/private-production/professional/legal/SLA/restore evidence.",
+    "Historical M27 expected272 is still separately red: accepted base received292, new source receives293. Six older parity and static demo-regex failures remain unclaimed passing.",
+    "Superseded1E-v7 raw writer log remains unavailable.",
+    "Initial newmodule missing-export error was corrected within2D; intermediate fixture shape/status/revocation errors and interrupted writer lock-cycle remain retained, not concealed or called product persistence failures."
+  ],
+  "release2C": {
+    "source": "a6f03dff31c8597ccc2096dd35cca3fd15a76d31",
+    "main": "03a22f7476ee64c6b032a1887e02c67c78515e86",
+    "tree": "cc2b93511cc1c67ed0a49322a74080d99b937268",
+    "pr": "https://github.com/joshvannais/NorthStar/pull/623",
+    "auditSha256": "624787AB7D231E59AD722CEA61D768C207C289F134961A21D87296A1382B0EFC",
+    "terminalCheckpointSha256": "2EB6AAB02B26556081FA3F6FB7C4B0D6DE7B747273D9299A2456517E66D5C09F",
+    "finalLedgerSha256": "9E7F85EE488657376D10E444169F054B802CFB92A97889B9FC27E0AF7976445A",
+    "deployment": {
+      "id": "c82860ae-9645-496f-916c-f90ecfc45e98",
+      "imageDigest": "sha256:eff5b493e8677e32df16d53b9d480cff0a6987fee391f114a11522a963e409b3",
+      "instance": "27479b6b-1f20-4e54-aff8-aa0ef26e59df",
+      "status": "SUCCESS",
+      "exactMainAndCompleteAcceptedTree": true,
+      "automaticCount": 1,
+      "manualDeployments": 0,
+      "canonicalReady": "2026-11-29T00:23:29.275083423Z"
+    },
+    "production": {
+      "postgres": "18.6",
+      "database": "railway",
+      "encoding": "UTF8",
+      "timezone": "Etc/UTC",
+      "offsetSeconds": 0,
+      "readOnlyRollback": true,
+      "exactMigrations": 288,
+      "through": 292,
+      "nextAbsent": 293,
+      "extra": 0,
+      "duplicates": 0,
+      "mismatches": 0,
+      "pending": 0,
+      "new292Tables": 3,
+      "new292Functions": 18,
+      "new292StructuralConstraints": 38,
+      "new292NotNullConstraints": 43,
+      "sourceDefinitionAndAclIndexPolicyFenceValidation": true,
+      "retained291StructuralConstraints": 20,
+      "retained291NotNullConstraints": 19,
+      "taskKeyId": "93abd07e-6792-4058-8f95-31343d4cda55",
+      "immediateVerifiedRemoteAndLocalKeyCleanup": true,
+      "remoteKeys": 0,
+      "localKeyFilesAndDirectory": 0,
+      "applicationPostRequests": 0,
+      "rootDataWrites": 0,
+      "tlsWeakened": false,
+      "privatePaidActorActions": false
+    },
+    "backup": {
+      "snapshotId": "e7a02b98-62fa-4da8-b929-43dd22fa1609",
+      "externalSnapshotId": "vs_1795911462643_sgxr86vuwexktuvc",
+      "name": "pre-m29-part2c-a6f03dff-20261129",
+      "createdAt": "2026-11-29T00:17:42.683Z",
+      "referencedMBAtObservation": 223,
+      "soleCount": 1,
+      "newConfirmedBeforeOldRotation": true,
+      "deletedOlderId": "8e69a0de-4ec2-479e-9486-cbb4664154d2",
+      "volumeReadyMB": 500,
+      "restoreExercised": false,
+      "workflowCompletionClaimed": false
+    },
+    "boundary": "Historical terminal2C facts only, not new2D release evidence. Empty hosted checks are not green CI; restore/workflowcompletion not claimed."
+  },
+  "baseAnchors": [
+    {
+      "file": "src/auth/middleware.js",
+      "anchor": "function requireSession(",
+      "line": 122,
+      "rawGitSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/src/auth/middleware.js#L122"
+    },
+    {
+      "file": "src/auth/permissions.js",
+      "anchor": "const PERMISSIONS",
+      "line": 17,
+      "rawGitSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/src/auth/permissions.js#L17"
+    },
+    {
+      "file": "src/enterprise/capabilityContract.js",
+      "anchor": "const CONTRACT = 'northstar.enterprise.capability-contract.v1'",
+      "line": 6,
+      "rawGitSha256": "B2A973145E0B8AA0B85D055469C14755FDDE65D23A39CC22AD67C137AC7473EF",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/src/enterprise/capabilityContract.js#L6"
+    },
+    {
+      "file": "src/enterprise/customRoleContract.js",
+      "anchor": "function definition(",
+      "line": 51,
+      "rawGitSha256": "2C74D6E3D5872F69388A1B7A8A140D9106709565D3E1244A9E0A76B043A0C491",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/src/enterprise/customRoleContract.js#L51"
+    },
+    {
+      "file": "src/enterprise/assignmentContract.js",
+      "anchor": "function normalizeUse(",
+      "line": 106,
+      "rawGitSha256": "661CB0ED1218195CC78E8547F6B45B854CBB6C8EC137C74C03F0CFA29170A210",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/src/enterprise/assignmentContract.js#L106"
+    },
+    {
+      "file": "src/enterprise/assignmentRepository.js",
+      "anchor": "async use(",
+      "line": 58,
+      "rawGitSha256": "A01AA2745F45ACB5512705649FB4AB417CF26E935DC4E326C129705AAE1B2D0F",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/src/enterprise/assignmentRepository.js#L58"
+    },
+    {
+      "file": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_authority(",
+      "line": 105,
+      "rawGitSha256": "C7279CA4E38213EC9B476AB49A8F5052C801EE47ED29FD6776827BCEBE3A65AB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/290_enterprise_location_lifecycle_v1.sql#L105"
+    },
+    {
+      "file": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_plan(",
+      "line": 167,
+      "rawGitSha256": "C7279CA4E38213EC9B476AB49A8F5052C801EE47ED29FD6776827BCEBE3A65AB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/290_enterprise_location_lifecycle_v1.sql#L167"
+    },
+    {
+      "file": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_preview(",
+      "line": 294,
+      "rawGitSha256": "C7279CA4E38213EC9B476AB49A8F5052C801EE47ED29FD6776827BCEBE3A65AB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/290_enterprise_location_lifecycle_v1.sql#L294"
+    },
+    {
+      "file": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_commit(",
+      "line": 307,
+      "rawGitSha256": "C7279CA4E38213EC9B476AB49A8F5052C801EE47ED29FD6776827BCEBE3A65AB",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/290_enterprise_location_lifecycle_v1.sql#L307"
+    },
+    {
+      "file": "migrations/291_enterprise_custom_role_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_role_v1_authority(",
+      "line": 121,
+      "rawGitSha256": "D01C44B7DDB68C7A0AFAF0DCB29A8D0713608CEC4011A561C943E3ED5EF7C32A",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/291_enterprise_custom_role_lifecycle_v1.sql#L121"
+    },
+    {
+      "file": "migrations/292_enterprise_scoped_assignments_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_assignment_v1_touch(",
+      "line": 154,
+      "rawGitSha256": "9CE704BC5E2ED984B375A1394EC59065C919632D5D1A15A1B096C279C1E1CA7D",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/292_enterprise_scoped_assignments_v1.sql#L154"
+    },
+    {
+      "file": "migrations/292_enterprise_scoped_assignments_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_assignment_v1_fence(",
+      "line": 169,
+      "rawGitSha256": "9CE704BC5E2ED984B375A1394EC59065C919632D5D1A15A1B096C279C1E1CA7D",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/292_enterprise_scoped_assignments_v1.sql#L169"
+    },
+    {
+      "file": "migrations/292_enterprise_scoped_assignments_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_assignment_v1_authority(",
+      "line": 330,
+      "rawGitSha256": "9CE704BC5E2ED984B375A1394EC59065C919632D5D1A15A1B096C279C1E1CA7D",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/292_enterprise_scoped_assignments_v1.sql#L330"
+    },
+    {
+      "file": "migrations/292_enterprise_scoped_assignments_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_assignment_v1_resolve(",
+      "line": 381,
+      "rawGitSha256": "9CE704BC5E2ED984B375A1394EC59065C919632D5D1A15A1B096C279C1E1CA7D",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/292_enterprise_scoped_assignments_v1.sql#L381"
+    },
+    {
+      "file": "migrations/292_enterprise_scoped_assignments_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_assignment_v1_use(",
+      "line": 436,
+      "rawGitSha256": "9CE704BC5E2ED984B375A1394EC59065C919632D5D1A15A1B096C279C1E1CA7D",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/migrations/292_enterprise_scoped_assignments_v1.sql#L436"
+    },
+    {
+      "file": "src/db.js",
+      "anchor": "Applied migration source is missing:",
+      "line": 7913,
+      "rawGitSha256": "34CF57DC98238B5D9EDA2C2BEF1AE1B3E931BCBB2B427671A0E659E205892A97",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/src/db.js#L7913"
+    },
+    {
+      "file": "src/server.js",
+      "anchor": "app.use('/api/enterprise/assignments'",
+      "line": 493,
+      "rawGitSha256": "32692A1F31BB9CA4162E5131F92D2DA17C957CF21626B2A47EB905D3E848AC66",
+      "url": "https://github.com/joshvannais/NorthStar/blob/03a22f7476ee64c6b032a1887e02c67c78515e86/src/server.js#L493"
+    }
+  ],
+  "crossMission": "Preserve complete Mission28 all14parts66slices and earlier21–28/30/31/33 ownership; retained1F fourteen consumer dispositions apply, with no invented old-record or global filtering authority."
+}

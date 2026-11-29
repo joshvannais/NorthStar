@@ -146,12 +146,13 @@ async function grantAndVerify(client, runtimeRole) {
   }
   const triggers = (await client.query(`SELECT tgtype,tgenabled,tgfoid::regproc::text AS function,tgnargs,tgqual,
     tgdeferrable,tginitdeferred,tgoldtable,tgnewtable FROM pg_trigger
-    WHERE tgrelid='${TABLE}'::regclass AND NOT tgisinternal`)).rows;
+    WHERE tgrelid='${TABLE}'::regclass AND NOT tgisinternal AND tgname<>'canonical_enterprise_assignment_v1_location_fence'`)).rows;
   if (triggers.length !== 1 || triggers[0].tgtype !== 58 || triggers[0].tgenabled !== 'O' ||
       triggers[0].function !== PREFIX + 'immutable' || triggers[0].tgnargs !== 0 || triggers[0].tgqual !== null ||
       triggers[0].tgdeferrable || triggers[0].tginitdeferred || triggers[0].tgoldtable !== null || triggers[0].tgnewtable !== null) {
     throw new Error('Location immutable-history trigger is invalid');
   }
+  await require('./assignmentDatabaseAuthority').verifyInheritedFence(client, TABLE, 'location');
   await client.query(`REVOKE ALL ON TABLE ${TABLE} FROM PUBLIC, ${role}`);
   const acl = (await client.query(`SELECT has_table_privilege($1,'${TABLE}','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS runtime,
     has_table_privilege('public','${TABLE}','SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS public`, [runtimeRole])).rows[0];

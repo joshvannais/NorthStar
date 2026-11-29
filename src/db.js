@@ -5213,6 +5213,7 @@ async function grantAndVerifyRuntimeAuthority(client, authority) {
   await require('./equipment/databaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./enterprise/locationDatabaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./enterprise/customRoleDatabaseAuthority').grantAndVerify(client, authority.runtimeRole);
+  await require('./enterprise/assignmentDatabaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./fieldEvidence/databaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./progress/databaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./completion/databaseAuthority').grantAndVerify(client, authority.runtimeRole);
@@ -5316,6 +5317,7 @@ async function grantAndVerifyRuntimeAuthority(client, authority) {
            AND relation.relname NOT LIKE 'canonical_automation_%'
            AND relation.relname <> 'canonical_enterprise_location_revisions_v1'
            AND relation.relname <> 'canonical_enterprise_role_revisions_v1'
+           AND relation.relname NOT LIKE 'canonical_enterprise_assignment_%'
            AND relation.relname NOT LIKE 'canonical_customer_estimate_proposal_%'
            AND relation.relname NOT LIKE 'canonical_customer_estimate_multi_option_%'
            AND relation.relname NOT LIKE 'canonical_estimate_decision%'
@@ -7848,6 +7850,7 @@ REVIEWED_MIGRATION_TIMEOUT_FILES.add('238_canonical_forecast_customer_opportunit
 // The additive location ledger also bounds its complete startup/ACL lane.
 REVIEWED_MIGRATION_TIMEOUT_FILES.add('290_enterprise_location_lifecycle_v1.sql');
 REVIEWED_MIGRATION_TIMEOUT_FILES.add('291_enterprise_custom_role_lifecycle_v1.sql');
+REVIEWED_MIGRATION_TIMEOUT_FILES.add('292_enterprise_scoped_assignments_v1.sql');
 
 function reviewedMigrationTimeoutValues(file, inherited) {
   if (!REVIEWED_MIGRATION_TIMEOUT_FILES.has(file)) return null;

@@ -52,10 +52,10 @@ actualPostgres('Mission29 2B actual canonical custom-role SQL/HTTP boundaries', 
   afterEach(() => { expect(fixture.outbound).toEqual([]); });
   afterAll(async () => { if (fixture) await fixture.close(); }, 180000);
 
-  test('all289 exact migrations through293 use a restricted role; reload and immutable attributable histories grant no acting role', async () => {
+  test('all290 exact migrations through294 use a restricted role; reload and immutable attributable histories grant no acting role', async () => {
     const history = (await fixture.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(289); expect(history.map(row => [row.filename, row.checksum])).toEqual(fixture.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('293_enterprise_delegation_approval_governance_v1.sql');
+    expect(history).toHaveLength(290); expect(history.map(row => [row.filename, row.checksum])).toEqual(fixture.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
+    expect(history.at(-1).filename).toBe('294_enterprise_session_assurance_v1.sql');
     expect((await fixture.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]).toEqual({ role: fixture.roles.runtime, rolsuper: false, rolbypassrls: false });
     const repository = new EnterpriseCustomRoleRepository(fixture.db.getPool()), reloaded = new EnterpriseCustomRoleRepository(fixture.db.getPool());
     expect(await repository.read(principal(a))).toEqual(await reloaded.read(principal(a)));
@@ -225,10 +225,10 @@ actualPostgres('Mission29 2B actual canonical custom-role SQL/HTTP boundaries', 
   });
   test('immutable history cannot be rewritten, deleted or truncated by the storage owner; known two-company chains remain exact', async () => {
     const before = [await rows(a), await rows(b)];
-    //292/293 add assignment/use/governance children; retain the original42501 proof
+    //292/293/294 add assignment/use/governance/assurance children; retain42501 proof
     //rather than stopping at an earlier single-table FK/TRUNCATE rejection.
     for (const statement of ["UPDATE " + TABLE + " SET reason='Tampered' WHERE organization_id=$1", 'DELETE FROM ' + TABLE + ' WHERE organization_id=$1',
-      'TRUNCATE ' + TABLE + ',public.canonical_enterprise_assignment_revisions_v1,public.canonical_enterprise_assignment_uses_v1,public.canonical_enterprise_delegation_revisions_v1']) {
+      'TRUNCATE ' + TABLE + ',public.canonical_enterprise_assignment_revisions_v1,public.canonical_enterprise_assignment_uses_v1,public.canonical_enterprise_delegation_revisions_v1,public.canonical_enterprise_assurance_uses_v1']) {
       const client = await fixture.owner.connect();
       try {
         await client.query('BEGIN'); await client.query("SELECT set_config('northstar.enterprise_role_company_id',$1,true)", [a.organizationId]);

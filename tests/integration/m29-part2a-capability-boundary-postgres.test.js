@@ -31,11 +31,11 @@ actualPostgres('Mission29 2A requirements do not grant actual mounted SQL/HTTP a
   });
   afterAll(async () => { if (fixture) await fixture.close(); }, 180000);
 
-  test('all 289 SQL checksums and restricted runtime remain, while exact static settings.read still needs the separate live owner/admin gate', async () => {
+  test('all 290 SQL checksums and restricted runtime remain, while exact static settings.read still needs the separate live owner/admin gate', async () => {
     const source = fixture.db.loadMigrations(path.resolve(__dirname, '../../migrations'));
     const applied = (await fixture.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(applied).toHaveLength(289); expect(applied.map(row => [row.filename, row.checksum])).toEqual(source.map(row => [row.file, row.digest]));
-    expect(applied.at(-1).filename).toBe('293_enterprise_delegation_approval_governance_v1.sql');
+    expect(applied).toHaveLength(290); expect(applied.map(row => [row.filename, row.checksum])).toEqual(source.map(row => [row.file, row.digest]));
+    expect(applied.at(-1).filename).toBe('294_enterprise_session_assurance_v1.sql');
     expect((await fixture.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0])
       .toEqual({ role: fixture.roles.runtime, rolsuper: false, rolbypassrls: false });
     const described = capability.describeCapability({ contract: capability.CONTRACT, capability: { resource: 'settings', action: 'read' } });

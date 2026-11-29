@@ -47,6 +47,8 @@
         </div>
       </div>
       <p id="workforceStatus" class="wf-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p><a id="teamPermissionsAdministrationLink" href="/dashboard/permissions" tabindex="0">Review permissions and security</a></p>
+      <script>if (/^\/demo(?:\/|$)/i.test(location.pathname)) document.getElementById('teamPermissionsAdministrationLink').href = '/demo/permissions';</script>
       <section class="wf-overview" id="workforceSummary" aria-label="Team summary" aria-busy="true">
         <div class="wf-overview-card"><span class="wf-overview-label">People</span><span class="wf-overview-value" data-workforce-summary="members">—</span></div>
         <div class="wf-overview-card"><span class="wf-overview-label">Crews</span><span class="wf-overview-value" data-workforce-summary="crews">—</span></div>

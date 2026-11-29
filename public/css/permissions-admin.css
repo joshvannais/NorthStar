@@ -1,0 +1,44 @@
+/* Review focus and subsequent native confirmation must not compete with the
+   inherited animated page scroll. This rule belongs only to this new page. */
+html.pa-page { scroll-behavior: auto; }
+.pa-shell { max-width: 1500px; }
+.pa-demo .main-content { margin-left: 0; width: 100%; }
+.pa-shell, .pa-shell input, .pa-shell select, .pa-shell textarea, .pa-shell button { color: var(--theme-text); }
+.pa-shell [hidden] { display: none !important; }
+.pa-eyebrow { text-transform: uppercase; letter-spacing: .09em; font-size: .75rem; font-weight: 700; margin-bottom: .4rem; }
+.pa-workspace { display: grid; gap: 24px; }
+.pa-panel { padding: 24px; margin-bottom: 24px; border: 1px solid var(--theme-border); border-radius: 16px; background: var(--theme-surface); min-width: 0; }
+.pa-panel h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.pa-panel h3 { margin: 16px 0 10px; font-size: 1rem; }
+.pa-panel p { margin: 10px 0; line-height: 1.6; }
+.pa-sections, .pa-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
+.pa-sections { padding: 0 0 16px; }
+.pa-shell a { color: var(--theme-text); text-decoration: underline; text-underline-offset: 3px; }
+.pa-shell a:hover { background: var(--theme-surface-soft); }
+.pa-shell button { background: var(--theme-surface); border: 1px solid currentColor; border-radius: 8px; min-height: 44px; padding: 10px 16px; font-weight: 650; cursor: pointer; }
+.pa-shell button:hover { background: var(--theme-surface-soft); color: var(--theme-text); }
+.pa-shell button:disabled { cursor: not-allowed; opacity: .65; }
+.pa-shell :is(button, a, input, select, textarea, summary):focus-visible { outline: 3px solid var(--theme-focus); outline-offset: 3px; }
+.pa-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top: 16px; border-top: 1px solid var(--theme-border); }
+.pa-field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.pa-field label, .pa-form legend { font-weight: 650; }
+.pa-form input:not([type="checkbox"]), .pa-form select, .pa-form textarea { width: 100%; min-width: 0; border: 1px solid currentColor; border-radius: 7px; background: var(--theme-surface); min-height: 44px; padding: 10px; font: inherit; }
+.pa-form textarea { min-height: 88px; resize: vertical; }
+.pa-full { grid-column: 1 / -1; }
+.pa-form fieldset { min-width: 0; border: 1px solid var(--theme-border); padding: 12px; border-radius: 8px; }
+.pa-check { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; line-height: 1.5; }
+.pa-check input { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 2px; accent-color: var(--theme-text); }
+.pa-check span { min-width: 0; overflow-wrap: anywhere; }
+.pa-list { list-style: none; padding: 0; margin: 12px 0; }
+.pa-card { border: 1px solid var(--theme-border); border-radius: 10px; padding: 16px; margin: 12px 0; overflow-wrap: anywhere; }
+.pa-reference { overflow-wrap: anywhere; font-family: var(--font-numeric, monospace); font-size: .85rem; line-height: 1.6; }
+.pa-shell pre { white-space: pre-wrap; }
+.pa-facts { display: grid; grid-template-columns: minmax(110px, .35fr) minmax(0, 1fr); gap: 8px 16px; margin: 12px 0; }
+.pa-facts dt { font-weight: 650; }
+.pa-facts dd { margin: 0; overflow-wrap: anywhere; }
+.pa-note { font-size: .875rem; line-height: 1.6; }
+.pa-review { border: 2px solid var(--theme-text); scroll-margin-top: 24px; }
+.pa-review ol { padding-left: 24px; }
+.pa-shell details { margin: 12px 0; }
+.pa-shell summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 650; }
+@media (max-width: 700px) { .pa-panel { padding: 18px; } .pa-form { grid-template-columns: 1fr; } .pa-facts { grid-template-columns: 1fr; gap: 5px; } .pa-facts dd { margin-bottom: 8px; } .pa-actions { align-items: stretch; flex-direction: column; } .pa-actions button { width: 100%; } .pa-sections { gap: 16px; } }

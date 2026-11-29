@@ -13,15 +13,19 @@ function createEnterpriseRecoveryRouter(options = {}) {
   const fail = (req, res, error) => { const safe = failure(error); return res.status(safe.status).json({ success: false, error: { code: safe.code, message: safe.message }, requestId: req.requestId || 'unavailable' }); };
   const respond = (req, res, data, status = 200) => res.status(status).json({ success: true, data, requestId: req.requestId || 'unavailable' });
   const noQuery = req => { if (req.originalUrl.includes('?')) throw new c.EnterpriseRecoveryError(400); };
+  // Own-session presentation only. The ID already belongs to this exact
+  // authenticated request; it never authorizes a selected session or mutation.
+  const ownSessionProjection = (req, data) => data.subject.userId === req.tenantContext.userId
+    ? { ...data, actingSessionId: req.authSession.id } : data;
   const key = (req, required) => {
     const count = req.rawHeaders.filter((_value, index) => index % 2 === 0).filter(name => name.toLowerCase() === 'idempotency-key').length;
     if (count !== (required ? 1 : 0)) throw new c.EnterpriseRecoveryError(400); return required ? c.uuid(req.headers['idempotency-key']) : null;
   };
   router.get('/mine', requirePermission('settings', 'read'), async (req, res) => {
-    try { noQuery(req); return respond(req, res, await repository.read(actor(req), req.tenantContext.userId)); } catch (error) { return fail(req, res, error); }
+    try { noQuery(req); return respond(req, res, ownSessionProjection(req, await repository.read(actor(req), req.tenantContext.userId))); } catch (error) { return fail(req, res, error); }
   });
   router.get('/subjects/:userId', requireRole('owner', 'admin'), requirePermission('organization', 'read'), async (req, res) => {
-    try { noQuery(req); return respond(req, res, await repository.read(actor(req), c.uuid(req.params.userId))); } catch (error) { return fail(req, res, error); }
+    try { noQuery(req); return respond(req, res, ownSessionProjection(req, await repository.read(actor(req), c.uuid(req.params.userId)))); } catch (error) { return fail(req, res, error); }
   });
   router.get('/subjects/:userId/history', async (req, res) => {
     try {

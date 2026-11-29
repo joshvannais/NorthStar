@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" class="pa-page">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permissions and security — NorthStar</title>
+  <link rel="icon" type="image/png" href="/assets/northstar-icon-32.png?v=20260920">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/site-professionalism.css">
+  <link rel="stylesheet" href="/css/permissions-admin.css?v=m29-2g-1">
+  <script src="/js/auth-session.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent" tabindex="0">Skip to main content</a>
+  <div class="dashboard-layout">
+    <main class="main-content pa-shell" id="mainContent" tabindex="-1">
+      <header class="page-header"><div><p class="pa-eyebrow">Company administration</p><h1>Permissions and security</h1><p>Review exact access, its consequences, and the evidence behind each change.</p></div><a class="pa-link" id="permissionsSettingsLink" href="/dashboard/settings" tabindex="0">Back to Settings</a></header>
+      <p class="pa-note">This page reviews company administration. The separate location context does not filter role, assignment or policy records. Choose any required registered locations explicitly inside the grant review.</p>
+      <section class="pa-panel" aria-labelledby="accessHeading"><h2 id="accessHeading">Current access</h2><p id="permissionsAccount">Checking this session…</p><p class="pa-reference" id="permissionsCompany"></p><p>Fixed account roles, custom definitions, scoped assignments, plan access and authentication evidence are separate. A saved definition or receipt never grants access by itself.</p><div class="pa-actions"><button type="button" id="permissionsRefresh">Refresh current evidence</button><a class="pa-link" id="permissionsTeamLink" href="/dashboard/team" tabindex="0">Team</a></div><p id="permissionsStatus" role="status" aria-live="polite" aria-atomic="true">Loading permissions…</p></section>
+      <nav class="pa-sections" aria-label="Permissions sections"><a href="#rolesSection" tabindex="0">Role definitions</a><a href="#assignmentsSection" tabindex="0">Assignments</a><a href="#delegationsSection" tabindex="0">Approvals</a><a href="#policySection" tabindex="0">Assurance policy</a><a href="#securitySection" tabindex="0">Security and recovery</a></nav>
+      <div id="permissionsWorkspace" class="pa-workspace" hidden></div>
+      <section class="pa-panel pa-review" id="permissionsReview" aria-labelledby="permissionsReviewHeading" hidden></section>
+      <section class="pa-panel" id="permissionsHistory" aria-labelledby="permissionsHistoryHeading" hidden></section>
+      <section class="pa-panel" aria-labelledby="permissionsLimitsHeading"><h2 id="permissionsLimitsHeading">Boundaries that stay in place</h2><p>These controls do not move historical jobs, customers, workforce records or financial ownership. Region and operational record scopes remain unsupported. Owner promotion, demotion, transfer and owner membership revocation are unsupported here.</p><p>Existing approval, current-source, stop, entitlement and effect gates still apply. Revocation does not claim to cancel an operation already in flight or reverse an external effect. Identity-provider setup and live federation or MFA assurance remain unavailable until separately configured and demonstrated.</p></section>
+      <noscript><p class="pa-panel">JavaScript is required for current server evidence and explicit review. No permissions changes are available without it.</p></noscript>
+    </main>
+  </div>
+  <script src="/js/command-center-contract.js?v=demo-nav-11-20260915"></script>
+  <script src="/js/nav-component.js?v=demo-nav-11-20260915"></script>
+  <script src="/js/permissions-admin.js?v=m29-2g-1"></script>
+  <script src="/js/permissions-admin-view.js?v=m29-2g-1"></script>
+</body>
+</html>

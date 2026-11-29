@@ -381,6 +381,7 @@ const pages = {
   '/dashboard/team': 'public/dashboard/team.html',
   '/dashboard/business-profile': 'public/dashboard/business-profile.html',
   '/dashboard/settings': 'public/dashboard/settings.html',
+  '/dashboard/permissions': 'public/dashboard/permissions.html',
   '/dashboard/integrations': 'public/dashboard/integrations.html',
   '/dashboard/lead': 'public/dashboard/lead.html',
   '/dashboard/polaris': 'public/dashboard/polaris.html',
@@ -417,6 +418,9 @@ for (const destination of commandCenterContract.ROUTES) {
   pages[destination.demoPath] = demoPageFiles[destination.id];
 }
 pages['/demo/completion-review']='public/dashboard/completion-review.html';
+// The shared permissions shell explicitly withholds private enterprise
+// administration in the account-free demo; it never uses paid API authority.
+pages['/demo/permissions']='public/dashboard/permissions.html';
 
 // Redirect old /dashboard/calls to /dashboard/communications
 app.get('/dashboard/calls', (req, res) => {

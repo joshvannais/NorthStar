@@ -102,10 +102,10 @@ actual('Mission29 2C actual scoped assignment SQL/canonical HTTP', () => {
     expect(both[0][0].value.id).toBe(assignedA.pin.id); expect(both[1][0].value.id).toBe(assignedB.pin.id);
   }, 45000);
 
-  test('exact288 migration checksums, restricted runtime and nonempty two-company immutable assignment histories reload without adopting membership', async () => {
+  test('exact289 migration checksums, restricted runtime and nonempty two-company immutable assignment histories reload without adopting membership', async () => {
     const history = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(288); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('292_enterprise_scoped_assignments_v1.sql');
+    expect(history).toHaveLength(289); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
+    expect(history.at(-1).filename).toBe('293_enterprise_delegation_approval_governance_v1.sql');
     expect((await f.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]).toEqual({ role: f.roles.runtime, rolsuper: false, rolbypassrls: false });
     const first = new EnterpriseAssignmentRepository(f.db.getPool()), second = new EnterpriseAssignmentRepository(f.db.getPool());
     expect(await first.read(principal(adminA), null, 'mine')).toEqual(await second.read(principal(adminA), null, 'mine'));
@@ -378,6 +378,16 @@ actual('Mission29 2C actual scoped assignment SQL/canonical HTTP', () => {
         await client.query('ALTER TABLE ' + R + ' DROP CONSTRAINT "' + name.replace(/"/g, '""') + '"'); await client.query('ALTER TABLE ' + R + ' ADD FOREIGN KEY(organization_id,previous_id) REFERENCES ' + R + '(organization_id,id)');
       }
       if (kind === 'use-index') {
+        //293 references this exact scoped unique key. Detach only that FK in
+        //this rollback-only fault transaction to reach the original index test.
+        const incoming = await client.query(`SELECT c.conname,
+          ARRAY(SELECT a.attname::TEXT FROM unnest(c.conkey) WITH ORDINALITY k(n,o) JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.n ORDER BY k.o) AS columns,
+          ARRAY(SELECT a.attname::TEXT FROM unnest(c.confkey) WITH ORDINALITY k(n,o) JOIN pg_attribute a ON a.attrelid=c.confrelid AND a.attnum=k.n ORDER BY k.o) AS referenced,
+          c.confupdtype,c.confdeltype,c.condeferrable,c.condeferred,c.convalidated
+          FROM pg_constraint c WHERE c.conrelid='public.canonical_enterprise_delegation_revisions_v1'::regclass AND c.confrelid=$1::regclass AND c.contype='f'`, [U]);
+        expect(incoming.rows).toHaveLength(1);
+        expect(incoming.rows[0]).toMatchObject({ columns: ['organization_id', 'use_receipt_id'], referenced: ['organization_id', 'id'], confupdtype: 'a', confdeltype: 'a', condeferrable: false, condeferred: false, convalidated: true });
+        await client.query('ALTER TABLE public.canonical_enterprise_delegation_revisions_v1 DROP CONSTRAINT "' + incoming.rows[0].conname.replace(/"/g, '""') + '"');
         const name = (await client.query("SELECT conname FROM pg_constraint WHERE conrelid=$1::regclass AND contype='u'", [U])).rows[0].conname;
         await client.query('ALTER TABLE ' + U + ' DROP CONSTRAINT "' + name.replace(/"/g, '""') + '"'); await client.query('CREATE UNIQUE INDEX assignment_fixture_partial ON ' + U + '(organization_id,id) WHERE assignment_revision=1');
       }
@@ -388,7 +398,7 @@ actual('Mission29 2C actual scoped assignment SQL/canonical HTTP', () => {
       await expect(require('../../src/enterprise/assignmentDatabaseAuthority').grantAndVerify(client, f.roles.runtime)).rejects.toThrow(/Assignment/);
     } finally { await client.query('ROLLBACK'); client.release(); }
     const recovered = await f.owner.connect();
-    try { await recovered.query('BEGIN'); await require('../../src/enterprise/assignmentDatabaseAuthority').grantAndVerify(recovered, f.roles.runtime); await recovered.query('COMMIT'); }
+    try { await recovered.query('BEGIN'); await require('../../src/enterprise/assignmentDatabaseAuthority').grantAndVerify(recovered, f.roles.runtime); await require('../../src/enterprise/delegationDatabaseAuthority').grantAndVerify(recovered, f.roles.runtime); await recovered.query('COMMIT'); }
     finally { await recovered.query('ROLLBACK'); recovered.release(); }
     expect([await stored(a), await stored(b), await stored(a, U)]).toEqual(before);
   });
@@ -412,7 +422,7 @@ actual('Mission29 2C actual scoped assignment SQL/canonical HTTP', () => {
     for (const table of [R, U]) {
       // Include the exact owned referencing table when targeting R, so the
       // immutable trigger is reached rather than an earlier FK TRUNCATE guard.
-      for (const statement of ['UPDATE ' + table + ' SET digest=digest WHERE organization_id=$1', 'DELETE FROM ' + table + ' WHERE organization_id=$1', 'TRUNCATE ' + (table === R ? R + ',' + U : U)]) {
+      for (const statement of ['UPDATE ' + table + ' SET digest=digest WHERE organization_id=$1', 'DELETE FROM ' + table + ' WHERE organization_id=$1', 'TRUNCATE ' + (table === R ? R + ',' + U : U) + ',public.canonical_enterprise_delegation_revisions_v1']) {
         const client = await f.owner.connect();
         try {
           await client.query('BEGIN'); await client.query("SELECT set_config('northstar.enterprise_assignment_company_id',$1,true)", [a.organizationId]);

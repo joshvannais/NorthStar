@@ -53,10 +53,10 @@ actual('Mission29 2D actual governed intent/threshold/current-authority SQL and 
     initialA = (await client.apply(a.owner, 'issue', null, await client.intent(a))).ticket; initialB = (await client.apply(b.owner, 'issue', null, await client.intent(b))).ticket;
     const rows = [await stored(a.owner), await stored(b.owner)]; expect(rows.map(value => value.length)).toEqual([1, 1]); expect(rows[0][0].value.id).toBe(initialA.pin.id); expect(rows[1][0].value.id).toBe(initialB.pin.id);
   }, 60000);
-  test('exact289 migrations through293 and restricted role preserve nonempty attributable two-company reload without membership elevation', async () => {
+  test('exact290 migrations through294 and restricted role preserve nonempty attributable two-company reload without membership elevation', async () => {
     const history = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(289); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('293_enterprise_delegation_approval_governance_v1.sql');
+    expect(history).toHaveLength(290); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
+    expect(history.at(-1).filename).toBe('294_enterprise_session_assurance_v1.sql');
     expect((await f.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]).toEqual({ role: f.roles.runtime, rolsuper: false, rolbypassrls: false });
     const first = new EnterpriseDelegationRepository(f.db.getPool()), second = new EnterpriseDelegationRepository(f.db.getPool());
     expect(await first.read(principal(a.executor))).toEqual(await second.read(principal(a.executor)));
@@ -323,7 +323,7 @@ actual('Mission29 2D actual governed intent/threshold/current-authority SQL and 
     }
     expect((await f.json(a.approvers[0], '/api/enterprise/delegations/preview', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': '' }, body: JSON.stringify(value) })).status).toBe(403);
     expect((await client.post(a.approvers[0], '/api/enterprise/delegations/preview?scope=*', value)).status).toBe(400);
-    for (const sql of ['UPDATE ' + R + ' SET digest=digest', 'DELETE FROM ' + R, 'TRUNCATE ' + R]) await expect(f.owner.query(sql)).rejects.toMatchObject({ code: '42501' });
+    for (const sql of ['UPDATE ' + R + ' SET digest=digest', 'DELETE FROM ' + R, 'TRUNCATE ' + R + ',public.canonical_enterprise_assurance_uses_v1']) await expect(f.owner.query(sql)).rejects.toMatchObject({ code: '42501' });
     expect([await stored(a.owner), await stored(b.owner)]).toEqual(before);
   });
   test.each(['not-null', 'default', 'check', 'foreign-key', 'partial-index', 'policy', 'immutable-trigger', 'fence-trigger', 'function-body', 'function-security', 'inheritance'])('strict readiness denies actual%s drift; rollback preserves known governance/use rows', async kind => {

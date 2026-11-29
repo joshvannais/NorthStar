@@ -102,10 +102,10 @@ actual('Mission29 2C actual scoped assignment SQL/canonical HTTP', () => {
     expect(both[0][0].value.id).toBe(assignedA.pin.id); expect(both[1][0].value.id).toBe(assignedB.pin.id);
   }, 45000);
 
-  test('exact289 migration checksums, restricted runtime and nonempty two-company immutable assignment histories reload without adopting membership', async () => {
+  test('exact290 migration checksums, restricted runtime and nonempty two-company immutable assignment histories reload without adopting membership', async () => {
     const history = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(289); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('293_enterprise_delegation_approval_governance_v1.sql');
+    expect(history).toHaveLength(290); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
+    expect(history.at(-1).filename).toBe('294_enterprise_session_assurance_v1.sql');
     expect((await f.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]).toEqual({ role: f.roles.runtime, rolsuper: false, rolbypassrls: false });
     const first = new EnterpriseAssignmentRepository(f.db.getPool()), second = new EnterpriseAssignmentRepository(f.db.getPool());
     expect(await first.read(principal(adminA), null, 'mine')).toEqual(await second.read(principal(adminA), null, 'mine'));
@@ -422,7 +422,7 @@ actual('Mission29 2C actual scoped assignment SQL/canonical HTTP', () => {
     for (const table of [R, U]) {
       // Include the exact owned referencing table when targeting R, so the
       // immutable trigger is reached rather than an earlier FK TRUNCATE guard.
-      for (const statement of ['UPDATE ' + table + ' SET digest=digest WHERE organization_id=$1', 'DELETE FROM ' + table + ' WHERE organization_id=$1', 'TRUNCATE ' + (table === R ? R + ',' + U : U) + ',public.canonical_enterprise_delegation_revisions_v1']) {
+      for (const statement of ['UPDATE ' + table + ' SET digest=digest WHERE organization_id=$1', 'DELETE FROM ' + table + ' WHERE organization_id=$1', 'TRUNCATE ' + (table === R ? R + ',' + U : U) + ',public.canonical_enterprise_delegation_revisions_v1,public.canonical_enterprise_assurance_uses_v1']) {
         const client = await f.owner.connect();
         try {
           await client.query('BEGIN'); await client.query("SELECT set_config('northstar.enterprise_assignment_company_id',$1,true)", [a.organizationId]);

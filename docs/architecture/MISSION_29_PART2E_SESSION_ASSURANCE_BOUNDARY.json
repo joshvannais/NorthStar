@@ -1,0 +1,337 @@
+{
+  "status": "writer_candidate_new_complete_independent_audit_and_release_pending",
+  "slice": "2E",
+  "frozenDeliverable": "SSO/MFA assurance policy and adapter boundary. Implement provider-independent assurance requirements, exact session evidence, expiry, step-up and local controlled adapter tests. Preserve existing safe access and recovery. Actual identity-provider account setup or live federation remains separately authorized and unclaimed until demonstrated.",
+  "sourceBase": {
+    "commit": "3a818d5353c3261ce46b5c1ecfd33a0830d6c372",
+    "tree": "219d0239d2aae25ea54e9978a0f0134f2113e395"
+  },
+  "approvedSourceRawSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391",
+  "order": "1A-F/2A-G/3A-E/4A-E/5A-E/6A-D/7A-F/8A-F",
+  "parts": 8,
+  "slices": 44,
+  "terminalSlices": 10,
+  "futureSlices": 33,
+  "historicalSnapshotsPreserved": 20,
+  "surface": {
+    "prefix": "/api/enterprise/assurance",
+    "patterns": [
+      "GET /session",
+      "GET /policy",
+      "GET /policy/history",
+      "POST /policy/preview",
+      "POST /policy/commit",
+      "POST /challenge",
+      "POST /complete",
+      "POST /execute/preview",
+      "POST /execute/commit"
+    ],
+    "logicalOperations": 11,
+    "exactPolicyActions": [
+      "set",
+      "disable"
+    ],
+    "onlyOperatingTarget": "northstar.enterprise.delegation-governance.v1 execute",
+    "original19OperationCatalogueUnchanged": true,
+    "globalAssuranceEnforcement": false,
+    "oldV1SafeAccessAndRecoveryUnchanged": true,
+    "ownSessionPolicyFields": [
+      "pin",
+      "state",
+      "definition",
+      "authorization",
+      "appliesToExistingV1Consumers"
+    ],
+    "reviewerAttributionOnOwnerAdminPolicyHistoryOnly": true
+  },
+  "requirements": {
+    "minimumFactors": [
+      2,
+      3
+    ],
+    "factorKinds": [
+      "inherence",
+      "knowledge",
+      "possession"
+    ],
+    "requireFederation": "explicit boolean adapter-attested only",
+    "maxAuthenticationAgeSeconds": {
+      "min": 1,
+      "max": 3600
+    },
+    "challengeLifetimeSeconds": {
+      "min": 1,
+      "max": 300
+    },
+    "technicalFactsNotHumanOrLegalAssurance": true
+  },
+  "trust": {
+    "defaultNodeRegistry": "empty",
+    "defaultSqlTrustAnchors": "empty",
+    "onlyImplementedTier": "controlled_fixture",
+    "controlledFactoryRequiresNodeEnv": "test",
+    "controlledSqlRequiresActualLoopbackAndGeneratedDatabase": true,
+    "actualProviderFederationDemonstrated": false,
+    "actualIdentityProviderConfigured": false,
+    "signatureAlgorithm": "Ed25519",
+    "verificationKeyIdentity": "SHA256 of actual SPKI DER",
+    "bridge": "RFC2104 HMAC-SHA256; full256-bit lowercase hex; ephemeral internal SQL parameter only",
+    "bridgeKeyIdentity": "SHA256(innerPad || outerPad)",
+    "keyMaterialSeededInProduction": false,
+    "callerMetadataOrGucNeverTrust": true,
+    "padsAreSecretEquivalent": true,
+    "privateMaterialInArtifacts": false,
+    "rawAssertionOrMacStoredInAssuranceRows": false,
+    "trustPolicyRevisionABARestorationRevivesOldEvidence": false,
+    "exactUnchangedCurrentMaterialRestartRecoverySupported": true
+  },
+  "currentness": {
+    "resolveBeforeAndAfterAsyncVerification": true,
+    "recheckInSameSerializableOperatingTransaction": true,
+    "postOriginalOperationAndRecoveryExpiryCheck": true,
+    "registryGenerationReplacementFence": true,
+    "sessionTupleVersion": "Additional short-lived users/membership/auth_sessions xmin invalidation; not durable identity or long-term unique XID",
+    "ordinaryReadTupleStabilityTested": true,
+    "adapterDeadlineMaximumMs": 5000,
+    "lockTimeoutMs": 2000,
+    "statementAndIdleTimeoutMs": 10000,
+    "serializationRetriesMaximum": 1,
+    "oldReceiptOrKeyAdoption": false,
+    "inFlightCommittedEffectCancellationClaimed": false
+  },
+  "schema": {
+    "newMigration": "294_enterprise_session_assurance_v1.sql",
+    "sourceMigrationCount": 290,
+    "latest": 294,
+    "no295": true,
+    "oldSqlBytesPreserved": 289,
+    "tables": [
+      "canonical_enterprise_assurance_trust_revisions_v1",
+      "canonical_enterprise_assurance_policy_revisions_v1",
+      "canonical_enterprise_assurance_session_events_v1",
+      "canonical_enterprise_assurance_uses_v1"
+    ],
+    "columns": 76,
+    "notNull": 70,
+    "structuralConstraints": 64,
+    "functions": 28,
+    "runtimeEntryPoints": 8,
+    "indexes": 12,
+    "newTriggers": 8,
+    "forceRls": true,
+    "immutable": true,
+    "onlyNewTableInsertAdvancesUnchanged292Fence": true,
+    "oldTableTriggersChanged": false,
+    "unexpectedColumnAclRejectedBeforeFirstAssurancePrivilegeMutation": true,
+    "rawGitSha256": "A939CDC0540AA1387EAE8A53419C00A5A2DFF61CF435CCCD38F7F039D8DFF984"
+  },
+  "upgrade": {
+    "actualAcceptedPriorCommit": "3a818d5353c3261ce46b5c1ecfd33a0830d6c372",
+    "actualAcceptedPriorTree": "219d0239d2aae25ea54e9978a0f0134f2113e395",
+    "before": {
+      "count": 289,
+      "latest": 293
+    },
+    "after": {
+      "count": 290,
+      "latest": 294
+    },
+    "bothCompanyOldRoleAssignmentUseLocationGovernanceNonempty": true,
+    "bothCompanyNewTrustPolicyEvidenceUseCounts": [
+      1,
+      1,
+      2,
+      1
+    ],
+    "safeRawRowHashesNoPrivateRowsCaptured": true,
+    "actualPostmasterRestartRequiredInExclusiveCampaign": true,
+    "actualPriorMissing294StartupDenied": true,
+    "privateAclRecordsComparedUnchanged": 108,
+    "oldImageRollbackSupported": false,
+    "destructiveDownMigration": false,
+    "restoreExercised": false
+  },
+  "source": {
+    "contract": "src/enterprise/assuranceContract.js",
+    "adapter": "src/enterprise/assuranceAdapter.js",
+    "databaseAuthority": "src/enterprise/assuranceDatabaseAuthority.js",
+    "repository": "src/enterprise/assuranceRepository.js",
+    "httpBoundary": "src/enterprise/assuranceHttpBoundary.js",
+    "router": "src/routes/enterpriseAssurance.js",
+    "migration": "migrations/294_enterprise_session_assurance_v1.sql",
+    "unit": "tests/unit/m29-part2e-session-assurance-contract.test.js",
+    "actualSqlHttp": "tests/integration/m29-part2e-session-assurance-postgres.test.js",
+    "actualUpgradeRestart": "tests/integration/m29-part2e-upgrade-recovery-postgres.test.js",
+    "genuineChild": "tests/integration/m29-part2e-mounted-process.test.js"
+  },
+  "release2D": {
+    "pr": "https://github.com/joshvannais/NorthStar/pull/624",
+    "source": "968f9ca10dd788c42aaf3a82fdd7407b4fca3d44",
+    "main": "3a818d5353c3261ce46b5c1ecfd33a0830d6c372",
+    "tree": "219d0239d2aae25ea54e9978a0f0134f2113e395",
+    "rootAuditSha256": "E94590EEE6E2786CFD2797D0734015A687196BB41DB6BE62788B10ACCA887BF9",
+    "terminalCheckpointSha256": "C52F168B764F45C11466F0F320BB73B442AF6436AC86496DBDFC6A0D4D620B16",
+    "finalLedgerSha256": "CB5F81FAD5D31B9DEA8EF349437976B49AFB8681CA7ADA3681122EB89B0068AA",
+    "deployment": "ab6e37f5-f2d4-4a5f-9f7c-f1b8c69c938e",
+    "image": "sha256:1f85dc6fabda661bd0a8a5c8df7a72fe265d8f893de90f10f7d0cdce82b2769c",
+    "actualProductionReadOnlyHistory": "289/289 through293/no294 on18.6",
+    "actual293CatalogueVerified": true,
+    "temporarySshRemoteAndLocalCleanupVerified": true,
+    "backupSnapshot": "082b9ccc-6044-4bda-833b-c42135e9d1a2",
+    "externalSnapshot": "vs_1795919614991_i580e4sxm5nqozdw",
+    "backupBoundary": "One newest confirmed snapshot retained after replacement identities; unchanged READY500MB backing volume; usedMB cached, restore/workflow completion unclaimed"
+  },
+  "evidence": {
+    "writerEvidenceIndependent": false,
+    "newWholeScopeExactHeadRootAudit": "pending",
+    "actualLocalDatabaseMajor": 17,
+    "controlled18Representations": "separate; never actual18 execution",
+    "new294ProductionValidation": "pending root release",
+    "publicRfcUtf8TextVectors": [
+      1,
+      2,
+      5,
+      6,
+      7
+    ],
+    "publicRfcRawByteaVectors": [
+      3,
+      4
+    ],
+    "rfcCase5PublishedPrefixOnly": true,
+    "applicationTruncatedMacAccepted": false,
+    "genuineBrowserRunClaimed": false,
+    "founderApprovalClaimed": false,
+    "hostedEmptyChecksNotGreen": true,
+    "legacyM27": "Separate unchanged expected272/base293/candidate294 red; not green",
+    "olderParityAndStaticRegexPassClaimed": false,
+    "preRefinementSerial": {
+      "tree": "d8b4217ace098c32ac5d598f394344d24b67d681",
+      "seed": 292608,
+      "passed": 1420,
+      "historicalFailed": 1,
+      "skipped": 0,
+      "finalSourceEvidence": false
+    },
+    "actualSqlFixture": {
+      "lifecycle": "One fresh actual role-separated disposable database per suite; fresh A/B companies, sessions, registries, material and hook state per case",
+      "startupBudgetMs": 240000,
+      "teardownBudgetMs": 180000,
+      "testBodyBudgetMs": 15000,
+      "runtimeBoundsUnchanged": true,
+      "workers": 4,
+      "previousTenantScopeTables": 24,
+      "previousRawRowsBuiltinHashes": true,
+      "identityXminIncluded": true,
+      "aclRecordsComparedAfterEveryCase": 108,
+      "columnEmptyAclNullAndEmptyHaveSameNoExplicitGrants": true,
+      "rawStartupPoisonAclEqualityRetained": true,
+      "verificationCountersAndSameRolePgActivity": true,
+      "poolWaitingAndCheckoutZero": true,
+      "optionalSafeProofEnvironment": "M29_PART2E_CASE_PROOF",
+      "priorColdBeforeEachFailures": "parallel-v3/v4: first schema-provisioning hook exceeded15s before expiry body; original evidence retained, not final"
+    }
+  },
+  "exclusions": [
+    "No2F/2G/future-part work",
+    "No fixed-role or entitlement change",
+    "No implicit cross-company/location/office or operational-record adoption",
+    "No provider or identity account/credential setup",
+    "No live federation, sandbox/live provider call, recipient/message/money or automatic financial effect",
+    "No production POST/destructive data/TLS weakening/secret exposure",
+    "No legal/professional/founder/physical/manual/restore claim"
+  ],
+  "baseAnchors": [
+    {
+      "file": "src/auth/middleware.js",
+      "anchor": "function validateCookieCsrf(",
+      "line": 62,
+      "rawGitSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/src/auth/middleware.js#L62"
+    },
+    {
+      "file": "src/auth/middleware.js",
+      "anchor": "async function requireSession(",
+      "line": 122,
+      "rawGitSha256": "411ACFC7BEE1BD9EC9D1AB7CEF1A85454C6CE8610D83BEAE0F4D1CC3AE8DC2A0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/src/auth/middleware.js#L122"
+    },
+    {
+      "file": "src/auth/permissions.js",
+      "anchor": "const CANONICAL_ACCESS_ROLES =",
+      "line": 9,
+      "rawGitSha256": "F01E3292C929230455D6508D7A2496643D581BE9867779144E9C38CDEBCB6DB0",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/src/auth/permissions.js#L9"
+    },
+    {
+      "file": "src/accounts/repository.js",
+      "anchor": "async sessionAuthority(",
+      "line": 280,
+      "rawGitSha256": "763F42960A4825C0BAEB7941F2893EF5A9310451A3C717D862A17661C82690E8",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/src/accounts/repository.js#L280"
+    },
+    {
+      "file": "src/enterprise/capabilityContract.js",
+      "anchor": "const CONTRACT =",
+      "line": 6,
+      "rawGitSha256": "B2A973145E0B8AA0B85D055469C14755FDDE65D23A39CC22AD67C137AC7473EF",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/src/enterprise/capabilityContract.js#L6"
+    },
+    {
+      "file": "src/enterprise/delegationContract.js",
+      "anchor": "const CONTRACT =",
+      "line": 4,
+      "rawGitSha256": "7F169685FB2C5D7F822E8AD3DEEBDEB8CD44DD421CA9047A18723675EC9A7474",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/src/enterprise/delegationContract.js#L4"
+    },
+    {
+      "file": "migrations/292_enterprise_scoped_assignments_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_assignment_v1_fence(",
+      "line": 169,
+      "rawGitSha256": "9CE704BC5E2ED984B375A1394EC59065C919632D5D1A15A1B096C279C1E1CA7D",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/migrations/292_enterprise_scoped_assignments_v1.sql#L169"
+    },
+    {
+      "file": "migrations/292_enterprise_scoped_assignments_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_assignment_v1_authority(",
+      "line": 330,
+      "rawGitSha256": "9CE704BC5E2ED984B375A1394EC59065C919632D5D1A15A1B096C279C1E1CA7D",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/migrations/292_enterprise_scoped_assignments_v1.sql#L330"
+    },
+    {
+      "file": "migrations/293_enterprise_delegation_approval_governance_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_delegation_v1_live(",
+      "line": 143,
+      "rawGitSha256": "50BAFA846E60F6DF4D3D672C6CD9942E4D040E3F77E1ECDB65974AF73DACADED",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/migrations/293_enterprise_delegation_approval_governance_v1.sql#L143"
+    },
+    {
+      "file": "migrations/293_enterprise_delegation_approval_governance_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_delegation_v1_commit(",
+      "line": 287,
+      "rawGitSha256": "50BAFA846E60F6DF4D3D672C6CD9942E4D040E3F77E1ECDB65974AF73DACADED",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/migrations/293_enterprise_delegation_approval_governance_v1.sql#L287"
+    },
+    {
+      "file": "src/db.js",
+      "anchor": "Applied migration source is missing:",
+      "line": 7916,
+      "rawGitSha256": "CCB92EA40DA42FAC60822CA8BB077262127BF6A3F7A935B95359794582BE5D26",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/src/db.js#L7916"
+    },
+    {
+      "file": "src/server.js",
+      "anchor": "app.use('/api/enterprise/delegations'",
+      "line": 497,
+      "rawGitSha256": "383BAEB559A7A2EE28F4D2B0777F67AE6A95514AC3F2D79169E8D0BA04F5B9FE",
+      "url": "https://github.com/joshvannais/NorthStar/blob/3a818d5353c3261ce46b5c1ecfd33a0830d6c372/src/server.js#L497"
+    }
+  ],
+  "canonicalInput": {
+    "nestedObjectKeyGrammar": "^[A-Za-z_][A-Za-z0-9_]*$",
+    "numericAndUnicodeMapKeysSupported": false,
+    "unicodeStringValuesPreserved": true,
+    "safeIntegersOnly": true,
+    "arbitraryJsonEquivalenceClaimed": false
+  }
+}

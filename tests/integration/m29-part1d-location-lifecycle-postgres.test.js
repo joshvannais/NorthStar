@@ -112,12 +112,12 @@ actualPostgres('Mission 29 Part 1D actual lifecycle/history, SQL authority and m
     for (const [key, prior] of borrowed) { if (prior.present) process.env[key] = prior.value; else delete process.env[key]; }
   }, 180000);
 
-  test('fresh startup binds all 290 source names/checksums through 294 and leaves every old office unadopted', async () => {
+  test('fresh startup binds all 291 source names/checksums through 295 and leaves every old office unadopted', async () => {
     const history = (await owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
     const source = db.loadMigrations(path.join(ROOT, 'migrations'));
-    expect(history).toHaveLength(290);
+    expect(history).toHaveLength(291);
     expect(history.map(row => [row.filename, row.checksum])).toEqual(source.map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('294_enterprise_session_assurance_v1.sql');
+    expect(history.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql');
     const context = await getContext(a);
     expect(context.body.data.locations.map(choice => choice.reference.locationKey)).toEqual(['headquarters', 'Office.Legacy']);
     expect(context.body.data.canonicalContext.locations).toEqual([]);

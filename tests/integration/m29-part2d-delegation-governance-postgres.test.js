@@ -53,10 +53,10 @@ actual('Mission29 2D actual governed intent/threshold/current-authority SQL and 
     initialA = (await client.apply(a.owner, 'issue', null, await client.intent(a))).ticket; initialB = (await client.apply(b.owner, 'issue', null, await client.intent(b))).ticket;
     const rows = [await stored(a.owner), await stored(b.owner)]; expect(rows.map(value => value.length)).toEqual([1, 1]); expect(rows[0][0].value.id).toBe(initialA.pin.id); expect(rows[1][0].value.id).toBe(initialB.pin.id);
   }, 60000);
-  test('exact290 migrations through294 and restricted role preserve nonempty attributable two-company reload without membership elevation', async () => {
+  test('exact291 migrations through295 and restricted role preserve nonempty attributable two-company reload without membership elevation', async () => {
     const history = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(290); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('294_enterprise_session_assurance_v1.sql');
+    expect(history).toHaveLength(291); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
+    expect(history.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql');
     expect((await f.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]).toEqual({ role: f.roles.runtime, rolsuper: false, rolbypassrls: false });
     const first = new EnterpriseDelegationRepository(f.db.getPool()), second = new EnterpriseDelegationRepository(f.db.getPool());
     expect(await first.read(principal(a.executor))).toEqual(await second.read(principal(a.executor)));

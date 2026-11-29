@@ -1,0 +1,189 @@
+{
+  "status": "writer_candidate_new_complete_independent_audit_and_release_pending",
+  "slice": "2F",
+  "frozenDeliverable": "Revocation, ownership recovery and audit. Make grants, revocations, ownership-sensitive changes and bounded recovery attributable and concurrency-safe. Define stale-session and in-flight-operation behavior; never claim cancellation or external effect reversal without evidence.",
+  "sourceBase": {
+    "commit": "f317732a45b70ff010aeec29e91e878f672fe60e",
+    "tree": "a9c0e97ed1cbaf016dd12b6d552b6b5b16ac0037"
+  },
+  "approvedSourceRawSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391",
+  "order": "1A-F/2A-G/3A-E/4A-E/5A-E/6A-D/7A-F/8A-F",
+  "parts": 8,
+  "slices": 44,
+  "terminalSlices": 11,
+  "futureSlices": 32,
+  "historicalSnapshotsPreserved": 22,
+  "surface": {
+    "prefix": "/api/enterprise/recovery",
+    "patterns": [
+      "GET /mine",
+      "GET /subjects/:userId",
+      "GET /subjects/:userId/history",
+      "POST /preview",
+      "POST /commit"
+    ],
+    "actions": [
+      "revoke_sessions",
+      "revoke_membership",
+      "restore_membership",
+      "recover_assignment"
+    ],
+    "currentOwnRoles": [
+      "owner",
+      "admin",
+      "member",
+      "viewer"
+    ],
+    "managedReadRoles": [
+      "owner",
+      "admin"
+    ],
+    "managedMutationRoles": [
+      "owner"
+    ],
+    "unsupportedOwnershipTransitions": [
+      "promote_owner",
+      "demote_owner",
+      "transfer_owner",
+      "revoke_owner_membership"
+    ],
+    "commercialEntitlementGate": false,
+    "onboardingCompletionGate": false,
+    "existing19OperationCatalogueUnchanged": true,
+    "globalAssignmentOrAssuranceFiltering": false,
+    "selfMembershipRevocationSupported": false
+  },
+  "recovery": {
+    "membership": "same exact attributable non-owner revocation and unchanged role/post-state; old sessions stay revoked; new normal login required",
+    "assignment": "NEW reviewed292 grant; exact old role revision/capability/scope ceiling; revoked or server-clock expired source; distinct replacement UUID; separate original confirmation",
+    "priorEffectAdoption": false,
+    "cachedReceiptIsGrant": false,
+    "externalEffectReversal": false,
+    "cancellationClaimed": false
+  },
+  "currentness": {
+    "isolation": "SERIALIZABLE",
+    "lockTimeoutMs": 2000,
+    "statementTimeoutMs": 10000,
+    "idleTransactionTimeoutMs": 10000,
+    "writeAttempts": 2,
+    "reviewLifetimeSeconds": 300,
+    "selectedSessions": 32,
+    "activeMembershipSessionBound": 256,
+    "activeRefreshBound": 512,
+    "historyLimit": 100,
+    "selectionListLimit": 32,
+    "newAssignmentLifetimeMaxSeconds": 86400,
+    "companyFence": "inherited292 role advisory -> location advisory -> company row/private fence",
+    "normalAuthCompatibility": "try material advisory/fence and NOWAIT exact actor/subject user/membership/session/active-refresh rows before locked authority/effect; busy authority rolls back to409; no SKIP LOCKED",
+    "xmin": "additional bounded comparison only, not durable identity",
+    "asyncLateVerification": "current authority recheck; when revocation wins no late294/293/292/290 append/effect; intentional295 revocation remains"
+  },
+  "persistence": {
+    "migration": "295_enterprise_access_recovery_audit_v1.sql",
+    "sourceMigrations": 291,
+    "latest": 295,
+    "nextAbsent": 296,
+    "oldMigrationsPreserved": 290,
+    "table": "canonical_enterprise_recovery_revisions_v1",
+    "columns": 25,
+    "notNull": 23,
+    "structuralConstraints": 23,
+    "indexes": 5,
+    "triggers": 2,
+    "functions": 11,
+    "runtimeEntries": [
+      "read",
+      "preview",
+      "commit"
+    ],
+    "forceRls": true,
+    "directRuntimeTableAndHelperAccess": false,
+    "privateAclRecordsIncludingInheritedAssurance": 145,
+    "preGrantInspection": "read-only before legacy broad grants; reject existing ACL/unexpected-object drift without repair",
+    "oldImageDisposition": "genuine acceptedf317 refuses missing295 before grant commit; no destructive downgrade; forward recovery only"
+  },
+  "evidence": {
+    "writerOnly": true,
+    "independentAuditPending": true,
+    "releasePending": true,
+    "actualLocalPostgres": "17.10",
+    "controlled18MetadataIsActualExecution": false,
+    "actualNew295Production18Execution": false,
+    "caseScopedTables": 26,
+    "safeBuiltinRowHashesOnly": true,
+    "pendingVerificationAndBorrowedClientsZeroRequired": true,
+    "actualSqlAndCanonicalHttp": true,
+    "genuinePriorProcessRequired": "f317732a45b70ff010aeec29e91e878f672fe60e",
+    "physicalRestartSeparateExclusiveGate": true,
+    "noFreshBrowserClaim": true,
+    "historicalM27": {
+      "expected": 272,
+      "accepted2EBaselineReceived": 294,
+      "currentReceived": 295,
+      "status": "separate_known_failure_not_green"
+    },
+    "olderSixParityAndStaticDemoRegex": "separate unclaimed passing",
+    "refresh512Branch": "defensive bound unreachable under canonical256-session plus unique-active-refresh invariant; actual23505 atomic rollback proved without dropping constraint",
+    "deniedRequestAudit": "every prior raw row/xmin/hash exact; only new exact request/company/actor/role/method/path/status audit appends permitted"
+  },
+  "release2E": {
+    "pr": "https://github.com/joshvannais/NorthStar/pull/625",
+    "source": "7057a1c373ae4e0f898d27c4eb4bb1891d343195",
+    "main": "f317732a45b70ff010aeec29e91e878f672fe60e",
+    "tree": "a9c0e97ed1cbaf016dd12b6d552b6b5b16ac0037",
+    "auditSha256": "0B3CFC049B2FBB6B2A1FA9E5C267B44487A0F7648C9246FB004A7370AE5F6846",
+    "terminalSha256": "708A45E411106D9CBB6375D87D3DFF4811CDDA0447C7F70F9E64FE38EFEB84D8",
+    "migrationHistory": "actual18.6 read-only290/290 through294/no295",
+    "backupBoundary": "one newest confirmed snapshot cf77b0b8-6977-4d8f-b0d4-ace0839dc768 / external vs_1795933065112_632jlzxi4da3r9rk retained after replacement confirmation; referenced224MB at observation; unchanged READY500MB backing volume; cached usedMB not immutable physical size; restore/workflow completion unclaimed"
+  },
+  "protected": {
+    "oldSql": true,
+    "historicalSnapshots": true,
+    "originalSource": true,
+    "fixedRoles": true,
+    "authentication": true,
+    "entitlements": true,
+    "oldAssuranceAndGovernance": true,
+    "providerPaths": true,
+    "data": true,
+    "dependencies": true,
+    "configuration": true,
+    "publicUi": true
+  },
+  "sourceInventory": [
+    {
+      "file": "migrations/295_enterprise_access_recovery_audit_v1.sql",
+      "rawWorktreeSha256": "3EDD7923341134FDFADB6FAD0EA8D923FA7E7571005E51624057A76CA4E6DE9E"
+    },
+    {
+      "file": "src/enterprise/recoveryContract.js",
+      "rawWorktreeSha256": "4432A462354B139D382BDFB5BCE064FD0921BBA241C2EA4D582B71E233C9FE64"
+    },
+    {
+      "file": "src/enterprise/recoveryHttpBoundary.js",
+      "rawWorktreeSha256": "C80F7F39F727A205CE7C67DCE4201143227E058ECDBA6CBF836E1F24F6BA9C92"
+    },
+    {
+      "file": "src/enterprise/recoveryRepository.js",
+      "rawWorktreeSha256": "6EF783156088263015B24D63638CC0F250E5FBC9BBB8006FDD0038944A155114"
+    },
+    {
+      "file": "src/enterprise/recoveryDatabaseAuthority.js",
+      "rawWorktreeSha256": "DEA37F422B15F3DF305E89DD3A700D25A700B8D10CF92A8CD910579D20093067"
+    },
+    {
+      "file": "src/routes/enterpriseRecovery.js",
+      "rawWorktreeSha256": "15D4F7951ED9975EFB6D20888CECC25BE1AF3A9AA2FF7C037322E6EAE04961DF"
+    },
+    {
+      "file": "src/db.js",
+      "rawWorktreeSha256": "4CB3B50A8390450646CF0C898F744C4FBDF88991ED603B72734A7A3D4AA22A20"
+    },
+    {
+      "file": "src/server.js",
+      "rawWorktreeSha256": "9FA4FD8BC97A8F67740C44D2776970ED71FD57662E06AAFD6EC935362334EFDC"
+    }
+  ],
+  "next": "2G only after terminal2F release and root instruction"
+}

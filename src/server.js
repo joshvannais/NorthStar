@@ -226,6 +226,8 @@ const { createEnterpriseDelegationsRouter } = require('./routes/enterpriseDelega
 const { delegationBodyBoundary } = require('./enterprise/delegationHttpBoundary');
 const { createEnterpriseAssuranceRouter } = require('./routes/enterpriseAssurance');
 const { assuranceBodyBoundary } = require('./enterprise/assuranceHttpBoundary');
+const { createEnterpriseRecoveryRouter } = require('./routes/enterpriseRecovery');
+const { recoveryBodyBoundary } = require('./enterprise/recoveryHttpBoundary');
 const { createMapPreferencesRouter } = require('./routes/mapPreferences');
 const { WorkforceService } = require('./workforce/service');
 const { createWorkforceRouter } = require('./routes/workforce');
@@ -315,6 +317,7 @@ app.use(customRoleBodyBoundary);
 app.use(assignmentBodyBoundary);
 app.use(delegationBodyBoundary);
 app.use(assuranceBodyBoundary);
+app.use(recoveryBodyBoundary);
 app.use(equipmentBodyBoundary);
 app.use(customerEstimateDeliveryBodyBoundary);
 // The exact Part 12 reporting reads accept no request body. Reject framed bytes
@@ -499,6 +502,7 @@ app.use('/api/enterprise/roles', createEnterpriseRolesRouter());
 app.use('/api/enterprise/assignments', createEnterpriseAssignmentsRouter());
 app.use('/api/enterprise/delegations', createEnterpriseDelegationsRouter());
 app.use('/api/enterprise/assurance', createEnterpriseAssuranceRouter());
+app.use('/api/enterprise/recovery', createEnterpriseRecoveryRouter());
 app.use('/api/workforce', createWorkforceRouter());
 app.use('/api/work-profiles', createWorkProfileRouter());
 // The normalized catalogue owns only /api/assets. It must precede the broad

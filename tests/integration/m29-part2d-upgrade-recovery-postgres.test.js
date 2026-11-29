@@ -73,13 +73,13 @@ actual('Mission29 2D actual accepted03a prior-process upgrade and protected miss
       proof.priorProcesses.push(await prior.stop()); prior = null; server = null;
       server = await f.startServer(); proof.currentProcesses.push({ pid: server.pid, nonce: server.nonce, source: server.source });
       const upgraded = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-      expect(upgraded).toHaveLength(290); expect(upgraded.slice(0, 288)).toEqual(oldHistory); expect(upgraded.at(-1).filename).toBe('294_enterprise_session_assurance_v1.sql');
+      expect(upgraded).toHaveLength(291); expect(upgraded.slice(0, 288)).toEqual(oldHistory); expect(upgraded.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql');
       expect(upgraded.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(ROOT, 'migrations')).map(row => [row.file, row.digest]));
       for (const owner of owners) { const mine = await request(owner, '/api/enterprise/delegations/mine'); expect(mine.status).toBe(200); expect(mine.body.data.delegations).toEqual([]); }
       expect(await both('canonical_enterprise_assignment_revisions_v1', worlds, 3)).toEqual(oldAssignment); expect(await both('canonical_enterprise_assignment_uses_v1', worlds, 1)).toEqual(oldUse);
       expect(await both('canonical_enterprise_location_revisions_v1', worlds, 3)).toEqual(oldLocation); expect(await both('canonical_enterprise_role_revisions_v1', worlds, 3)).toEqual(oldRole);
       expect(await Promise.all(owners.map(owner => f.ownershipSnapshot(owner)))).toEqual(ownership);
-      proof.groups.push('genuine current canonical process upgrades288→290 with exact historical bytes and no implicit delegation, approval, assignment, ownership adoption or fixed-role change');
+      proof.groups.push('genuine current canonical process upgrades288→291 with exact historical bytes and no implicit delegation, approval, assignment, ownership adoption or fixed-role change');
       const completed = [];
       for (const world of worlds) {
         const issued = (await client.apply(world.owner, 'issue', null, await client.intent(world))).ticket, ready = (await client.apply(world.approvers[0], 'approve', issued)).ticket;
@@ -112,7 +112,7 @@ actual('Mission29 2D actual accepted03a prior-process upgrade and protected miss
       expect(await both('canonical_enterprise_location_revisions_v1', worlds, 4)).toEqual(locationRows); expect(await both('canonical_enterprise_assignment_revisions_v1', worlds, 3)).toEqual(oldAssignment);
       expect(await Promise.all(owners.map(owner => f.ownershipSnapshot(owner)))).toEqual(ownership);
       proof.groups.push('second genuine current canonical process recovers same cookies, exact current approvals and immutable execution receipts without another effect or ownership mutation');
-      proof.migrations = { before: 288, after: 290, latest: 294, no295: true, exactNamesAndChecksums: true };
+      proof.migrations = { before: 288, after: 291, latest: 295, no296: true, exactNamesAndChecksums: true };
       proof.governanceHistory = governanceRows; proof.useHistory = useRows; proof.assignmentHistory = oldAssignment; proof.locationHistory = locationRows; proof.roleHistory = oldRole;
       proof.seedBoundary = 'Stored fixture-v1 estimate amount/currency proves ownership persistence only, not valid financial calculation or execution.';
       await server.stop(); server = null; successful = true;

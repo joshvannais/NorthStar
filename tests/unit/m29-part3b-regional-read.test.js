@@ -26,7 +26,8 @@ describe('Mission29 3B exact regional read contract and actual pure aggregation'
     const { request } = material(), result = c.normalize(request); expect(result).toEqual(request); expect(Object.isFrozen(result.regions[0].pin)).toBe(true);
     request.regions[0].pin.digest = 'f'.repeat(64); expect(result.regions[0].pin.digest).toBe('1'.repeat(64));
     expect(c.operations()).toEqual([{ method: 'POST', path: '/api/enterprise/regional/read-model', fixedRoles: ['owner', 'admin'],
-      permissions: [{ resource: 'organization', action: 'read' }, { resource: 'settings', action: 'read' }], readOnly: true, currentCookieCsrfRequired: true, grantsAccess: false }]);
+      permissions: [{ resource: 'organization', action: 'read' }, { resource: 'settings', action: 'read' }], readOnly: true,
+      readOnlyMeaning: 'business_auth_and_private_source_rows', inheritedRequestAuditAppends: true, currentCookieCsrfRequired: true, grantsAccess: false }]);
   });
   const requestFaults = [
     ['missing contract', r => { delete r.contract; }], ['unknown version', r => { r.contract += '.next'; }],

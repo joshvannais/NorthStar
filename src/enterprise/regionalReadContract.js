@@ -73,7 +73,8 @@ function localDay(value, zone) {
 function operations() {
   return freeze([{ method: 'POST', path: '/api/enterprise/regional/read-model', fixedRoles: ['owner', 'admin'],
     permissions: [{ resource: 'organization', action: 'read' }, { resource: 'settings', action: 'read' }],
-    readOnly: true, currentCookieCsrfRequired: true, grantsAccess: false }]);
+    readOnly: true, readOnlyMeaning: 'business_auth_and_private_source_rows', inheritedRequestAuditAppends: true,
+    currentCookieCsrfRequired: true, grantsAccess: false }]);
 }
 // A closed read contract; this does not extend capability-contract.v1, assignment
 // scopes, commercial entitlements or any operating mutation authority.

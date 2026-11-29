@@ -52,10 +52,13 @@
       "settings.read"
     ],
     "csrf": "current_cookie_header_and_stored_hash_both_read_phases",
-    "writes": false,
     "providerCalls": false,
     "grantsAccess": false,
-    "productionPostVerificationAuthorized": false
+    "productionPostVerificationAuthorized": false,
+    "businessAuthAndPrivateSourceWrites": false,
+    "inheritedHttpRequestAuditMayAppend": true,
+    "repositoryTransactions": "READ_ONLY_REPEATABLE_READ",
+    "productionVerification": "GET_and_read_only_metadata_only_no_query_POST_or_business_auth_private_source_mutation"
   },
   "request": {
     "exactFields": [
@@ -168,7 +171,8 @@
       "new_repository_instance_reload",
       "actual_guarded_disposable_PostgreSQL_restart",
       "retained_missing293_294_295_296_source_refusal_boundaries",
-      "complete_canonical_enterprise_prefix_table_column_function_ACL_catalogue_and_12_private_relations_FORCE_RLS_owner_flags_and_restricted_roles"
+      "complete_canonical_enterprise_prefix_table_column_function_ACL_catalogue_and_12_private_relations_FORCE_RLS_owner_flags_and_restricted_roles",
+      "every_prior_audit_hash_preserved_with_only_exact_attributable_new_POST200_audits_allowed"
     ],
     "actualLocalPostgres": 17,
     "actualProduction18Proof": "root_release_gate_unearned_for3B"

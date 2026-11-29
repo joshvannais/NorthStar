@@ -63,9 +63,9 @@ const oldTables = ['canonical_enterprise_role_revisions_v1', 'canonical_enterpri
       const ownership = await Promise.all(worlds.map(world => f.ownershipSnapshot(world.owner))); expect(ownership.every(value => Object.values(value).every(rows => rows.length > 0))).toBe(true);
       proof.groups.push('genuine acceptedf317 canonical process: exact290/294 plus nonempty both-company role/assignment/use/location/governance and T1/P1/E2/U1, seven ownership tables'); await stop();
       server = await startCurrentRecoveryProcess(f, materials);
-      const upgraded = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows; expect(upgraded).toHaveLength(291); expect(upgraded.slice(0, 290)).toEqual(oldHistory); expect(upgraded.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql'); expect(upgraded.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(ROOT, 'migrations')).map(row => [row.file, row.digest]));
+      const upgraded = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows; expect(upgraded).toHaveLength(292); expect(upgraded.slice(0, 290)).toEqual(oldHistory); expect(upgraded.at(-1).filename).toBe('296_enterprise_region_definitions_v1.sql'); expect(upgraded.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(ROOT, 'migrations')).map(row => [row.file, row.digest]));
       expect(await snapshots(worlds, oldTables)).toEqual(inherited); for (const world of worlds) expect(await scoped(R, world.owner)).toEqual([]); expect(await Promise.all(worlds.map(world => f.ownershipSnapshot(world.owner)))).toEqual(ownership);
-      proof.groups.push('current actual process upgrades290→291: all old immutable/private rows and ownership unchanged, new audit initially empty without adoption');
+      proof.groups.push('current actual process upgrades290→292: all old immutable/private rows and ownership unchanged, new audit initially empty without adoption');
       const replay = [];
       for (let i = 0; i < worlds.length; i++) {
         const world = worlds[i], issuedOther = await accounts.login(world.owner); expect(issuedOther.status).toBe(200);
@@ -91,7 +91,7 @@ const oldTables = ['canonical_enterprise_role_revisions_v1', 'canonical_enterpri
       for (let i = 0; i < worlds.length; i++) { const result = expected(await recovery.post(worlds[i].owner, '/api/enterprise/recovery/commit', replay[i].committed, replay[i].key), 200); expect(result.receipt).toEqual(replay[i].result.receipt); }
       expect(await snapshots(worlds, tables)).toEqual(stored); expect(await acl()).toEqual(privateAcl); expect(await Promise.all(worlds.map(world => f.ownershipSnapshot(world.owner)))).toEqual(ownership);
       proof.groups.push('fresh actual current canonical process recovers exact own-session receipts without new audit/effects, no role/record adoption or old-session revival');
-      proof.history = stored; proof.privateAcl = privateAcl; proof.migrations = { before: 290, after: 291, latest: 295, no296: true, exactChecksums: true }; await stop(); successful = true;
+      proof.history = stored; proof.privateAcl = privateAcl; proof.migrations = { before: 290, after: 292, latest: 296, no297: true, exactChecksums: true }; await stop(); successful = true;
     } finally {
       const failures = [], finish = async work => { try { await work(); } catch (error) { failures.push(error); } };
       try { if (server) await finish(stop); if (f) { await finish(() => f.close()); proof.observations = f.observations; proof.successful = successful; await finish(async () => fs.writeFileSync(path.join(f.evidence, 'part2f-upgrade-proof.json'), JSON.stringify(proof, null, 2) + '\n', { flag: 'wx' })); } }

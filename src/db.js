@@ -957,6 +957,7 @@ async function assertSeparatedDatabaseRoles(migrationClient, runtimeClient) {
 }
 
 async function grantAndVerifyRuntimeAuthority(client, authority) {
+  await require('./enterprise/regionDatabaseAuthority').inspectBeforeGrants(client, authority.runtimeRole);
   await require('./enterprise/recoveryDatabaseAuthority').inspectBeforeGrants(client, authority.runtimeRole);
   await client.query(
     "SELECT pg_catalog.set_config('northstar.runtime_role', $1, true)",
@@ -5218,6 +5219,7 @@ async function grantAndVerifyRuntimeAuthority(client, authority) {
   await require('./enterprise/delegationDatabaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./enterprise/assuranceDatabaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./enterprise/recoveryDatabaseAuthority').grantAndVerify(client, authority.runtimeRole);
+  await require('./enterprise/regionDatabaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./fieldEvidence/databaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./progress/databaseAuthority').grantAndVerify(client, authority.runtimeRole);
   await require('./completion/databaseAuthority').grantAndVerify(client, authority.runtimeRole);
@@ -5328,6 +5330,7 @@ async function grantAndVerifyRuntimeAuthority(client, authority) {
            AND relation.relname <> 'canonical_enterprise_assurance_session_events_v1'
            AND relation.relname <> 'canonical_enterprise_assurance_uses_v1'
            AND relation.relname <> 'canonical_enterprise_recovery_revisions_v1'
+           AND relation.relname <> 'canonical_enterprise_region_revisions_v1'
            AND relation.relname NOT LIKE 'canonical_customer_estimate_proposal_%'
            AND relation.relname NOT LIKE 'canonical_customer_estimate_multi_option_%'
            AND relation.relname NOT LIKE 'canonical_estimate_decision%'
@@ -7864,6 +7867,7 @@ REVIEWED_MIGRATION_TIMEOUT_FILES.add('292_enterprise_scoped_assignments_v1.sql')
 REVIEWED_MIGRATION_TIMEOUT_FILES.add('293_enterprise_delegation_approval_governance_v1.sql');
 REVIEWED_MIGRATION_TIMEOUT_FILES.add('294_enterprise_session_assurance_v1.sql');
 REVIEWED_MIGRATION_TIMEOUT_FILES.add('295_enterprise_access_recovery_audit_v1.sql');
+REVIEWED_MIGRATION_TIMEOUT_FILES.add('296_enterprise_region_definitions_v1.sql');
 
 function reviewedMigrationTimeoutValues(file, inherited) {
   if (!REVIEWED_MIGRATION_TIMEOUT_FILES.has(file)) return null;

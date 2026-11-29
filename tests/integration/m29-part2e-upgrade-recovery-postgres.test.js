@@ -80,10 +80,10 @@ actual('Mission29 2E genuine accepted3a818 upgrade, private ACL refusal and unch
       proof.groups.push('genuine clean accepted3a818 canonical process: exact289/293, known both-company role3/assignment3/use2/location4/governance3 and seven nonempty ownership tables');await stop();
       const materials = worlds.map((_world, i) => createControlledMaterial({ description: { contract: c.ADAPTER, adapterId: 'restart-controlled-' + i, adapterVersion: 1, keyId: crypto.randomUUID(), audience: 'northstar-enterprise-controlled', tier: c.TIER } }));
       server = await startCurrentAssuranceProcess(f, materials);
-      const upgraded = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;expect(upgraded).toHaveLength(291);expect(upgraded.slice(0, 289)).toEqual(oldHistory);expect(upgraded.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql');expect(upgraded.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(ROOT, 'migrations')).map(row => [row.file, row.digest]));
+      const upgraded = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;expect(upgraded).toHaveLength(292);expect(upgraded.slice(0, 289)).toEqual(oldHistory);expect(upgraded.at(-1).filename).toBe('296_enterprise_region_definitions_v1.sql');expect(upgraded.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(ROOT, 'migrations')).map(row => [row.file, row.digest]));
       for (let i = 0; i < oldTables.length; i++) expect(await both(oldTables[i], worlds, oldCounts[i])).toEqual(inherited[i]);
       for (const owner of owners) { expect((await assurance.session(owner)).status).toBe('unconfigured');for (const table of [T, P, E, U]) expect(await scoped(table, owner)).toEqual([]); }
-      expect(await Promise.all(owners.map(owner => f.ownershipSnapshot(owner)))).toEqual(ownership);proof.groups.push('actual current process upgrade289→291 preserves old rows/checksums/ownership and creates no implicit trust/policy/evidence/use');
+      expect(await Promise.all(owners.map(owner => f.ownershipSnapshot(owner)))).toEqual(ownership);proof.groups.push('actual current process upgrade289→292 preserves old rows/checksums/ownership and creates no implicit trust/policy/evidence/use');
       const executed = [], evidence = [];
       for (let i = 0; i < worlds.length; i++) {
         const world = worlds[i], material = materials[i];await material.installTrust(f.owner, world.owner.organizationId);await assurance.policy(world.owner, material, null, { maxAuthenticationAgeSeconds: 3600, challengeLifetimeSeconds: 300 });
@@ -105,7 +105,7 @@ actual('Mission29 2E genuine accepted3a818 upgrade, private ACL refusal and unch
       expect(await both(T, worlds, 1)).toEqual(trusted);expect(await both(P, worlds, 1)).toEqual(policies);expect(await both(E, worlds, 2)).toEqual(events);expect(await both(U, worlds, 1)).toEqual(uses);expect(await aclSnapshot()).toEqual(acl);
       for (let i = 0; i < oldTables.length; i++) expect(await both(oldTables[i], worlds, [3, 3, 3, 5, 6][i])).toEqual(currentInherited[i]);
       expect(await Promise.all(owners.map(owner => f.ownershipSnapshot(owner)))).toEqual(ownership);proof.groups.push('fresh actual process with exact unchanged trusted material/current persisted pins recovers both assured receipts with no new effects; ordinary tuple evidence survives genuine restart');
-      proof.migrations = { before: 289, after: 291, latest: 295, no296: true, exactNamesAndChecksums: true };proof.safeHistory = { trusted, policies, events, uses };proof.privateAcl = acl;
+      proof.migrations = { before: 289, after: 292, latest: 296, no297: true, exactNamesAndChecksums: true };proof.safeHistory = { trusted, policies, events, uses };proof.privateAcl = acl;
       proof.seedBoundary = 'Stored fixture estimate values prove preservation only, never financial calculation or execution.';await stop();successful = true;
     } finally {
       const failures = [], finish = async work => { try { await work(); } catch (error) { failures.push(error); } };

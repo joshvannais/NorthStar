@@ -111,9 +111,9 @@ actual('Mission29 2F actual restricted PostgreSQL and canonical recovery HTTP', 
     const issued = (await delegation.apply(owner, 'issue', null, await delegation.intent(world))).ticket, approved = (await delegation.apply(approver, 'approve', issued)).ticket;
     return { ...world, approved, delegatedRequest: (await delegation.prepare(executor, 'execute', approved)).committed };
   }
-  test('all291 exact migration hashes, full new295 readiness and private runtime/default boundaries are actual SQL', async () => {
+  test('all292 exact migration hashes, full new295 readiness and private runtime/default boundaries are actual SQL', async () => {
     const history = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(291); expect(history.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql'); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(BASE, 'migrations')).map(row => [row.file, row.digest]));
+    expect(history).toHaveLength(292); expect(history.at(-1).filename).toBe('296_enterprise_region_definitions_v1.sql'); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(BASE, 'migrations')).map(row => [row.file, row.digest]));
     await expect(f.db.getPool().query('SELECT * FROM public.' + TABLE)).rejects.toMatchObject({ code: '42501' });
     await expect(f.db.getPool().query('SELECT public.canonical_enterprise_recovery_v1_subject($1,$2,FALSE)', [a.organizationId, a.userId])).rejects.toMatchObject({ code: '42501' });
     expect((await f.owner.query('SELECT count(*)::INTEGER AS count FROM public.' + TABLE)).rows[0].count).toBe(0);

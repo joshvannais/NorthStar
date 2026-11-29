@@ -1,0 +1,266 @@
+{
+  "contract": "northstar.mission29.part3a.region-definitions-membership.v1",
+  "status": "writer_candidate_independent_audit_review_and_release_unearned",
+  "slice": "3A",
+  "base": "b318565624f7d42f326405d37c2ae2104df3d934",
+  "baseTree": "c33e56fc88637fee084a6fb7787ddf3042569718",
+  "frozenSourceRawSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391",
+  "exactOrder": [
+    "1A",
+    "1B",
+    "1C",
+    "1D",
+    "1E",
+    "1F",
+    "2A",
+    "2B",
+    "2C",
+    "2D",
+    "2E",
+    "2F",
+    "2G",
+    "3A",
+    "3B",
+    "3C",
+    "3D",
+    "3E",
+    "4A",
+    "4B",
+    "4C",
+    "4D",
+    "4E",
+    "5A",
+    "5B",
+    "5C",
+    "5D",
+    "5E",
+    "6A",
+    "6B",
+    "6C",
+    "6D",
+    "7A",
+    "7B",
+    "7C",
+    "7D",
+    "7E",
+    "7F",
+    "8A",
+    "8B",
+    "8C",
+    "8D",
+    "8E",
+    "8F"
+  ],
+  "progress": {
+    "terminal": 13,
+    "candidate": "3A",
+    "future": 30,
+    "nextAfterTerminalReleaseAndRootInstruction": "3B"
+  },
+  "priorRelease2G": {
+    "source": "38b6334e0303115ea1444ab685dd523a397e15e9",
+    "pr": "https://github.com/joshvannais/NorthStar/pull/627",
+    "main": "b318565624f7d42f326405d37c2ae2104df3d934",
+    "tree": "c33e56fc88637fee084a6fb7787ddf3042569718",
+    "independentAuditSha256": "9085C5615AB119D7AA5E03E6954C8039ED720C86C9A0FE4E6B9C7AF9BD06D92A",
+    "terminalCheckpointSha256": "AF47ACE1A0F9ED51907909481021A7403E228F9F8A5F8A851F22D3F695727CD8",
+    "currentFinalLedgerSha256": "51F3B3E5F70137EE36B7D0258526A7FE9D09164644DA1A1E245FDA94CC22A44D",
+    "currentFinalLedgerReadbackSha256": "A82207E3A97A1F64855C1B1722D94BCCA42AF95AC2886A600207D89182F348EB",
+    "archiveAddendumSha256": "44C1D260818781B11BB5B1C1CC937510CF1318AEE228F268D5166ECAE3802AEA",
+    "deployment": "35b64132-284e-4a4a-a415-43c25d08f165",
+    "image": "sha256:ac972452605f01f26d0f12f46a846ac75447de113b73e4e0bf7629b5fc0e1b9d",
+    "productionMigrations": {
+      "source": 291,
+      "applied": 291,
+      "through": 295,
+      "nextAbsent": 296,
+      "extra": 0,
+      "duplicate": 0,
+      "mismatch": 0,
+      "pending": 0
+    },
+    "backupId": "e191c049-6ce1-4ce1-831d-caa1bb6a0b6b",
+    "externalSnapshotId": "vs_1795966307340_6hud61yhkyo9b2ar",
+    "backupBoundary": "One newest confirmed snapshot referenced225MB at observation; replacement identities confirmed before rotation; unchanged READY500MB backing volume; cached usedMB is not immutable snapshot size; restore/workflowcompletion unclaimed",
+    "historicalNotNew3AProductionProof": true
+  },
+  "runtime": {
+    "contract": "northstar.enterprise.region-definitions.v1",
+    "review": "northstar.enterprise.region-review.v1",
+    "authority": "northstar.enterprise.region-authority.v1",
+    "actions": [
+      "create",
+      "revise",
+      "activate",
+      "deactivate",
+      "revoke"
+    ],
+    "definitionKeys": [
+      "name",
+      "overlapRule",
+      "locations"
+    ],
+    "overlapRule": "allow_same_company",
+    "memberKeys": [
+      "locationId",
+      "pin"
+    ],
+    "pinKeys": [
+      "id",
+      "revision",
+      "digest"
+    ],
+    "referenceKind": "region_identity",
+    "currentSameCompanyActiveCanonicalLocationsOnly": true,
+    "legacyOfficesAdopted": false,
+    "groupingGrantsAccess": false,
+    "operationalOwnershipChanged": false,
+    "accepted2AV1Or2CAssignmentVocabularyExpanded": false,
+    "technicalBoundsNotCommercialAllowances": {
+      "members": 128,
+      "catalogueHeads": 100,
+      "historyPage": 100,
+      "rawBodyBytes": 65536,
+      "sqlDocumentBytes": 131072
+    }
+  },
+  "states": {
+    "created": "inactive",
+    "revise": "explicit fresh version preserves reviewed declared state",
+    "activate": "inactive to active with exact current members/profile",
+    "deactivate": "active to inactive; stale historical pins preserved",
+    "revoke": "terminal",
+    "effectiveUnavailable": "declared active with changed/unavailable pinned profile or member",
+    "empty": "explicit known empty mapping; missing/null never empty",
+    "receiptRecovery": "current exact actor/session authority; immutable historical receipt only; no repeat effect or reactivation"
+  },
+  "authority": {
+    "readRoles": [
+      "owner",
+      "admin"
+    ],
+    "readPermissions": [
+      "organization.read",
+      "settings.read"
+    ],
+    "writeRoles": [
+      "owner"
+    ],
+    "writePermissions": [
+      "organization.update",
+      "settings.read"
+    ],
+    "currentSessionMembershipProfileAndLocationAuthorityRequired": true,
+    "csrfForPost": true,
+    "currentCommercialEntitlementFabricated": false,
+    "newRegionScopeAssignment": false,
+    "unsupportedForeignUnknownDisclosure": "foreign/unknown history404 with identical safe error; foreign/unknown member source409 without identifiers",
+    "timeoutsMs": {
+      "statement": 10000,
+      "lock": 2000,
+      "idle": 10000
+    },
+    "writeIsolation": "serializable",
+    "readIsolation": "repeatable read read only",
+    "retries": 1,
+    "waitFence": "accepted292 role advisory/location advisory/company-material fence; exact authority rows SHARE NOWAIT; conflict no partial append",
+    "inFlightClaim": "current transaction snapshot and tested post-wait checks only; no cancellation or external reversal"
+  },
+  "persistence": {
+    "newMigration": "296_enterprise_region_definitions_v1.sql",
+    "total": 292,
+    "latest": 296,
+    "nextAbsent": 297,
+    "oldMigrationCountRawBytesUnchanged": 291,
+    "historicalSnapshotsRawBytesUnchanged": 26,
+    "table": "canonical_enterprise_region_revisions_v1",
+    "columns": 22,
+    "notNullColumns": 20,
+    "structuralConstraints": 22,
+    "indexes": 5,
+    "functions": 16,
+    "runtimeEntries": [
+      "read",
+      "preview",
+      "commit"
+    ],
+    "immutableTriggers": 1,
+    "forceRls": true,
+    "directRuntimeTablesColumnsAndHelpersPrivate": true,
+    "sourceAndAclInspectionBeforeFirstGrant": true,
+    "unknownNamespaceVersionDenies": true,
+    "noSeedBackfillDownmigration": true,
+    "controlled18IsNotActual18Execution": true
+  },
+  "rollout": {
+    "priorMain": "b318565624f7d42f326405d37c2ae2104df3d934",
+    "priorTree": "c33e56fc88637fee084a6fb7787ddf3042569718",
+    "priorInventory": "291/295",
+    "currentInventory": "292/296",
+    "priorAfterUpgrade": "genuine b318 refuses missing296 before grants; all inherited145 and new39 ACLs plus nonempty A+B histories remain exact",
+    "currentRecovery": "genuine current source/new repository and process plus actual disposable PostgreSQL restart",
+    "earlierSourceRefusals": {
+      "03a": "missing293",
+      "3a818": "missing294",
+      "f317": "missing295"
+    },
+    "restoreExercised": false
+  },
+  "sourcePaths": [
+    "src/enterprise/regionContract.js",
+    "src/enterprise/regionRepository.js",
+    "src/enterprise/regionHttpBoundary.js",
+    "src/enterprise/regionDatabaseAuthority.js",
+    "src/routes/enterpriseRegions.js",
+    "src/db.js",
+    "src/server.js",
+    "migrations/296_enterprise_region_definitions_v1.sql"
+  ],
+  "testPaths": [
+    "tests/unit/m29-part3a-region-contract.test.js",
+    "tests/integration/m29-part3a-region-definitions-postgres.test.js",
+    "tests/integration/m29-part3a-region-restart-postgres.test.js",
+    "tests/integration/m29-part2g-compatibility-postgres.test.js"
+  ],
+  "evidence": {
+    "writerOnly": true,
+    "focusedV3": {
+      "reportedPass": 111,
+      "fail": 5,
+      "status": "failed original preserved; former ended-pool outage PASS is invalid same-app recovery evidence",
+      "originalFullFixtureRawSha256": "786D3BF934799172A3355908DE32734CD3F68BF19BCCDC326E706D50ACC5F798"
+    },
+    "focusedV4": {
+      "pass": 119,
+      "fail": 0,
+      "tier": "actual restricted PG17/canonical HTTP plus pure module; prior preliminary exact-byte source evidence"
+    },
+    "finalCumulativeGates": "external immutable freeze/handoff; source candidate is not independent acceptance",
+    "historicalM27": {
+      "expectedLatest": 272,
+      "accepted2GReceived": 295,
+      "currentReceived": 296,
+      "passes": 6,
+      "failures": 1,
+      "separateRed": true
+    },
+    "olderFullParityAndStaticRegex": "separate unclaimed passing",
+    "hostedChecksGreenClaim": false
+  },
+  "futureUnimplemented": [
+    "3B",
+    "3C",
+    "3D",
+    "3E",
+    "later parts4-8"
+  ],
+  "exclusions": [
+    "crosscompany tenant/record grant",
+    "legacy adoption/backfill/ownership transfer",
+    "new regional aggregation/explanation/workspace",
+    "provider/live IdP or MFA efficacy",
+    "private production journeys",
+    "physical devices/manual AT/founder visual approval",
+    "legal/professional/SLA or restore proof"
+  ]
+}

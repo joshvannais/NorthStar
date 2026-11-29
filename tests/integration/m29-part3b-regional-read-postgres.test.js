@@ -121,6 +121,44 @@ enabled('Mission29 3B actual restricted PostgreSQL and canonical HTTP regional r
     const prior = heads[0]; heads[0] = (await regions.apply(a, 'revise', prior, definition(locations.slice(0, 2)))).receipt;
     expect((await read(a, body(a, [prior]))).status).toBe(409); const current = await read(); expect(current.status).toBe(200); expect(current.body.data.state).toBe('available'); expect(current.body.data.metrics.location_lifecycle_records.value).toBe(7);
   });
+  test('genuine canonical relocation and explicit reviewed region repin remain available with all three exact immutable records', async () => {
+    const created = (await regions.apply(a, 'create', null, definition([locations[0]]))).receipt;
+    const active = (await regions.apply(a, 'activate', created)).receipt;
+    const baseline = await read(a, body(a, [active])); expect(baseline.status).toBe(200);
+    expect(baseline.body.data.state).toBe('available'); expect(baseline.body.data.metrics.location_lifecycle_records.value).toBe(2);
+    locations[0] = await f.transition(a, 'relocate', locations[0].locationId, locations[0].pin, { address: '731 Explicit fictional relocated address 北' });
+    expect(locations[0].action).toBe('relocate'); expect(locations[0].pin.revision).toBe(3);
+    const stale = await read(a, body(a, [active])); expect(stale.status).toBe(200); expect(stale.body.data.state).toBe('unavailable');
+    expect(stale.body.data.metrics.location_lifecycle_records.value).toBeNull();
+    const inactive = (await regions.apply(a, 'deactivate', active)).receipt;
+    const revised = (await regions.apply(a, 'revise', inactive, definition([locations[0]]))).receipt;
+    const current = (await regions.apply(a, 'activate', revised)).receipt;
+    const visible = (await regions.read(a)).regions.find(row => row.regionId === current.regionId);
+    expect(visible.effectiveState).toBe('active'); expect(visible.sourceCurrent).toBe(true);
+    expect(visible.pin).toEqual(current.pin); expect(visible.definition.locations).toEqual([{ locationId: locations[0].locationId, pin: locations[0].pin }]);
+    async function oracle() {
+      const client = await f.owner.connect();
+      try {
+        await client.query('BEGIN READ ONLY'); await client.query("SELECT set_config('northstar.enterprise_company_id',$1,true)", [a.organizationId]);
+        return (await client.query("SELECT id,revision,digest,action,encode(sha256(convert_to(row_to_json(r)::TEXT,'UTF8')),'hex') AS row_hash FROM public.canonical_enterprise_location_revisions_v1 r WHERE organization_id=$1 AND location_id=$2 ORDER BY revision", [a.organizationId, locations[0].locationId])).rows;
+      } finally { await client.query('ROLLBACK'); client.release(); }
+    }
+    const rows = await oracle(); expect(rows).toHaveLength(3); expect(rows.map(row => row.action)).toEqual(['create', 'activate', 'relocate']);
+    expect(rows[2]).toMatchObject({ id: locations[0].pin.id, revision: locations[0].pin.revision, digest: locations[0].pin.digest });
+    const request = body(a, [current]), response = await read(a, request); expect(response.status).toBe(200);
+    const direct = await new EnterpriseRegionalReadRepository(f.db.getPool()).read(input(a), request);
+    for (const result of [response.body.data, direct]) {
+      expect(result.state).toBe('available'); expect(result.metrics.location_lifecycle_records.value).toBe(3);
+      expect(result.coverage.uniqueRecordsScanned).toBe(3); expect(result.coverage.complete).toBe(true);
+      expect(result.coverage.scannedRecordPins.map(row => row.pin.id).sort()).toEqual(rows.map(row => row.id).sort());
+      expect(result.actions).toEqual(['activate', 'create', 'relocate'].map(action => ({ action, knownValue: 1, value: 1, complete: true, unit: 'records', currency: null })));
+      expect(result.grantsAccess).toBe(false); expect(result.effectsExecuted).toBe(false);
+    }
+    expect(direct.factsDigest).toBe(response.body.data.factsDigest); expect(await oracle()).toEqual(rows);
+    expect(JSON.stringify(response.body.data)).not.toContain('731 Explicit fictional relocated address');
+    expect(JSON.stringify(response.body.data)).not.toContain(b.organizationId);
+    const other = await read(b, body(b, [bHead])); expect(other.status).toBe(200); expect(other.body.data.metrics.location_lifecycle_records.value).toBe(2);
+  });
   test('foreign/unknown company-local identities deny uniformly before disclosing counts, pins or member details', async () => {
     const foreignCompany = await read(a, body(b, [bHead])); expect(foreignCompany.status).toBe(404); expect(foreignCompany.body).not.toHaveProperty('data');
     const foreign = body(a, [bHead]), unknown = body(a, [{ ...bHead, regionId: crypto.randomUUID() }]);

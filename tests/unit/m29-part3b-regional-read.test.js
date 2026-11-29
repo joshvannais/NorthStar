@@ -1,6 +1,7 @@
 'use strict';
 
 const c = require('../../src/enterprise/regionalReadContract');
+const locationContract = require('../../src/enterprise/locationContract');
 const { aggregate, digest } = require('../../src/enterprise/regionalReadEngine');
 const id = value => '00000000-0000-4000-8000-' + String(value).padStart(12, '0');
 const pin = (value, revision = 1) => ({ id: id(value), revision, digest: String(value % 10).repeat(64) });
@@ -86,6 +87,31 @@ describe('Mission29 3B exact regional read contract and actual pure aggregation'
     expect(aggregate(request, pack).metrics.location_lifecycle_records.value).toBe(1);
     request.window.fromInclusive = '2026-11-01T00:00:00.000000Z'; request.window.untilExclusive = '2026-11-01T00:00:00.000001Z';
     expect(aggregate(request, pack).metrics.location_lifecycle_records.value).toBe(1);
+  });
+  const admittedActions = [
+    ['create', { name: 'Explicit canonical location', address: null }], ['activate', {}], ['deactivate', {}],
+    ['rename', { name: 'Explicit canonical renamed location' }],
+    ['correct', { name: 'Explicit canonical correction', address: null, correctedRevision: pin(51) }],
+    ['relocate', { address: 'Explicit fictional relocated address' }],
+    ['transfer', { target: { locationId: id(32), pin: pin(42, 2) } }],
+  ];
+  test.each(admittedActions)('projects the exact admitted canonical %s action without authorizing a lifecycle transition', (action, change) => {
+    const admitted = locationContract.normalize({ contract: locationContract.CONTRACT, action, locationId: id(31),
+      expected: action === 'create' ? { id: null, revision: 0, digest: null } : pin(41, 2), change,
+      reason: 'Closed existing lifecycle action domain', profilePin: { id: id(90), version: 'org-profile-v1', hash: 'a'.repeat(64) } });
+    expect(admitted.action).toBe(action);
+    const { request, pack } = material(), record = pack.locations[0].records[action === 'create' ? 1 : 0];
+    record.action = admitted.action;
+    const result = aggregate(request, pack);
+    expect(result.state).toBe('available'); expect(result.metrics.location_lifecycle_records.value).toBe(3);
+    expect(result.actions.find(row => row.action === action)).toMatchObject({ value: action === 'activate' ? 2 : 1, complete: true });
+    expect(result.coverage.scannedRecordPins.find(row => row.pin.id === record.pin.id).action).toBe(action);
+    expect(result.grantsAccess).toBe(false); expect(result.effectsExecuted).toBe(false);
+  });
+  test.each(['relocated', 'Relocate', 'relocate*', '*', null, undefined])('denies unadmitted action %s rather than treating it as relocation', action => {
+    const { request, pack } = material(); pack.locations[0].records[0].action = action;
+    let failure; try { aggregate(request, pack); } catch (error) { failure = error; }
+    expect(failure).toBeInstanceOf(c.EnterpriseRegionalReadError); expect(failure).toMatchObject({ status: 503 });
   });
   test('distinct actual UTC fold instants count independently and local gap/day transitions display correctly', () => {
     expect(c.localDay('2026-11-01T05:30:00.000000Z', 'America/New_York')).toBe('2026-11-01');

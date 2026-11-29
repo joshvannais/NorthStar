@@ -59,7 +59,7 @@ function aggregate(rawRequest, pack) {
     const unique = new Map();
     for (const raw of location.records) {
       const row = contract.own(raw, ['pin', 'recordedAt', 'action']); contract.pin(row.pin); contract.instant(row.recordedAt);
-      if (!['create', 'activate', 'deactivate', 'rename', 'correct', 'transfer'].includes(row.action) || row.pin.revision > location.pin.revision ||
+      if (!['create', 'activate', 'deactivate', 'rename', 'correct', 'relocate', 'transfer'].includes(row.action) || row.pin.revision > location.pin.revision ||
           contract.instant(row.recordedAt) > contract.instant(pack.sourceClockObservedAt)) return unavailable();
       const moment = contract.instant(row.recordedAt), key = row.pin.id;
       const canonical = { locationId, pin: row.pin, recordedAt: row.recordedAt, action: row.action, includedInWindow: moment >= from && moment < until };

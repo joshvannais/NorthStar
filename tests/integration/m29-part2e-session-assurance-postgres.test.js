@@ -135,9 +135,9 @@ actual('Mission29 2E real restricted PostgreSQL and canonical assurance HTTP', (
       verificationHook = null;
     }
   });
-  test('all291 exact migration checksums and private default-empty trust preserve safe own-session access without fabricated assurance', async () => {
+  test('all292 exact migration checksums and private default-empty trust preserve safe own-session access without fabricated assurance', async () => {
     const history = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(291); expect(history.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql'); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(BASE, 'migrations')).map(row => [row.file, row.digest]));
+    expect(history).toHaveLength(292); expect(history.at(-1).filename).toBe('296_enterprise_region_definitions_v1.sql'); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.join(BASE, 'migrations')).map(row => [row.file, row.digest]));
     const status = await client.session(a); expect(status.status).toBe('unconfigured'); expect(status.adapterAvailable).toBe(false); expect(status.providerFederationDemonstrated).toBe(false); expect(status.authorization).toBe('not_evaluated');
     const runtime = await f.db.getPool().connect(); try { for (const table of [T, P, E, U]) await expect(runtime.query('SELECT * FROM public.' + table)).rejects.toMatchObject({ code: '42501' }); } finally { runtime.release(); }
     expect(await stored(a, T)).toEqual([]); const account = await f.json(a, '/api/auth/me'); expect(account.status).toBe(200);

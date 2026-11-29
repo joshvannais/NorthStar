@@ -102,10 +102,10 @@ actual('Mission29 2C actual scoped assignment SQL/canonical HTTP', () => {
     expect(both[0][0].value.id).toBe(assignedA.pin.id); expect(both[1][0].value.id).toBe(assignedB.pin.id);
   }, 45000);
 
-  test('exact291 migration checksums, restricted runtime and nonempty two-company immutable assignment histories reload without adopting membership', async () => {
+  test('exact292 migration checksums, restricted runtime and nonempty two-company immutable assignment histories reload without adopting membership', async () => {
     const history = (await f.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(291); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql');
+    expect(history).toHaveLength(292); expect(history.map(row => [row.filename, row.checksum])).toEqual(f.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
+    expect(history.at(-1).filename).toBe('296_enterprise_region_definitions_v1.sql');
     expect((await f.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]).toEqual({ role: f.roles.runtime, rolsuper: false, rolbypassrls: false });
     const first = new EnterpriseAssignmentRepository(f.db.getPool()), second = new EnterpriseAssignmentRepository(f.db.getPool());
     expect(await first.read(principal(adminA), null, 'mine')).toEqual(await second.read(principal(adminA), null, 'mine'));

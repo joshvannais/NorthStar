@@ -52,10 +52,10 @@ actualPostgres('Mission29 2B actual canonical custom-role SQL/HTTP boundaries', 
   afterEach(() => { expect(fixture.outbound).toEqual([]); });
   afterAll(async () => { if (fixture) await fixture.close(); }, 180000);
 
-  test('all291 exact migrations through295 use a restricted role; reload and immutable attributable histories grant no acting role', async () => {
+  test('all292 exact migrations through296 use a restricted role; reload and immutable attributable histories grant no acting role', async () => {
     const history = (await fixture.owner.query('SELECT filename,checksum FROM public._migrations ORDER BY filename')).rows;
-    expect(history).toHaveLength(291); expect(history.map(row => [row.filename, row.checksum])).toEqual(fixture.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
-    expect(history.at(-1).filename).toBe('295_enterprise_access_recovery_audit_v1.sql');
+    expect(history).toHaveLength(292); expect(history.map(row => [row.filename, row.checksum])).toEqual(fixture.db.loadMigrations(path.resolve(__dirname, '../../migrations')).map(row => [row.file, row.digest]));
+    expect(history.at(-1).filename).toBe('296_enterprise_region_definitions_v1.sql');
     expect((await fixture.db.getPool().query('SELECT current_user AS role,rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).rows[0]).toEqual({ role: fixture.roles.runtime, rolsuper: false, rolbypassrls: false });
     const repository = new EnterpriseCustomRoleRepository(fixture.db.getPool()), reloaded = new EnterpriseCustomRoleRepository(fixture.db.getPool());
     expect(await repository.read(principal(a))).toEqual(await reloaded.read(principal(a)));

@@ -1,0 +1,297 @@
+{
+  "contract": "northstar.enterprise.regional-read.v1",
+  "slice": "3B",
+  "status": "writer_source_candidate_independent_audit_release_unearned",
+  "approvedSourceRawSha256": "636841534E6F6AC88E37FD2E10D86E4B54EF3F8D53CF78CC963648C3CD21C391",
+  "frozenAuthoritySha256": "EA40A986756C3057D8250FDB5A7283134F98502CC2A773FCBA1A059260AE4A7F",
+  "scope": {
+    "releasedSlices": 14,
+    "currentCandidate": "3B",
+    "laterUnstarted": 29,
+    "totalSlices": 44,
+    "totalParts": 8,
+    "laterPart3": [
+      "3C",
+      "3D",
+      "3E"
+    ],
+    "mission28Parts": 14,
+    "mission28Slices": 66,
+    "otherMissionOwnershipPreserved": [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      30,
+      31,
+      33
+    ]
+  },
+  "base": {
+    "commit": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+    "tree": "293d39eaa8ce8d850e8c2a2481366cdba2fba806",
+    "oldSqlFiles": 292,
+    "latestMigration": 296,
+    "no297": true,
+    "historicalSnapshotFiles": 28,
+    "physicalDataFiles": 11
+  },
+  "operation": {
+    "method": "POST",
+    "path": "/api/enterprise/regional/read-model",
+    "fixedRoles": [
+      "owner",
+      "admin"
+    ],
+    "permissions": [
+      "organization.read",
+      "settings.read"
+    ],
+    "csrf": "current_cookie_header_and_stored_hash_both_read_phases",
+    "providerCalls": false,
+    "grantsAccess": false,
+    "productionPostVerificationAuthorized": false,
+    "businessAuthAndPrivateSourceWrites": false,
+    "inheritedHttpRequestAuditMayAppend": true,
+    "repositoryTransactions": "READ_ONLY_REPEATABLE_READ",
+    "productionVerification": "GET_and_read_only_metadata_only_no_query_POST_or_business_auth_private_source_mutation"
+  },
+  "request": {
+    "exactFields": [
+      "contract",
+      "regions",
+      "window",
+      "displayTimeZone"
+    ],
+    "regionReferenceKind": "region_identity",
+    "exactCurrentPins": [
+      "id",
+      "revision",
+      "digest"
+    ],
+    "minimumRegions": 1,
+    "maximumRegions": 8,
+    "maximumUnionLocations": 128,
+    "maximumProcessedLifecycleRecords": 200,
+    "maximumRawBodyBytes": 32768,
+    "boundedSqlHistoryPage": 100,
+    "finalPageMayFetchBeyondRemainingProcessingBudget": true,
+    "omittedScopeAllowed": false,
+    "queryParametersAllowed": false
+  },
+  "supported": [
+    "registered_member_locations",
+    "location_lifecycle_records"
+  ],
+  "unsupported": [
+    "operational_jobs",
+    "workforce_hours",
+    "financial_actuals",
+    "learning_forecast"
+  ],
+  "interpretation": "current_region_membership_over_location_history_not_historical_regional_ownership",
+  "coverage": {
+    "states": [
+      "available",
+      "partial",
+      "unavailable"
+    ],
+    "stateAppliesTo": "canonical_location_evidence_only",
+    "completeValue": "exact_count",
+    "partialValue": null,
+    "partialKnownValue": "known_lower_bound",
+    "allUnavailableKnownValue": null,
+    "activeEmptyValue": 0,
+    "duplicateLocationAndRecordSuppression": true,
+    "conflictingDuplicateMaterial": "deny",
+    "sourceTotal": "immutable_contiguous_location_head_revision_checked_against_each_fetched_SQL_history_total",
+    "guessedTotalsAllowed": false,
+    "scannedRecordPins": "each_processed_pin_with_explicit_includedInWindow",
+    "metricWindowBasis": {
+      "registered_member_locations": false,
+      "location_lifecycle_records": true
+    },
+    "allUnavailableBreakdowns": null,
+    "absentDayMeaning": "zero_only_when_complete_for_pinned_sources_otherwise_unknown"
+  },
+  "time": {
+    "input": "canonical_UTC_six_fractional_digits",
+    "interval": "[fromInclusive,untilExclusive)",
+    "maximumElapsed24HourDays": 366,
+    "precision": "BigInt_microseconds",
+    "cutoff": "requested_interval_end_not_after_database_clock_observed_after_source_snapshot_acquisition",
+    "displayZone": "explicit_canonical_IANA_runtime_zone",
+    "businessZone": "unavailable_not_inferred",
+    "countUnits": [
+      "locations",
+      "records"
+    ],
+    "countCurrency": "not_applicable",
+    "monetaryCurrency": "unavailable_not_queried",
+    "fx": false,
+    "clockObservationsAreGlobalCommitCutoffs": false
+  },
+  "publication": {
+    "sourcePhase": "restricted_READ_ONLY_REPEATABLE_READ",
+    "validationPhase": "new_restricted_READ_ONLY_REPEATABLE_READ_snapshot_after_source_collection",
+    "compare": [
+      "current_session_csrf",
+      "current_region_authority_binding",
+      "profile_pin",
+      "selected_region_pins_and_states",
+      "current_location_pins_and_states"
+    ],
+    "deadlinePerPhaseMs": 10000,
+    "lockTimeoutMs": 2000,
+    "idleTransactionTimeoutMs": 10000,
+    "revocationAfterFinalSnapshot": "no_continuous_cancellation_claim",
+    "factsDigest": "deterministic_source_facts_not_access_or_bearer_authority",
+    "persistentReportOrCache": false,
+    "clockFields": [
+      "sourceClockObservedAt",
+      "validationClockObservedAt"
+    ],
+    "validationLinearizationPoint": "final_read_snapshot_acquisition_not_later_clock_observation",
+    "commitsAbsentFromSnapshot": "may_be_omitted_even_if_before_later_clock_observation",
+    "globalSnapshotOrXidMetadataDisclosed": false,
+    "deadlineClock": "monotonic_performance_now"
+  },
+  "compatibility": {
+    "migrationAdded": false,
+    "inheritedSqlChanged": false,
+    "runtimePrivateSqlGrantAdded": false,
+    "prior2806": "same292_through296_schema_compatible_new_endpoint_absent",
+    "requiredProof": [
+      "genuine_prior_and_current_canonical_processes",
+      "nonempty_both_company_exact_pins_row_hashes_and_184_ACL_identities",
+      "new_repository_instance_reload",
+      "actual_guarded_disposable_PostgreSQL_restart",
+      "retained_missing293_294_295_296_source_refusal_boundaries",
+      "complete_canonical_enterprise_prefix_table_column_function_ACL_catalogue_and_12_private_relations_FORCE_RLS_owner_flags_and_restricted_roles",
+      "every_prior_audit_hash_preserved_with_only_exact_attributable_new_POST200_audits_allowed"
+    ],
+    "actualLocalPostgres": 17,
+    "actualProduction18Proof": "root_release_gate_unearned_for3B"
+  },
+  "validation": {
+    "sourceTests": [
+      "tests/unit/m29-part3b-regional-read.test.js",
+      "tests/integration/m29-part3b-regional-read-postgres.test.js",
+      "tests/integration/m29-part3b-regional-read-restart-postgres.test.js"
+    ],
+    "finalResults": "outside_source_exact_head_handoff_required",
+    "writerEvidenceIsIndependent": false,
+    "newRegionalUiOrFounderApprovalClaimed": false,
+    "legacyM27": "historical_expected272_base_and_current296_separate_red",
+    "olderParityAndStaticRegex": "separate_red_unclaimed_passing"
+  },
+  "release3A": {
+    "pr": "https://github.com/joshvannais/NorthStar/pull/628",
+    "source": "c5db47be97514c7ede950cc2192daf302179eb7a",
+    "main": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+    "tree": "293d39eaa8ce8d850e8c2a2481366cdba2fba806",
+    "terminalReceiptSha256": "1A83082E935B323ADC95CD4BF345B88E3A7DABC655020908F8061D5218D329B5",
+    "currentLedgerV6Sha256": "D48817786A3800961C0966F11A08ACAE358B85E91D00E5A5F21FFC5455C6E15D",
+    "exactReadbackV6Sha256": "7B5FE55C7DDC735DA04AE79A99EB878C2537964173D567D84FF039FB425F3E99",
+    "archiveOnlyAddendumSha256": "F49F43F0CA549D98EF6081219401BA97681EF13ABBBEDAB04C3C50D7129E36AD",
+    "rootAuditSha256": "16E7B1E929C8B3A798192180E35D32341264FF7D48D428A471FF901453C00477",
+    "deployment": "bf8beed2-24d6-40b8-816e-9bcd2da9efc0",
+    "image": "sha256:889d0290971fbd9517078ca2b0e0824202ddd6f450a04f35e1280a716a87dbc6",
+    "productionMigrationCount": 292,
+    "productionLatest": 296,
+    "backup": {
+      "snapshot": "893b26dd-b50c-4718-abbd-06ddf32cb07b",
+      "external": "vs_1795979480468_d7uixaan2i1ijveg",
+      "referencedMBAtObservation": 225,
+      "backingVolume": "unchanged_READY500MB",
+      "oldRemovedOnlyAfterBothReplacementIdentitiesConfirmed": true,
+      "restoreAndWorkflowCompletionClaimed": false
+    }
+  },
+  "sourceAuthority": [
+    {
+      "file": "migrations/296_enterprise_region_definitions_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_region_v1_read",
+      "disposition": "Current region/actor/company/profile/location read authority, immutable selected revision pins",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "cbdc072f07f4b177cfa233cd512cce9f4b6b624679f52f7d8d2080507a0f2b35",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/migrations/296_enterprise_region_definitions_v1.sql"
+    },
+    {
+      "file": "migrations/290_enterprise_location_lifecycle_v1.sql",
+      "anchor": "CREATE FUNCTION public.canonical_enterprise_location_v1_read",
+      "disposition": "Canonical location heads and contiguous immutable per-location history; current company/session gate",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "c7279ca4e38213ec9b476ab49a8f5052c801ee47ed29fd6776827bcebe3a65ab",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/migrations/290_enterprise_location_lifecycle_v1.sql"
+    },
+    {
+      "file": "src/auth/middleware.js",
+      "anchor": "function validateCookieCsrf",
+      "disposition": "Cookie/header/stored-hash POST CSRF plus current durable session",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "411acfc7bee1bd9ec9d1ab7cef1a85454c6ce8610d83beae0f4d1cc3ae8dc2a0",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/src/auth/middleware.js"
+    },
+    {
+      "file": "src/auth/credentials.js",
+      "anchor": "function hashToken",
+      "disposition": "Server SHA256 token hashing, never a caller grant",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "29f20ec728feedbaf6c553ccb2c7c6dc708df16e821a61a5d1f499af9ac9f8e7",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/src/auth/credentials.js"
+    },
+    {
+      "file": "src/workforce/repository.js",
+      "anchor": "async profileReferences",
+      "disposition": "Legacy Business Profile office/homeLocation source, not canonical290 record ownership",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "6f9ecc92be8997be7f6d46b183acdb8a6805c20f40c28acf9397d0f50bfb0b54",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/src/workforce/repository.js"
+    },
+    {
+      "file": "src/assets/repository.js",
+      "anchor": "async profileReferences",
+      "disposition": "Legacy Business Profile asset location references",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "b1d1e09b8cb02efb50271e05ee34970db3ba010e1e1f121558f4cf833bdc77d4",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/src/assets/repository.js"
+    },
+    {
+      "file": "migrations/035_schedule_human_preview_approval.sql",
+      "anchor": "canonical_location_id TEXT",
+      "disposition": "Scheduling legacy TEXT location authority",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "96fb6814a9a8a0db2ebdca2fc4626df8091bb7f3b48a3f4bef613e97fe977129",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/migrations/035_schedule_human_preview_approval.sql"
+    },
+    {
+      "file": "src/scheduling/conflictRepository.js",
+      "anchor": "locationId",
+      "disposition": "Operating source location vocabulary is not normalized canonical290 ownership",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "e9ef2a199a57b5c126fabee8df5687fac894112abddd1487abf3d4d807fca1ad",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/src/scheduling/conflictRepository.js"
+    },
+    {
+      "file": "src/customerFinancial/numberingPolicyRepository.js",
+      "anchor": "tenant_global",
+      "disposition": "Tenant-global financial location scope; no regional monetary attribution",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "1ca46e5fbb75d6ca77eb6ae95fb6630f0baa3ac37024eaa401c4f02ab2335b91",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/src/customerFinancial/numberingPolicyRepository.js"
+    },
+    {
+      "file": "migrations/225_canonical_forecast_constrained_capacity_v1.sql",
+      "anchor": "locationId",
+      "disposition": "Existing forecast operating keys are not a canonical290 affiliation",
+      "base": "2806aa71a4070c694b6adde84fc68e41d631b75f",
+      "rawGitSha256": "b25e1c326090baac0c8d00c90c74fc49435c1f221c90b081b710f11882ee3b8d",
+      "link": "https://github.com/joshvannais/NorthStar/blob/2806aa71a4070c694b6adde84fc68e41d631b75f/migrations/225_canonical_forecast_constrained_capacity_v1.sql"
+    }
+  ]
+}

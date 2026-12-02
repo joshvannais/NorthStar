@@ -6,6 +6,7 @@
   // Classify the segment-bounded account-free namespace BEFORE even reading
   // private client globals, rather than treating a noncanonical spelling as paid.
   var demo = /^\/demo(?:\/|$)/i.test(global.location.pathname);
+  doc.getElementById('permissionsRegionalLink').href = demo ? '/demo/regional' : '/dashboard/regional';
   doc.getElementById('permissionsSettingsLink').href = demo ? '/demo/settings' : '/dashboard/settings'; doc.getElementById('permissionsTeamLink').href = demo ? '/demo/team' : '/dashboard/team';
   if (demo) {
     doc.body.classList.add('pa-demo');

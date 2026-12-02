@@ -27,12 +27,15 @@ const enabled = process.env.M19_PG_ADMIN_URL && process.env.M29_DISPOSABLE_RESTA
     async function exactAudit(actor, result, expectedStatus = 200) {
       let found = []; const requestId = expectedStatus === 404 ? result.body.error.requestId : result.body.requestId, deadline = Date.now() + 1250;
       expect(result.status).toBe(expectedStatus);
+      expect([200, 404]).toContain(expectedStatus); expect(result.headers.get('x-request-id')).toBe(requestId);
+      const requestedPath = '/api/enterprise/regional/explanations', recordedPath = expectedStatus === 404 ? '/api' : requestedPath;
+      if (expectedStatus === 404) expect(result.body.error).toMatchObject({ code: 'not_found', message: 'Endpoint POST ' + requestedPath + ' not found.' });
       expect(requestId).toMatch(/^[0-9a-f-]{36}$/);
       do { found = (await f.owner.query("SELECT id,organization_id,user_id,action,entity_type,details FROM public.audit_logs WHERE details->>'requestId'=$1", [requestId])).rows;
         if (!found.length) await new Promise(resolve => setTimeout(resolve, 5));
       } while (!found.length && Date.now() < deadline);
-      expect(found).toHaveLength(1); expect(found[0]).toMatchObject({ organization_id: actor.organizationId, user_id: actor.userId, action: 'POST ' + expectedStatus, entity_type: 'api_request', details: { requestId, afterState: { method: 'POST', path: '/api/enterprise/regional/explanations', status: expectedStatus } } });
-      proof.audits.push({ id: found[0].id, company: actor.organizationId, actor: actor.userId, requestId, method: 'POST', path: '/api/enterprise/regional/explanations', status: expectedStatus }); return found[0].id;
+      expect(found).toHaveLength(1); expect(found[0]).toMatchObject({ organization_id: actor.organizationId, user_id: actor.userId, action: 'POST ' + expectedStatus, entity_type: 'api_request', details: { requestId, afterState: { method: 'POST', path: recordedPath, status: expectedStatus } } });
+      proof.audits.push({ id: found[0].id, company: actor.organizationId, actor: actor.userId, requestId, method: 'POST', requestedPath, recordedPath, status: expectedStatus }); return found[0].id;
     }
     async function unchanged(before, auditIds = []) {
       await guard.settled(); const after = await guard.snapshot(), added = [];

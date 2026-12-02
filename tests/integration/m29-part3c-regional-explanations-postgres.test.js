@@ -1,6 +1,6 @@
 'use strict';
 
-const crypto = require('node:crypto');
+const crypto = require('node:crypto'), fs = require('node:fs'), path = require('node:path');
 const { createEnterpriseUiFixture } = require('../helpers/m29-enterprise-ui-fixture');
 const { createNormalAccountClient } = require('../helpers/m29-part2f-account-client');
 const { createCaseGuard } = require('../helpers/m29-part2f-case-guard');
@@ -59,6 +59,82 @@ enabled('Mission29 3C actual restricted PostgreSQL, current owning evidence and 
     const repository = new EnterpriseRegionalExplanationRepository(f.db.getPool()); const result = await repository.explain(scope(a), request); expect(result.factsDigest).toBe(data.factsDigest);
     expect(await sourceRows()).toEqual(before);
   });
+  test('real persisted200-record budget in either HTTP leg preserves known shared records in both windows without extra scanning or writes', async () => {
+    const extra = await f.location(a, 'Fictional budget comparison member'), ordered = [location, extra].sort((x, y) => x.locationId.localeCompare(y.locationId));
+    let busy = ordered[0]; const shared = ordered[1], profilePin = (await f.json(a, '/api/enterprise/context')).body.data.source.profilePin;
+    const runtime = await f.db.getPool().connect();
+    try {
+      while (busy.pin.revision < 200) {
+        const raw = { contract: 'northstar.enterprise.location-lifecycle.v1', action: 'rename', locationId: busy.locationId, expected: busy.pin,
+          change: { name: 'Fictional budget source revision ' + (busy.pin.revision + 1) }, reason: 'Explicit canonical local fixture review', profilePin };
+        let open = false;
+        try {
+          await runtime.query('BEGIN ISOLATION LEVEL SERIALIZABLE'); open = true;
+          const args = [a.organizationId, a.userId, a.role, a.session.sessionId, a.session.csrfToken];
+          const preview = (await runtime.query('SELECT public.canonical_enterprise_location_v1_preview($1,$2,$3,$4,$5,$6::JSONB) result', [...args, raw])).rows[0].result;
+          busy = (await runtime.query('SELECT public.canonical_enterprise_location_v1_commit($1,$2,$3,$4,$5,$6,$7::JSONB) result', [...args, crypto.randomUUID(), { ...raw, review: { ...preview.review, confirmed: true } }])).rows[0].result.receipt;
+          await runtime.query('COMMIT'); open = false;
+        } finally { if (open) await runtime.query('ROLLBACK'); }
+      }
+    } finally { runtime.release(); }
+    expect(busy.pin.revision).toBe(200); expect(shared.pin.revision).toBe(2);
+    async function active(members) {
+      const change = { name: 'Actual budget member selection', overlapRule: 'allow_same_company', locations: [...members].sort((x, y) => x.locationId.localeCompare(y.locationId)).map(row => ({ locationId: row.locationId, pin: row.pin })) };
+      const made = (await regions.apply(a, 'create', null, change)).receipt; return (await regions.apply(a, 'activate', made)).receipt;
+    }
+    const broad = await active([busy, shared]), narrow = await active([shared]);
+    const request = body(a, broad); request.right = readBody(a, narrow);
+    // This is a fixture-selected request endpoint, not an MVCC commit cutoff.
+    request.left.window.untilExclusive = (await f.owner.query("SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS stamp")).rows[0].stamp;
+    request.right.window = { ...request.left.window }; request.drilldowns = [{ reference: { kind: 'location_identity', organizationId: a.organizationId, id: shared.locationId }, pin: shared.pin }];
+    async function oracle() {
+      const client = await f.owner.connect();
+      try {
+        await client.query('BEGIN READ ONLY'); await client.query("SELECT set_config('northstar.enterprise_company_id',$1,true)", [a.organizationId]);
+        return (await client.query(`SELECT location_id,id,revision,digest,action,xmin::TEXT AS row_version,
+          to_char(recorded_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "recordedAt",
+          recorded_at >= $3::TIMESTAMPTZ AND recorded_at < $4::TIMESTAMPTZ AS inside,
+          encode(sha256(convert_to(row_to_json(r)::TEXT,'UTF8')),'hex') AS row_hash
+          FROM public.canonical_enterprise_location_revisions_v1 r WHERE organization_id=$1 AND location_id=ANY($2::UUID[]) ORDER BY location_id,revision`,
+        [a.organizationId, [busy.locationId, shared.locationId], request.left.window.fromInclusive, request.left.window.untilExclusive])).rows;
+      } finally { await client.query('ROLLBACK'); client.release(); }
+    }
+    const rows = await oracle(), sharedRows = rows.filter(row => row.location_id === shared.locationId);
+    expect(rows.filter(row => row.location_id === busy.locationId)).toHaveLength(200); expect(sharedRows).toHaveLength(2); expect(sharedRows.every(row => row.inside)).toBe(true);
+    await guard.settled(); const before = await guard.snapshot(), acl = await guard.acl(), owning = await sourceRows(), audits = [], observations = [];
+    for (const partialSide of ['left', 'right']) {
+      const query = partialSide === 'left' ? request : { ...request, left: request.right, right: request.left };
+      const response = await post(a, query); expect(response.status).toBe(200); const data = response.body.data, partial = data.actuals[partialSide], other = data.actuals[partialSide === 'left' ? 'right' : 'left'];
+      expect(partial.coverage).toMatchObject({ recordBudget: 200, sourceRecordTotalForAvailableLocations: 202, uniqueRecordsScanned: 200, unscannedRecords: 2, complete: false });
+      expect(partial.scope.locations.find(row => row.reference.id === shared.locationId)).toMatchObject({ scannedRecords: 0, sourceRecords: 2, complete: false });
+      expect(partial.coverage.scannedRecordPins.every(row => row.locationId === busy.locationId)).toBe(true);
+      expect(other.coverage).toMatchObject({ uniqueRecordsScanned: 2, unscannedRecords: 0, complete: true });
+      expect(data.drilldowns[0].state).toBe('partial'); expect(data.drilldowns[0].records).toEqual([...sharedRows].reverse().map(row => ({ pin: { id: row.id, revision: row.revision, digest: row.digest }, recordedAt: row.recordedAt, action: row.action, inLeftWindow: true, inRightWindow: true })));
+      expect(data.comparison.metrics.location_lifecycle_records).toMatchObject({ state: 'unavailable', left: null, right: null, rightMinusLeft: null });
+      audits.push({ actor: a, result: response }); observations.push({ partialSide, partialCoverage: partial.coverage, otherCoverage: other.coverage, drilldown: data.drilldowns[0] });
+    }
+    const privatePositive = await post(b, body(b, bRegion)); expect(privatePositive.status).toBe(200); expect(privatePositive.body.data.actuals.left.metrics.location_lifecycle_records.value).toBe(2); audits.push({ actor: b, result: privatePositive });
+    await guard.settled(); const allowedIds = [];
+    for (const { actor, result } of audits) {
+      const requestId = result.body.requestId; expect(result.headers.get('x-request-id')).toBe(requestId);
+      const found = (await f.owner.query("SELECT id,organization_id,user_id,action,entity_type,details FROM public.audit_logs WHERE details->>'requestId'=$1", [requestId])).rows;
+      expect(found).toHaveLength(1); expect(found[0]).toMatchObject({ organization_id: actor.organizationId, user_id: actor.userId, action: 'POST 200', entity_type: 'api_request', details: { requestId, afterState: { method: 'POST', path: endpoint, status: 200 } } }); allowedIds.push(found[0].id);
+    }
+    const after = await guard.snapshot(), added = [];
+    expect(after.map(row => row.organizationId)).toEqual(before.map(row => row.organizationId));
+    for (const [index, prior] of before.entries()) {
+      expect(after[index].rows.filter(row => row.ledger !== 'audit_logs')).toEqual(prior.rows.filter(row => row.ledger !== 'audit_logs'));
+      for (const row of prior.rows.filter(row => row.ledger === 'audit_logs')) expect(after[index].rows.find(value => value.ledger === row.ledger && value.id === row.id)).toEqual(row);
+      added.push(...after[index].rows.filter(row => row.ledger === 'audit_logs' && !prior.rows.some(old => old.ledger === row.ledger && old.id === row.id)).map(row => row.id));
+    }
+    expect(added.sort()).toEqual(allowedIds.sort()); expect(await oracle()).toEqual(rows); expect(await guard.acl()).toEqual(acl); expect(await sourceRows()).toEqual(owning);
+    if (process.env.M29_PART3C_BUDGET_PROOF) {
+      const output = process.env.M29_PART3C_BUDGET_PROOF; expect(path.isAbsolute(output)).toBe(true); expect(path.basename(output)).toMatch(/^m29-part3c-[a-z0-9-]*budget[a-z0-9-]*\.json$/);
+      fs.writeFileSync(output, JSON.stringify({ writerOnly: true, fictionalOnly: true, actualRestrictedPostgres: true, canonicalHttpWithNormallyIssuedCookie: true, sqlOrHttpResponseMocks: false,
+        sourceSeed: 'existing runtime-role canonical290 preview/confirmed commit', sourceRowCounts: [200, 2], canonicalSharedRows: sharedRows, observations, exactNewRequestAudits: allowedIds,
+        oldRowsAndPrivateAuthBusinessAndAclUnchanged: true, additionalProductHistoryQueries: false }, null, 2) + '\n', { flag: 'wx' });
+    }
+  }, 30000);
   test('genuine existing M25 current stored evaluation is reused exactly and remains explicitly company-estimate scoped', async () => {
     const evidence = await createStoredLearningEvaluation(f, a); const request = body(); request.learningEstimates = [estimateRef(a, evidence.estimateId)];
     const before = await sourceRows(); expect(before.filter(row => row.organization_id === a.organizationId && row.source === 'canonical_job_outcome_graph_evaluations')).toHaveLength(1);

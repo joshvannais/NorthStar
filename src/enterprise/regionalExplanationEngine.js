@@ -95,20 +95,29 @@ function compare(left, right) {
 }
 function explain(rawRequest, left, right, learning, forecast, observation) {
   const request = c.normalize(rawRequest);
+  const leftFrom = read.instant(request.left.window.fromInclusive), leftUntil = read.instant(request.left.window.untilExclusive);
+  const rightFrom = read.instant(request.right.window.fromInclusive), rightUntil = read.instant(request.right.window.untilExclusive);
   const drilldowns = request.drilldowns.map(selected => {
     const a = left.scope.locations.find(row => same(row.reference, selected.reference));
     const b = right.scope.locations.find(row => same(row.reference, selected.reference));
     if (!a && !b) throw new c.EnterpriseRegionalExplanationError(404);
     if ([a, b].filter(Boolean).some(row => !same(row.pin, selected.pin))) throw new c.EnterpriseRegionalExplanationError(409, 'enterprise_regional_explanations_changed');
     const rows = new Map();
-    for (const [side, report] of [['left', left], ['right', right]]) for (const record of report.coverage.scannedRecordPins.filter(row => row.locationId === selected.reference.id)) {
+    for (const report of [left, right]) for (const record of report.coverage.scannedRecordPins.filter(row => row.locationId === selected.reference.id)) {
       const previous = rows.get(record.pin.id);
       if (previous && (!same(previous.pin, record.pin) || previous.recordedAt !== record.recordedAt || previous.action !== record.action)) return unavailable();
-      const row = previous || { pin: record.pin, recordedAt: record.recordedAt, action: record.action, inLeftWindow: false, inRightWindow: false };
-      row[side === 'left' ? 'inLeftWindow' : 'inRightWindow'] = record.includedInWindow; rows.set(record.pin.id, row);
+      rows.set(record.pin.id, previous || { pin: record.pin, recordedAt: record.recordedAt, action: record.action });
     }
+    // A known record can come from either bounded scan. Its timestamp and the
+    // leg's authorized location membership determine interval membership;
+    // an unscanned source does not establish that it is outside that window.
+    const records = [...rows.values()].map(record => {
+      const moment = read.instant(record.recordedAt);
+      return { ...record, inLeftWindow: Boolean(a) && moment >= leftFrom && moment < leftUntil,
+        inRightWindow: Boolean(b) && moment >= rightFrom && moment < rightUntil };
+    }).sort((x, y) => y.pin.revision - x.pin.revision);
     return { reference: selected.reference, pin: selected.pin, state: [a, b].filter(Boolean).every(row => row.complete) ? 'available' : 'partial',
-      records: [...rows.values()].sort((x, y) => y.pin.revision - x.pin.revision), source: 'authorized_canonical_location_history',
+      records, source: 'authorized_canonical_location_history',
       historicalRegionalOwnershipEstablished: false, operatingRecordsAdopted: false };
   });
   const learningComparison = learning.length === 2 && learning.every(row => ['available', 'insufficient'].includes(row.state) && row.evaluation) &&

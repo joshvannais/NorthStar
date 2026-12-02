@@ -2,6 +2,8 @@
 
 Status: **Approved frozen8parts/44slices.1A-1F,2A-2G and3A-3B terminally released;3C is the sole writer candidate pending NEW independent audit/release. Fifteen accepted releases;28 later slices not started.**
 
+PR630 remains open on rejected source3aa027363c7af7cde9679e25604514728bbad0e7. Its normal review and independent reproduction found a P2 in known-record window membership under asymmetric scan-budget exhaustion; earlier source acceptance is revoked. The bounded3C correction preserves partial completeness and authorized leg scope without extra history scans. Corrected source remains unpublished pending all final producer gates, a NEW complete independent cumulative audit and exact-head re-review. No3C merge, deployment or terminal acceptance has occurred;3D remains future.
+
 ## Approval and immutable source
 
 The user approved the complete delivery proposal with **“Proceed”** following the explicit 8-part/44-slice review request. This freezes the complete scope/order and authorizes starting 1A under the serial writer/independent-auditor and release gates. No further routine start approval is pending.

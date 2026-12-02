@@ -148,3 +148,102 @@ test('stored learning comparisons require identical current review requirements 
   expect(explain(request, actual, actual, [a, b], {}, {}).companyEvidence.learningComparison).toMatchObject({ state: 'available', sameStoredCompletenessVerdict: true, causalOrValueComparison: false });
   const different = clone(b); different.requiredDomains = ['financial']; expect(explain(request, actual, actual, [a, different], {}, {}).companyEvidence.learningComparison.state).toBe('unavailable');
 });
+
+// Valid bounded source packs go through the actual immutable3B aggregate and
+// the actual3C explanation engine. These are pure projection fixtures, not SQL
+// responses, a new source authority or a claim of additional history reads.
+function boundedDrilldown({ leftScan = 'full', rightScan = 'full', leftScope = true, rightScope = true,
+  leftWindow = { fromInclusive: '2026-11-01T00:00:00.000000Z', untilExclusive: '2026-11-02T00:00:00.000000Z' },
+  rightWindow = clone(leftWindow), stamps = ['2026-11-01T12:00:00.000000Z'], displayTimeZone = 'UTC' } = {}) {
+  const shared = { locationId: id(20), pin: pin(2000 + stamps.length, stamps.length), total: stamps.length,
+    complete: true, records: stamps.map((recordedAt, index) => ({ pin: pin(2001 + index, index + 1), recordedAt, action: index ? 'rename' : 'create' })).reverse() };
+  const leg = (regionId, window) => ({ contract: r.CONTRACT, regions: [{ reference: { kind: 'region_identity', organizationId: id(1), id: id(regionId) }, pin: pin(100 + regionId) }], window, displayTimeZone });
+  const request = { contract: c.CONTRACT, left: leg(2, leftWindow), right: leg(4, rightWindow), learningEstimates: [], forecast: 'current_paid_journey',
+    drilldowns: [{ reference: { kind: 'location_identity', organizationId: id(1), id: shared.locationId }, pin: shared.pin }] };
+  function pack(regionId, scoped, scan) {
+    const records = scan === 'full' ? shared.records : scan === 'mixed' ? shared.records.slice(0, 1) : [];
+    const locations = scoped ? [{ ...shared, records, complete: records.length === shared.total }] : [];
+    const busyCount = scan === 'budget' ? 200 : scan === 'mixed' ? 199 : 0;
+    if (scoped && busyCount) locations.unshift({ locationId: id(10), pin: pin(1000 + busyCount, busyCount), total: busyCount, complete: true,
+      records: Array.from({ length: busyCount }, (_, index) => ({ pin: pin(1000 + busyCount - index, busyCount - index),
+        recordedAt: '2026-11-01T12:00:00.000000Z', action: index === busyCount - 1 ? 'create' : 'rename' })) });
+    return { sourceClockObservedAt: '2026-11-03T00:00:00.000000Z',
+      regions: [{ regionId: id(regionId), pin: pin(100 + regionId), state: 'available', locations: locations.map(row => ({ locationId: row.locationId, pin: row.pin })) }], locations };
+  }
+  const leftPack = pack(2, leftScope, leftScan), rightPack = pack(4, rightScope, rightScan);
+  const left = aggregate(request.left, leftPack), right = aggregate(request.right, rightPack);
+  const run = () => explain(request, left, right, [], forecastEvidence(material().forecast, id(1)), {});
+  return { request, leftPack, rightPack, left, right, shared, run };
+}
+
+test.each(['left', 'right'])('%s exhausting200 records cannot turn unscanned shared history into outside-window evidence', side => {
+  const fx = boundedDrilldown({ leftScan: side === 'left' ? 'budget' : 'full', rightScan: side === 'right' ? 'budget' : 'full' });
+  const partial = fx[side], before = JSON.stringify([fx.left, fx.right]), model = fx.run();
+  expect(partial.coverage).toMatchObject({ recordBudget: 200, uniqueRecordsScanned: 200, unscannedRecords: 1, complete: false });
+  expect(partial.scope.locations.find(row => row.reference.id === fx.shared.locationId)).toMatchObject({ sourceRecords: 1, scannedRecords: 0, complete: false });
+  expect(model.drilldowns[0]).toMatchObject({ state: 'partial', records: [{ inLeftWindow: true, inRightWindow: true }] });
+  expect(model.drilldowns[0].records).toHaveLength(1); expect(model.comparison.metrics.location_lifecycle_records.state).toBe('unavailable');
+  expect(JSON.stringify([fx.left, fx.right])).toBe(before);
+});
+
+test.each(['left', 'right'])('%s empty partial scan remains unknown coverage while the other known record retains both window memberships', side => {
+  const fx = boundedDrilldown({ leftScan: side === 'left' ? 'empty' : 'full', rightScan: side === 'right' ? 'empty' : 'full' });
+  expect(fx[side].coverage).toMatchObject({ uniqueRecordsScanned: 0, unscannedRecords: 1, complete: false });
+  expect(fx[side].metrics.location_lifecycle_records).toMatchObject({ state: 'partial', value: null, knownValue: 0, complete: false });
+  expect(fx.run().drilldowns[0]).toMatchObject({ state: 'partial', records: [{ inLeftWindow: true, inRightWindow: true }] });
+  expect(fx[side].coverage.scannedRecordPins).toEqual([]);
+});
+
+test('two empty partial scans preserve missing history instead of fabricating a drilldown record', () => {
+  const fx = boundedDrilldown({ leftScan: 'empty', rightScan: 'empty' });
+  expect(fx.run().drilldowns[0]).toMatchObject({ state: 'partial', records: [] });
+  expect(fx.left.coverage.unscannedRecords).toBe(1); expect(fx.right.coverage.unscannedRecords).toBe(1);
+});
+
+test.each(['left', 'right'])('a known record does not gain %s leg membership when the location is absent from that authorized scope', absent => {
+  const fx = boundedDrilldown({ leftScope: absent !== 'left', rightScope: absent !== 'right' }), model = fx.run();
+  expect(fx[absent].scope.locations).toEqual([]); expect(fx[absent].coverage).toMatchObject({ complete: true, uniqueRecordsScanned: 0, unscannedRecords: 0 });
+  expect(model.drilldowns[0]).toMatchObject({ state: 'available', records: [{ inLeftWindow: absent !== 'left', inRightWindow: absent !== 'right' }] });
+  expect(model.drilldowns[0].records).toHaveLength(1);
+});
+
+test('no matching authorized leg and stale pins still deny before temporal inference', () => {
+  const absent = boundedDrilldown({ leftScope: false, rightScope: false }); let denied;
+  try { absent.run(); } catch (error) { denied = error; } expect(denied).toMatchObject({ name: 'EnterpriseRegionalExplanationError', status: 404 });
+  const stale = boundedDrilldown({ leftScan: 'budget' }); stale.request.drilldowns[0].pin = { ...stale.shared.pin, digest: 'f'.repeat(64) }; denied = null;
+  try { stale.run(); } catch (error) { denied = error; } expect(denied).toMatchObject({ name: 'EnterpriseRegionalExplanationError', status: 409 });
+});
+
+test('a partial199-plus1 scan and a full scan deduplicate known pins without promoting scan completeness', () => {
+  const fx = boundedDrilldown({ leftScan: 'mixed', stamps: ['2026-11-01T01:00:00.000000Z', '2026-11-01T02:00:00.000000Z'] }), model = fx.run();
+  expect(fx.left.coverage).toMatchObject({ uniqueRecordsScanned: 200, unscannedRecords: 1, complete: false });
+  expect(model.drilldowns[0].state).toBe('partial'); expect(model.drilldowns[0].records).toHaveLength(2);
+  expect(new Set(model.drilldowns[0].records.map(row => row.pin.id)).size).toBe(2);
+  expect(model.drilldowns[0].records.map(row => [row.inLeftWindow, row.inRightWindow])).toEqual([[true, true], [true, true]]);
+});
+
+test('contradictory metadata for a repeated immutable pin still fails closed', () => {
+  const fx = boundedDrilldown({ leftScan: 'mixed', stamps: ['2026-11-01T01:00:00.000000Z', '2026-11-01T02:00:00.000000Z'] });
+  fx.rightPack.locations[0].records[0] = { ...fx.rightPack.locations[0].records[0], recordedAt: '2026-11-01T02:00:00.000001Z' };
+  const conflict = aggregate(fx.request.right, fx.rightPack); let denied;
+  try { explain(fx.request, fx.left, conflict, [], {}, {}); } catch (error) { denied = error; }
+  expect(denied).toMatchObject({ name: 'EnterpriseRegionalExplanationError', status: 503 });
+});
+
+const microWindows = [
+  ['identical', ['000000', '000004'], ['000000', '000004'], [[false, false], [true, true], [true, true], [true, true], [true, true], [false, false], [false, false], [false, false]], true],
+  ['disjoint-touching', ['000000', '000003'], ['000003', '000006'], [[false, false], [true, false], [true, false], [true, false], [false, true], [false, true], [false, true], [false, false]], false],
+  ['overlapping', ['000000', '000004'], ['000002', '000006'], [[false, false], [true, false], [true, false], [true, true], [true, true], [false, true], [false, true], [false, false]], true],
+];
+test.each(microWindows.flatMap(row => ['full', 'left-budget', 'right-budget'].map(scan => [row[0], scan, row])))('%s windows / %s preserve exact scoped half-open microsecond membership', (_label, scan, [, left, right, expected, overlapping]) => {
+  const instant = micros => '2026-11-01T00:00:00.' + micros + 'Z';
+  const stamps = ['2026-10-31T23:59:59.999999Z', ...['000000', '000001', '000002', '000003', '000004', '000005', '000006'].map(instant)];
+  const fx = boundedDrilldown({ leftScan: scan === 'left-budget' ? 'budget' : 'full', rightScan: scan === 'right-budget' ? 'budget' : 'full', stamps,
+    leftWindow: { fromInclusive: instant(left[0]), untilExclusive: instant(left[1]) }, rightWindow: { fromInclusive: instant(right[0]), untilExclusive: instant(right[1]) }, displayTimeZone: 'America/New_York' });
+  const model = fx.run(), drilldown = model.drilldowns[0]; expect(drilldown.records).toHaveLength(stamps.length);
+  for (const [index, stamp] of stamps.entries()) { const row = drilldown.records.find(value => value.recordedAt === stamp); expect([row.inLeftWindow, row.inRightWindow]).toEqual(expected[index]); }
+  expect(model.comparison.overlappingWindows).toBe(overlapping); expect(drilldown.state).toBe(scan === 'full' ? 'available' : 'partial');
+  expect(model.comparison.metrics.location_lifecycle_records.state).toBe(scan === 'full' ? 'available' : 'unavailable');
+  expect(fx.left.coverage.uniqueRecordsScanned).toBe(scan === 'left-budget' ? 200 : stamps.length);
+  expect(fx.right.coverage.uniqueRecordsScanned).toBe(scan === 'right-budget' ? 200 : stamps.length);
+});

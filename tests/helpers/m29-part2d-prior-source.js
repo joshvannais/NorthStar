@@ -62,8 +62,11 @@ async function startAcceptedPriorProcess(fixture, options = {}) {
   try {
     const deadline = Date.now() + 60000;
     while (!fs.existsSync(path.join(control, 'ready.json'))) {
-      if (options.expectMissing293 && fs.existsSync(path.join(control, 'failure.json'))) return { ...await value.stop(), startupDenied: true };
-      assert(!exited && Date.now() < deadline && !fs.existsSync(path.join(control, 'failure.json')), 'Accepted prior process startup failed; inspect immutable child log'); await new Promise(resolve => setTimeout(resolve, 25));
+      // Observe the asynchronously published failure once per poll. A second
+      // read could turn the expected missing293 refusal into a setup failure.
+      const failed = fs.existsSync(path.join(control, 'failure.json'));
+      if (options.expectMissing293 && failed) return { ...await value.stop(), startupDenied: true };
+      assert(!exited && Date.now() < deadline && !failed, 'Accepted prior process startup failed; inspect immutable child log'); await new Promise(resolve => setTimeout(resolve, 25));
     }
     ready = JSON.parse(fs.readFileSync(path.join(control, 'ready.json'), 'utf8')); assert.equal(ready.pid, child.pid); assert.equal(ready.nonce, nonce); assert.equal(ready.source, BASE);
     assert.equal(ready.database, fixture.database.databaseName); assert.equal(ready.runtime, fixture.roles.runtime); assert.equal(ready.port, Number(process.env.M19_EXPECTED_PG_PORT));

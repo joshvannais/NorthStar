@@ -7,6 +7,24 @@ const { learningEvidence, forecastEvidence, compare, explain } = require('../../
 const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const pin = (n, revision = 1) => ({ id: id(n), revision, digest: 'a'.repeat(64) });
 const clone = value => JSON.parse(JSON.stringify(value));
+// Controlled owning-projection shapes; genuine persisted M25 cases are separate.
+const learningDomains = ['labor', 'travel', 'equipment', 'materials', 'customer', 'scope', 'financial'];
+function reviewProjection(required, evidence, items = []) {
+  const domains = learningDomains.map(domain => ({ domain, required: required.includes(domain), nodeCount: evidence[domain]?.count || 0,
+    nodeKinds: [...(evidence[domain]?.kinds || [])], status: evidence[domain]?.status || (required.includes(domain) ? 'missing' : 'not_required') }));
+  const covered = domains.filter(row => row.required && row.status === 'covered').length, missing = domains.filter(row => row.status === 'missing').length;
+  const complete = !missing && !items.length;
+  return { freshness: { status: 'current' }, completeness: { complete, status: complete ? 'complete' : 'needs_attention', requiredDomainCount: required.length,
+    coveredRequiredDomainCount: covered, missingRequiredDomainCount: missing },
+  coverage: { requiredDomains: [...required], domains, nodeCount: domains.reduce((sum, row) => sum + row.nodeCount, 0), coveredDomainCount: domains.filter(row => row.nodeCount).length },
+  conflicts: { status: items.length ? 'needs_review' : 'clear', count: items.length, items: items.map(clone) } };
+}
+const coveredScope = { count: 1, kinds: ['external_project'], status: 'covered' }, coveredFinancial = { count: 1, kinds: ['external_financial'], status: 'covered' };
+const scopeConflict = { domain: 'scope', claimSlot: 'scope_delivery', nodeCount: 2, nodeKinds: ['external_project'], status: 'needs_review' };
+function controlledReview(required, evidence, items = []) {
+  const { learning, request } = material(); learning.current.requiredDomains = [...required]; learning.current.evaluation = reviewProjection(required, evidence, items);
+  learning.history = [clone(learning.current)]; return { learning, reference: request.learningEstimates[0].reference };
+}
 function material() {
   const region = { reference: { kind: 'region_identity', organizationId: id(1), id: id(2) }, pin: pin(3) };
   const left = { contract: r.CONTRACT, regions: [region], window: { fromInclusive: '2026-11-01T00:00:00.000000Z', untilExclusive: '2026-11-02T00:00:00.000000Z' }, displayTimeZone: 'UTC' };
@@ -18,8 +36,8 @@ function material() {
       { pin: pin(6), recordedAt: '2026-10-31T12:00:00.000000Z', action: 'create' }] }] };
   const actual = aggregate(left, pack);
   const learning = { activeConsent: true, current: { id: id(9), estimateId: id(8), revision: 1, graphId: id(10), graphRevision: 1, requiredDomains: ['scope'],
-    evaluation: { freshness: { status: 'current' }, completeness: { complete: true, status: 'complete', requiredDomainCount: 1, coveredRequiredDomainCount: 1, missingRequiredDomainCount: 0 },
-      coverage: { requiredDomains: ['scope'], domains: [] }, conflicts: { status: 'clear', count: 0, items: [] } }, fresh: true, available: true, needsRefresh: false, digest: 'b'.repeat(64) }, history: [], total: 1, truncated: false };
+    evaluation: reviewProjection(['scope'], { labor: { count: 1, kinds: ['native_labor'], status: 'covered' }, scope: coveredScope, financial: coveredFinancial }),
+    fresh: true, available: true, needsRefresh: false, digest: 'b'.repeat(64) }, history: [], total: 1, truncated: false };
   const forecast = { version: 'm26-paid-journey-v1', state: 'unavailable', reason: 'approved_price_settings_not_current', run: null, review: null,
     targetKey: 'revenue.approved_price_flow', syntheticImplementationEvidenceOnly: true, liveValidationAvailable: false, automaticActionAuthorized: false };
   learning.history = [clone(learning.current)];
@@ -76,7 +94,55 @@ test('missing consent, missing evaluation, stale evaluation and current incomple
   const stale = clone(learning); Object.assign(stale.current, { fresh: false, available: false, needsRefresh: true, requiredDomains: [], evaluation: null });
   expect(learningEvidence(stale, ref)).toMatchObject({ state: 'stale', evaluation: null, requiredDomains: null });
   const incomplete = clone(learning); Object.assign(incomplete.current.evaluation.completeness, { complete: false, status: 'needs_attention', coveredRequiredDomainCount: 0, missingRequiredDomainCount: 1 });
+  Object.assign(incomplete.current.evaluation.coverage.domains[5], { nodeCount: 0, nodeKinds: [], status: 'missing' });
+  incomplete.current.evaluation.coverage.nodeCount = 2; incomplete.current.evaluation.coverage.coveredDomainCount = 2;
   expect(learningEvidence(incomplete, ref).state).toBe('insufficient');
+});
+test('current required overlap is insufficient, neither covered nor missing, and owning details remain verbatim', () => {
+  const fx = controlledReview(['scope'], { scope: { count: 2, kinds: ['external_project'], status: 'needs_review' }, financial: coveredFinancial }, [scopeConflict]);
+  const before = clone(fx.learning), result = learningEvidence(fx.learning, fx.reference);
+  expect(result).toMatchObject({ state: 'insufficient', reason: 'owning_review_reports_overlapping_evidence', regionalAttribution: 'unavailable', causalityEstablished: false });
+  expect(result.evaluation).toEqual(fx.learning.current.evaluation); expect(result.evaluation.completeness).toMatchObject({ requiredDomainCount: 1, coveredRequiredDomainCount: 0, missingRequiredDomainCount: 0 });
+  expect(fx.learning).toEqual(before);
+});
+const materialConflicts = [
+  { domain: 'materials', claimSlot: 'material_cost', nodeCount: 2, nodeKinds: ['imported_material_cost'], status: 'needs_review' },
+  { domain: 'materials', claimSlot: 'material_quantity', nodeCount: 2, nodeKinds: ['imported_material_quantity'], status: 'needs_review' },
+];
+test('two conflicted claim slots in one required domain count as one review domain', () => {
+  const fx = controlledReview(['materials'], { materials: { count: 4, kinds: ['imported_material_cost', 'imported_material_quantity'], status: 'needs_review' }, financial: coveredFinancial }, materialConflicts);
+  const result = learningEvidence(fx.learning, fx.reference); expect(result.state).toBe('insufficient');
+  expect(result.evaluation.conflicts.count).toBe(2); expect(result.evaluation.completeness).toMatchObject({ requiredDomainCount: 1, coveredRequiredDomainCount: 0, missingRequiredDomainCount: 0 });
+});
+test('mixed required covered, missing and conflicted domains preserve exact distinct-domain counts', () => {
+  const fx = controlledReview(['equipment', 'labor', 'materials', 'scope'], { labor: { count: 1, kinds: ['native_labor'], status: 'covered' },
+    materials: { count: 4, kinds: ['imported_material_cost', 'imported_material_quantity'], status: 'needs_review' }, scope: coveredScope, financial: coveredFinancial }, materialConflicts);
+  expect(learningEvidence(fx.learning, fx.reference)).toMatchObject({ state: 'insufficient', reason: 'owning_review_reports_missing_or_overlapping_evidence',
+    evaluation: { completeness: { requiredDomainCount: 4, coveredRequiredDomainCount: 2, missingRequiredDomainCount: 1 }, conflicts: { count: 2 } } });
+});
+test('optional overlap prevents complete review without inventing missing required coverage', () => {
+  const fx = controlledReview(['financial'], { scope: { count: 2, kinds: ['external_project'], status: 'needs_review' }, financial: coveredFinancial }, [scopeConflict]);
+  expect(learningEvidence(fx.learning, fx.reference)).toMatchObject({ state: 'insufficient', evaluation: { completeness: { requiredDomainCount: 1, coveredRequiredDomainCount: 1, missingRequiredDomainCount: 0 } } });
+});
+const invalidReviews = [
+  ['covered count', e => { e.completeness.coveredRequiredDomainCount++; }], ['missing count', e => { e.completeness.missingRequiredDomainCount++; }],
+  ['required count', e => { e.completeness.requiredDomainCount++; }], ['overlap called complete', e => { e.completeness.complete = true; e.completeness.status = 'complete'; }],
+  ['conflict count', e => { e.conflicts.count++; }], ['clear conflicts with items', e => { e.conflicts.status = 'clear'; }],
+  ['duplicate conflict slot', e => { e.conflicts.items.push(clone(e.conflicts.items[0])); e.conflicts.count++; }],
+  ['unknown conflict slot', e => { e.conflicts.items[0].claimSlot = 'scopeDelivery'; }], ['foreign conflict domain', e => { e.conflicts.items[0].domain = 'financial'; }],
+  ['wrong slot kind', e => { e.conflicts.items[0].nodeKinds = ['external_financial']; }], ['one-node conflict', e => { e.conflicts.items[0].nodeCount = 1; }],
+  ['conflict exceeds domain', e => { e.conflicts.items[0].nodeCount = 3; }], ['unreported overlap', e => { e.conflicts.items = []; e.conflicts.count = 0; e.conflicts.status = 'clear'; }],
+  ['required flag', e => { e.coverage.domains[5].required = false; }], ['overlap called covered', e => { e.coverage.domains[5].status = 'covered'; }],
+  ['overlap called missing', e => { e.coverage.domains[5].status = 'missing'; }], ['missing domain row', e => { e.coverage.domains.splice(0, 1); }],
+  ['duplicate domain', e => { e.coverage.domains[0] = clone(e.coverage.domains[1]); }], ['domain ordering', e => { e.coverage.domains.reverse(); }],
+  ['duplicate kind', e => { e.coverage.domains[5].nodeKinds.push('external_project'); }], ['unknown kind', e => { e.coverage.domains[5].nodeKinds = ['project']; }],
+  ['fractional domain count', e => { e.coverage.domains[5].nodeCount = 2.5; }], ['negative domain count', e => { e.coverage.domains[5].nodeCount = -1; }],
+  ['aggregate node count', e => { e.coverage.nodeCount++; }], ['aggregate domain count', e => { e.coverage.coveredDomainCount++; }],
+  ['required coverage mismatch', e => { e.coverage.requiredDomains = ['financial']; }],
+];
+test.each(invalidReviews)('malformed owning %s remains unavailable', (_label, mutate) => {
+  const fx = controlledReview(['scope'], { scope: { count: 2, kinds: ['external_project'], status: 'needs_review' }, financial: coveredFinancial }, [clone(scopeConflict)]);
+  mutate(fx.learning.current.evaluation); expect(() => learningEvidence(fx.learning, fx.reference)).toThrow(c.EnterpriseRegionalExplanationError);
 });
 test.each(['fresh', 'available', 'needsRefresh', 'digest', 'requiredDomains', 'evaluation'])('missing owning learning %s is unavailable', field => {
   const { request, learning } = material(); delete learning.current[field]; expect(() => learningEvidence(learning, request.learningEstimates[0].reference)).toThrow();

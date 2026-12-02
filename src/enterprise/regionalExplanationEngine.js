@@ -6,6 +6,57 @@ const { digest, same } = require('./regionalReadEngine');
 const { verifiedJourney } = require('../forecasting/forecastPaidJourneyRepository');
 const HEX = /^[0-9a-f]{64}$/;
 function unavailable() { throw new c.EnterpriseRegionalExplanationError(); }
+// Closed projection vocabulary from owning124/125, not a new evaluation or
+// source-selection algorithm. Check its stored domain/slot/count coherence.
+const LEARNING_CLAIMS = {
+  labor: { labor_work: ['imported_labor', 'native_labor'] }, travel: { travel_route: ['imported_travel'] },
+  equipment: { equipment_use: ['imported_asset', 'native_equipment'] },
+  materials: { material_cost: ['imported_material_cost'], material_quantity: ['imported_material_quantity', 'native_material'] },
+  customer: { customer_response: ['external_customer'] }, scope: { scope_delivery: ['external_project'] },
+  financial: { financial_actuals: ['external_financial'] },
+};
+function coherentLearningCoverage(evaluation, requiredDomains) {
+  const domains = Object.keys(LEARNING_CLAIMS), coverage = evaluation.coverage, conflicts = evaluation.conflicts, completeness = evaluation.completeness;
+  const count = value => Number.isSafeInteger(value) && value >= 0 && value <= 100;
+  const kinds = (values, allowed) => Array.isArray(values) && values.length <= allowed.length &&
+    values.every((kind, index) => allowed.includes(kind) && (!index || kind > values[index - 1]));
+  if (!coverage || !Array.isArray(coverage.domains) || coverage.domains.length !== domains.length ||
+      !same(coverage.requiredDomains, requiredDomains) || !count(coverage.nodeCount) || coverage.nodeCount < 2 ||
+      !count(coverage.coveredDomainCount) || coverage.coveredDomainCount < 2 || coverage.coveredDomainCount > domains.length ||
+      !conflicts || !Array.isArray(conflicts.items) || !count(conflicts.count) || conflicts.count !== conflicts.items.length ||
+      conflicts.status !== (conflicts.count ? 'needs_review' : 'clear')) return false;
+  const slots = domains.flatMap(domain => Object.keys(LEARNING_CLAIMS[domain]).sort().map(slot => domain + '/' + slot)), bySlot = new Map();
+  let previous = -1;
+  for (const item of conflicts.items) {
+    if (!item || typeof item !== 'object') return false;
+    const key = item.domain + '/' + item.claimSlot, ordinal = slots.indexOf(key), allowed = LEARNING_CLAIMS[item.domain]?.[item.claimSlot];
+    if (!allowed || ordinal <= previous || item.status !== 'needs_review' || !count(item.nodeCount) || item.nodeCount < 2 ||
+        !kinds(item.nodeKinds, allowed) || !item.nodeKinds.length || item.nodeKinds.length > item.nodeCount) return false;
+    previous = ordinal; bySlot.set(key, item);
+  }
+  let nodes = 0, occupiedDomains = 0, covered = 0, missing = 0, reviewRequired = 0;
+  for (const [index, domain] of domains.entries()) {
+    const row = coverage.domains[index], claims = LEARNING_CLAIMS[domain], allowed = Object.values(claims).flat(), required = requiredDomains.includes(domain);
+    if (!row || row.domain !== domain || row.required !== required || !count(row.nodeCount) || !kinds(row.nodeKinds, allowed) ||
+        Boolean(row.nodeCount) !== Boolean(row.nodeKinds.length) || row.nodeKinds.length > row.nodeCount) return false;
+    let slotNodes = 0, needsReview = false;
+    for (const [slot, members] of Object.entries(claims)) {
+      const present = row.nodeKinds.filter(kind => members.includes(kind)), conflict = bySlot.get(domain + '/' + slot);
+      if (conflict) {
+        if (!same(conflict.nodeKinds, present)) return false;
+        slotNodes += conflict.nodeCount; needsReview = true;
+      } else { if (present.length > 1) return false; slotNodes += present.length; }
+    }
+    if (slotNodes !== row.nodeCount || row.status !== (!row.nodeCount ? required ? 'missing' : 'not_required' : needsReview ? 'needs_review' : 'covered')) return false;
+    nodes += row.nodeCount; if (row.nodeCount) occupiedDomains++;
+    if (required) { if (!row.nodeCount) missing++; else if (needsReview) reviewRequired++; else covered++; }
+  }
+  // Conflicts count claim slots; completeness counts distinct required domains.
+  return nodes === coverage.nodeCount && occupiedDomains === coverage.coveredDomainCount &&
+    completeness.requiredDomainCount === requiredDomains.length && completeness.coveredRequiredDomainCount === covered &&
+    completeness.missingRequiredDomainCount === missing && covered + missing + reviewRequired === requiredDomains.length &&
+    completeness.complete === (missing === 0 && conflicts.count === 0);
+}
 function learningEvidence(raw, reference) {
   if (!raw || typeof raw.activeConsent !== 'boolean' || !Array.isArray(raw.history) || raw.history.length > 20 ||
       !Number.isSafeInteger(raw.total) || raw.total < 0 || raw.history.length !== Math.min(raw.total, 20) || raw.truncated !== (raw.total > 20) ||
@@ -35,14 +86,10 @@ function learningEvidence(raw, reference) {
       evaluation.completeness.complete !== (evaluation.completeness.status === 'complete') ||
       !Array.isArray(current.requiredDomains) || current.requiredDomains.length < 1 || current.requiredDomains.length > 7 ||
       current.requiredDomains.some((domain, index) => !['labor', 'travel', 'equipment', 'materials', 'customer', 'scope', 'financial'].includes(domain) || index && domain <= current.requiredDomains[index - 1])) return unavailable();
-  if (evaluation.freshness?.status !== 'current' || !same(evaluation.coverage?.requiredDomains, current.requiredDomains) ||
-      !Array.isArray(evaluation.coverage?.domains) || !Number.isSafeInteger(evaluation.conflicts?.count) || evaluation.conflicts.count < 0 ||
-      !['clear', 'needs_review'].includes(evaluation.conflicts.status) || !Array.isArray(evaluation.conflicts.items) ||
-      evaluation.conflicts.items.length !== evaluation.conflicts.count || evaluation.completeness.requiredDomainCount !== current.requiredDomains.length ||
-      !['coveredRequiredDomainCount', 'missingRequiredDomainCount'].every(key => Number.isSafeInteger(evaluation.completeness[key]) && evaluation.completeness[key] >= 0) ||
-      evaluation.completeness.coveredRequiredDomainCount + evaluation.completeness.missingRequiredDomainCount !== current.requiredDomains.length) return unavailable();
+  if (evaluation.freshness?.status !== 'current' || !coherentLearningCoverage(evaluation, current.requiredDomains)) return unavailable();
   return { ...base, state: evaluation.completeness.complete ? 'available' : 'insufficient',
-    reason: evaluation.completeness.complete ? null : 'owning_review_reports_missing_evidence', pin,
+    reason: evaluation.completeness.complete ? null : evaluation.conflicts.count ?
+      evaluation.completeness.missingRequiredDomainCount ? 'owning_review_reports_missing_or_overlapping_evidence' : 'owning_review_reports_overlapping_evidence' : 'owning_review_reports_missing_evidence', pin,
     requiredDomains: current.requiredDomains, evaluation };
 }
 function forecastEvidence(raw, organizationId) {

@@ -3,7 +3,10 @@
 // unchanged owning HTTP contracts. No SQL response replacement or provider.
 const crypto = require('node:crypto'), assert = require('node:assert/strict');
 const { ingestLead } = require('../../src/services/canonicalGraphService');
-async function createStoredLearningEvaluation(f, actor) {
+async function createStoredLearningEvaluation(f, actor, options = {}) {
+  assert(Object.keys(options).every(key => ['projectSources', 'requiredDomains'].includes(key)));
+  const projectSources = options.projectSources === undefined ? 1 : options.projectSources;
+  assert(Number.isSafeInteger(projectSources) && projectSources >= 1 && projectSources <= 3);
   const key = crypto.randomUUID();
   const result = await ingestLead(f.db.getPool(), {
     tenantContext: { organizationId: actor.organizationId, trusted: true }, idempotencyKey: key, sourceVersion: 'm29-3c-fictional-learning-fixture-v1',
@@ -17,7 +20,9 @@ async function createStoredLearningEvaluation(f, actor) {
   assert.equal(result.status, 201); const estimateId = result.body.ids.estimate;
   const post = async (url, body) => { const response = await f.json(actor, url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify(body) });
     assert([200, 201].includes(response.status), 'Owning fictional M25 fixture request failed: ' + url + ' ' + JSON.stringify(response.body)); return response.body.data; };
-  const sourceKey = 'region.evidence', projectReference = 'project-' + key;
+  const projects = [];
+  for (let index = 0; index < projectSources; index++) {
+  const sourceKey = index ? 'region.evidence.' + index : 'region.evidence', projectReference = 'project-' + key + (index ? '-' + index : '');
   const root = '/api/v1/learning/external-project-change-order-sources/' + sourceKey;
   const consent = (await post(root + '/consent', { action: 'grant', expectedRevision: 0, expectedDigest: 'none', reason: 'Use explicit fictional project scope evidence.', confirmed: true, confirmationVersion: 'm25-external-project-change-order-import-consent-v1' })).consent;
   await post(root + '/batches', { schemaVersion: 'm25-external-project-change-order-v1', mode: 'historical_backfill', expectedConsentRevision: consent.revision, expectedConsentDigest: consent.digest,
@@ -37,6 +42,8 @@ async function createStoredLearningEvaluation(f, actor) {
   const purpose = (await post(outcomeRoot + '/consent', { action: 'grant', expectedRevision: 0, expectedDigest: 'none', reason: 'Use reviewed fictional project outcomes.', confirmed: true, confirmationVersion: 'm25-external-project-outcome-consent-v1' })).consent;
   const observation = (await post(outcomeRoot + '/outcomes', { estimateId, projectReference, expectedConsentRevision: purpose.revision, expectedConsentDigest: purpose.digest,
     reason: 'Record reviewed fictional outcome.', confirmed: true, confirmationVersion: 'm25-external-project-outcome-observation-v1' })).observation;
+  projects.push({ sourceKey, projectReference, sourceConsent: consent, node: { nodeKind: 'external_project', observationId: observation.id, locator: { sourceKey, projectReference } } });
+  }
   // The owning graph requires at least two distinct observations. Add the
   // unchanged financial import/outcome lane, not a fabricated second graph node.
   const financialSource = 'region.financial', financialRoot = '/api/v1/learning/external-financial-sources/' + financialSource;
@@ -57,10 +64,10 @@ async function createStoredLearningEvaluation(f, actor) {
     reason: 'Review explicit connected fictional outcomes.', confirmed: true, confirmationVersion: 'm25-job-outcome-graph-consent-v1' })).consent;
   const graphRoot = '/api/v1/learning/estimates/' + estimateId + '/job-outcome-graph';
   const graph = (await post(graphRoot, { expectedConsentRevision: graphConsent.revision, expectedConsentDigest: graphConsent.digest,
-    nodes: [{ nodeKind: 'external_project', observationId: observation.id, locator: { sourceKey, projectReference } }, { nodeKind: 'external_financial', observationId: financialObservation.id, locator: { sourceKey: financialSource } }], reason: 'Connect exact current fictional scope outcome.', confirmed: true, confirmationVersion: 'm25-job-outcome-graph-v1' })).graph;
-  const evaluation = (await post(graphRoot + '/evaluation', { expectedGraphRevision: graph.revision, expectedGraphDigest: graph.digest, requiredDomains: ['scope'],
+    nodes: [...projects.map(project => project.node), { nodeKind: 'external_financial', observationId: financialObservation.id, locator: { sourceKey: financialSource } }], reason: 'Connect exact current fictional scope outcome.', confirmed: true, confirmationVersion: 'm25-job-outcome-graph-v1' })).graph;
+  const evaluation = (await post(graphRoot + '/evaluation', { expectedGraphRevision: graph.revision, expectedGraphDigest: graph.digest, requiredDomains: options.requiredDomains === undefined ? ['scope'] : options.requiredDomains,
     reason: 'Review exact fictional scope evidence coverage.', confirmed: true, confirmationVersion: 'm25-job-outcome-graph-evaluation-v1' })).evaluation;
-  assert.equal(evaluation.fresh, true); assert.equal(evaluation.evaluation.completeness.complete, true);
-  return { estimateId, graphRoot, graphConsent, graph, evaluation, sourceKey, projectReference, sourceConsent: consent };
+  assert.equal(evaluation.fresh, true); if (projectSources === 1 && !options.requiredDomains) assert.equal(evaluation.evaluation.completeness.complete, true);
+  return { estimateId, graphRoot, graphConsent, graph, evaluation, sourceKey: projects[0].sourceKey, projectReference: projects[0].projectReference, sourceConsent: projects[0].sourceConsent };
 }
 module.exports = { createStoredLearningEvaluation };

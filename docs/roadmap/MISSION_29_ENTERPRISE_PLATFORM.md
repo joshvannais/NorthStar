@@ -2,7 +2,7 @@
 
 Status: **Approved frozen8parts/44slices.1A-1F,2A-2G and3A-3B terminally released;3C is the sole writer candidate pending NEW independent audit/release. Fifteen accepted releases;28 later slices not started.**
 
-PR630 remains open on rejected source3aa027363c7af7cde9679e25604514728bbad0e7. Its normal review and independent reproduction found a P2 in known-record window membership under asymmetric scan-budget exhaustion; earlier source acceptance is revoked. The bounded3C correction preserves partial completeness and authorized leg scope without extra history scans. Corrected source remains unpublished pending all final producer gates, a NEW complete independent cumulative audit and exact-head re-review. No3C merge, deployment or terminal acceptance has occurred;3D remains future.
+PR630 remains open on rejected source86b74b65bc4f8ba4e75a8a5228b2bbbf7c796e46. The earlier3aa02736 window-membership correction is preserved, but normal review and independent genuine M25 reproduction found a second P2: required-domain overlap is current and insufficient, neither covered nor missing. Source86's acceptance is revoked. The bounded3C correction validates canonical domain/claim-slot/count coherence and preserves owning evaluations verbatim, without new source queries or owning SQL changes. New source remains unpublished pending final exact-head gates, a NEW complete independent cumulative audit and normal re-review. No3C merge, deployment or terminal acceptance has occurred;3D remains future.
 
 ## Approval and immutable source
 

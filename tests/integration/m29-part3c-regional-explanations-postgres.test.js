@@ -142,6 +142,53 @@ enabled('Mission29 3C actual restricted PostgreSQL, current owning evidence and 
     expect(projected).toMatchObject({ state: 'available', regionalAttribution: 'unavailable', coverageReviewOnly: true, causalityEstablished: false });
     expect(projected.evaluation).toEqual(evidence.evaluation.evaluation); expect(projected.pin.id).toBe(evidence.evaluation.id); expect(await sourceRows()).toEqual(before);
   }, 30000);
+  test('genuine required overlap, optional overlap and mixed required coverage stay current and insufficient without choosing a source or writing owning evidence', async () => {
+    const evidence = await createStoredLearningEvaluation(f, a, { projectSources: 2 });
+    const request = body(); request.learningEstimates = [estimateRef(a, evidence.estimateId)];
+    const repository = new EnterpriseRegionalExplanationRepository(f.db.getPool());
+    const cases = [
+      { required: ['scope'], covered: 0, missing: 0, reason: 'owning_review_reports_overlapping_evidence' },
+      { required: ['financial'], covered: 1, missing: 0, reason: 'owning_review_reports_overlapping_evidence' },
+      { required: ['equipment', 'financial', 'scope'], covered: 1, missing: 1, reason: 'owning_review_reports_missing_or_overlapping_evidence' },
+    ];
+    for (const [index, expected] of cases.entries()) {
+      if (index) {
+        const reviewed = await f.json(a, evidence.graphRoot + '/evaluation', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+          body: JSON.stringify({ expectedGraphRevision: evidence.graph.revision, expectedGraphDigest: evidence.graph.digest, requiredDomains: expected.required,
+            reason: 'Explicit local review of exact required coverage.', confirmed: true, confirmationVersion: 'm25-job-outcome-graph-evaluation-v1' }) });
+        expect(reviewed.status).toBe(201);
+      }
+      const owning = await f.json(a, evidence.graphRoot + '/evaluation'); expect(owning.status).toBe(200); const current = owning.body.data.current;
+      expect(current).toMatchObject({ fresh: true, available: true, needsRefresh: false, requiredDomains: expected.required,
+        evaluation: { completeness: { complete: false, status: 'needs_attention', requiredDomainCount: expected.required.length,
+          coveredRequiredDomainCount: expected.covered, missingRequiredDomainCount: expected.missing }, conflicts: { status: 'needs_review', count: 1 } } });
+      expect(current.evaluation.coverage.domains.find(row => row.domain === 'scope')).toMatchObject({ status: 'needs_review', nodeCount: 2, required: expected.required.includes('scope') });
+      expect(current.evaluation.conflicts.items[0]).toMatchObject({ domain: 'scope', claimSlot: 'scope_delivery', nodeCount: 2, nodeKinds: ['external_project'] });
+      const before = await sourceRows(); await guard.settled(); const privateBefore = index ? null : await guard.snapshot(), acl = await guard.acl();
+      const response = await post(a, request); expect(response.status).toBe(200); const projected = response.body.data.companyEvidence.learning[0];
+      expect(projected).toMatchObject({ state: 'insufficient', reason: expected.reason, scope: 'explicit_company_estimate', regionalAttribution: 'unavailable',
+        coverageReviewOnly: true, causalityEstablished: false, valuesReconciled: false, pin: { id: current.id, revision: current.revision, digest: current.digest, graphId: current.graphId, graphRevision: current.graphRevision } });
+      expect(projected.requiredDomains).toEqual(expected.required); expect(projected.evaluation).toEqual(current.evaluation);
+      const direct = await repository.explain(scope(a), request); expect(direct.companyEvidence.learning[0]).toEqual(projected);
+      await guard.settled(); expect(await sourceRows()).toEqual(before); expect(await guard.acl()).toEqual(acl);
+      if (!index) {
+        const requestId = response.body.requestId; expect(response.headers.get('x-request-id')).toBe(requestId);
+        const audits = (await f.owner.query("SELECT id,organization_id,user_id,action,entity_type,details FROM public.audit_logs WHERE details->>'requestId'=$1", [requestId])).rows;
+        expect(audits).toHaveLength(1); expect(audits[0]).toMatchObject({ organization_id: a.organizationId, user_id: a.userId, action: 'POST 200', entity_type: 'api_request', details: { requestId, afterState: { method: 'POST', path: endpoint, status: 200 } } });
+        const after = await guard.snapshot(), added = [];
+        for (const [company, old] of privateBefore.entries()) {
+          expect(after[company].organizationId).toBe(old.organizationId); expect(after[company].rows.filter(row => row.ledger !== 'audit_logs')).toEqual(old.rows.filter(row => row.ledger !== 'audit_logs'));
+          for (const row of old.rows.filter(row => row.ledger === 'audit_logs')) expect(after[company].rows.find(value => value.ledger === row.ledger && value.id === row.id)).toEqual(row);
+          added.push(...after[company].rows.filter(row => row.ledger === 'audit_logs' && !old.rows.some(rowBefore => rowBefore.ledger === row.ledger && rowBefore.id === row.id)).map(row => row.id));
+        }
+        expect(added).toEqual([audits[0].id]);
+      }
+    }
+    const beforeDenied = await sourceRows(); expect((await post(member, request)).status).toBe(403);
+    expect((await post(a, request, endpoint, { 'X-CSRF-Token': 'forged' })).status).toBe(403);
+    const foreign = body(b, bRegion); foreign.learningEstimates = [estimateRef(b, evidence.estimateId)]; expect((await post(b, foreign)).status).toBe(404);
+    expect(await sourceRows()).toEqual(beforeDenied);
+  }, 30000);
   test('genuine owning consent revocation hides stored learning details; regrant cannot resurrect old review', async () => {
     const evidence = await createStoredLearningEvaluation(f, a), request = body(); request.learningEstimates = [estimateRef(a, evidence.estimateId)];
     expect((await post(a, request)).body.data.companyEvidence.learning[0].state).toBe('available');

@@ -1,0 +1,150 @@
+'use strict';
+
+const c = require('../../src/enterprise/regionalExplanationContract');
+const r = require('../../src/enterprise/regionalReadContract');
+const { aggregate } = require('../../src/enterprise/regionalReadEngine');
+const { learningEvidence, forecastEvidence, compare, explain } = require('../../src/enterprise/regionalExplanationEngine');
+const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+const pin = (n, revision = 1) => ({ id: id(n), revision, digest: 'a'.repeat(64) });
+const clone = value => JSON.parse(JSON.stringify(value));
+function material() {
+  const region = { reference: { kind: 'region_identity', organizationId: id(1), id: id(2) }, pin: pin(3) };
+  const left = { contract: r.CONTRACT, regions: [region], window: { fromInclusive: '2026-11-01T00:00:00.000000Z', untilExclusive: '2026-11-02T00:00:00.000000Z' }, displayTimeZone: 'UTC' };
+  const request = { contract: c.CONTRACT, left, right: clone(left), learningEstimates: [{ reference: { kind: 'estimate_identity', organizationId: id(1), id: id(8) } }], forecast: 'current_paid_journey',
+    drilldowns: [{ reference: { kind: 'location_identity', organizationId: id(1), id: id(4) }, pin: pin(5, 2) }] };
+  const pack = { sourceClockObservedAt: '2026-11-03T00:00:00.000000Z', regions: [{ regionId: id(2), pin: pin(3), state: 'available', locations: [{ locationId: id(4), pin: pin(5, 2) }] }],
+    locations: [{ locationId: id(4), pin: pin(5, 2), total: 2, complete: true, records: [
+      { pin: pin(5, 2), recordedAt: '2026-11-01T12:00:00.000000Z', action: 'activate' },
+      { pin: pin(6), recordedAt: '2026-10-31T12:00:00.000000Z', action: 'create' }] }] };
+  const actual = aggregate(left, pack);
+  const learning = { activeConsent: true, current: { id: id(9), estimateId: id(8), revision: 1, graphId: id(10), graphRevision: 1, requiredDomains: ['scope'],
+    evaluation: { freshness: { status: 'current' }, completeness: { complete: true, status: 'complete', requiredDomainCount: 1, coveredRequiredDomainCount: 1, missingRequiredDomainCount: 0 },
+      coverage: { requiredDomains: ['scope'], domains: [] }, conflicts: { status: 'clear', count: 0, items: [] } }, fresh: true, available: true, needsRefresh: false, digest: 'b'.repeat(64) }, history: [], total: 1, truncated: false };
+  const forecast = { version: 'm26-paid-journey-v1', state: 'unavailable', reason: 'approved_price_settings_not_current', run: null, review: null,
+    targetKey: 'revenue.approved_price_flow', syntheticImplementationEvidenceOnly: true, liveValidationAvailable: false, automaticActionAuthorized: false };
+  learning.history = [clone(learning.current)];
+  return { request, pack, actual, learning, forecast };
+}
+test('detached frozen typed scope does not grant regional attribution, effect authority or a new accepted operation alias', () => {
+  const { request } = material(), normalized = c.normalize(request); request.drilldowns[0].pin.digest = 'f'.repeat(64);
+  expect(normalized.drilldowns[0].pin.digest).toBe('a'.repeat(64)); expect(Object.isFrozen(normalized.left.window)).toBe(true);
+  expect(c.operations()[0]).toMatchObject({ fixedRoles: ['owner', 'admin'], grantsAccess: false, forecastCalculationInvoked: false });
+});
+const invalidRequests = [
+  ['omitted evidence', x => { delete x.learningEstimates; }], ['null evidence', x => { x.learningEstimates = null; }],
+  ['undefined evidence', x => { x.learningEstimates = undefined; }], ['unknown version', x => { x.contract += '.next'; }],
+  ['caller grant', x => { x.authorized = true; }], ['wildcard forecast', x => { x.forecast = '*'; }],
+  ['fuzzy forecast', x => { x.forecast = 'Current_paid_journey'; }], ['foreign comparison', x => { x.right.regions[0].reference.organizationId = id(20); }],
+  ['foreign learning', x => { x.learningEstimates[0].reference.organizationId = id(20); }], ['same UUID wrong learning kind', x => { x.learningEstimates[0].reference.kind = 'location_identity'; }],
+  ['same UUID wrong drilldown kind', x => { x.drilldowns[0].reference.kind = 'estimate_identity'; }], ['duplicate estimate', x => { x.learningEstimates.push(clone(x.learningEstimates[0])); }],
+  ['excessive learning', x => { x.learningEstimates = [8, 9, 10].map(n => ({ reference: { kind: 'estimate_identity', organizationId: id(1), id: id(n) } })); }],
+  ['duplicate location', x => { x.drilldowns.push(clone(x.drilldowns[0])); }], ['omitted scope', x => { delete x.left.regions; }],
+  ['unknown pin', x => { x.drilldowns[0].pin.revision = 0; }], ['live provider claim', x => { x.provider = 'verified'; }],
+];
+test.each(invalidRequests)('%s denies exactly', (_label, change) => { const { request } = material(); change(request); expect(() => c.normalize(request)).toThrow(c.EnterpriseRegionalExplanationError); });
+test('accessors, sparse arrays and symbol fields cannot become trusted facts', () => {
+  const { request } = material(); Object.defineProperty(request, 'forecast', { enumerable: true, get() { throw new Error('must not execute'); } });
+  expect(() => c.normalize(request)).toThrow(c.EnterpriseRegionalExplanationError);
+  const other = material().request; other.learningEstimates = Array(1); expect(() => c.normalize(other)).toThrow();
+  const extra = material().request; extra[Symbol('grant')] = true; expect(() => c.normalize(extra)).toThrow();
+});
+test('actual count differences are descriptive and overlapping records are never added across sides', () => {
+  const { actual } = material(), result = compare(actual, actual);
+  expect(result.metrics.location_lifecycle_records).toMatchObject({ state: 'available', left: 1, right: 1, rightMinusLeft: 0, causalityEstablished: false });
+  expect(result.overlappingWindows).toBe(true); expect(result.overlappingLocations).toHaveLength(1);
+  expect(result.combinedTotal).toBeNull(); expect(result.actualVersusForecast.value).toBeNull();
+});
+test.each(['partial', 'unavailable'])('%s is not observed zero or a complete comparison', state => {
+  const { actual } = material(), other = clone(actual); Object.values(other.metrics).forEach(row => { row.state = state; row.complete = false; row.value = null; });
+  expect(compare(actual, other).metrics.location_lifecycle_records).toMatchObject({ state: 'unavailable', right: null, rightMinusLeft: null });
+});
+test('different duration or display timezone denies lifecycle comparison but retains window-independent member counts', () => {
+  const { actual } = material(), other = clone(actual); other.window.untilExclusive = '2026-11-03T00:00:00.000000Z';
+  expect(compare(actual, other).metrics.location_lifecycle_records.state).toBe('unavailable');
+  expect(compare(actual, other).metrics.registered_member_locations.state).toBe('available');
+  other.window = clone(actual.window); other.time.displayTimeZone = 'America/New_York'; expect(compare(actual, other).metrics.location_lifecycle_records.state).toBe('unavailable');
+});
+test('stored learning review reused verbatim and detached from causal/value/location ownership claims', () => {
+  const { request, learning } = material(), value = learningEvidence(learning, request.learningEstimates[0].reference);
+  expect(value.state).toBe('available'); expect(value.evaluation).toEqual(learning.current.evaluation);
+  expect(value).toMatchObject({ coverageReviewOnly: true, regionalAttribution: 'unavailable', causalityEstablished: false, valuesReconciled: false });
+});
+test('missing consent, missing evaluation, stale evaluation and current incomplete coverage remain different', () => {
+  const { request, learning } = material(), ref = request.learningEstimates[0].reference;
+  expect(learningEvidence({ activeConsent: false, current: null, history: [], total: 0, truncated: false }, ref).reason).toBe('current_learning_consent_unavailable');
+  const missing = clone(learning); missing.current = null; missing.total = 0; missing.history = []; expect(learningEvidence(missing, ref).reason).toBe('stored_evaluation_unavailable');
+  const stale = clone(learning); Object.assign(stale.current, { fresh: false, available: false, needsRefresh: true, requiredDomains: [], evaluation: null });
+  expect(learningEvidence(stale, ref)).toMatchObject({ state: 'stale', evaluation: null, requiredDomains: null });
+  const incomplete = clone(learning); Object.assign(incomplete.current.evaluation.completeness, { complete: false, status: 'needs_attention', coveredRequiredDomainCount: 0, missingRequiredDomainCount: 1 });
+  expect(learningEvidence(incomplete, ref).state).toBe('insufficient');
+});
+test.each(['fresh', 'available', 'needsRefresh', 'digest', 'requiredDomains', 'evaluation'])('missing owning learning %s is unavailable', field => {
+  const { request, learning } = material(); delete learning.current[field]; expect(() => learningEvidence(learning, request.learningEstimates[0].reference)).toThrow();
+});
+test('malformed partial learning material cannot become measured current coverage', () => {
+  const { request, learning } = material(); delete learning.current.evaluation.coverage; expect(() => learningEvidence(learning, request.learningEstimates[0].reference)).toThrow();
+});
+test('genuine unavailable/ready forecast states do not become a zero forecast or assumed currentness', () => {
+  const { forecast } = material(); expect(forecastEvidence(forecast, id(1))).toMatchObject({ state: 'unavailable', forecast: null, assumptions: { state: 'unavailable' } });
+  forecast.state = 'ready'; forecast.reason = null; expect(forecastEvidence(forecast, id(1)).state).toBe('insufficient');
+});
+test.each(['version', 'run', 'review', 'state', 'automaticActionAuthorized', 'syntheticImplementationEvidenceOnly'])('missing forecast %s fails closed', field => {
+  const { forecast } = material(); delete forecast[field]; expect(() => forecastEvidence(forecast, id(1))).toThrow();
+});
+test('authorized drilldown deduplicates records while foreign/current-pin mismatch denies rather than silently selecting', () => {
+  const { request, actual, learning, forecast } = material();
+  const result = explain(request, actual, actual, [learningEvidence(learning, request.learningEstimates[0].reference)], forecastEvidence(forecast, id(1)), {});
+  expect(result.drilldowns[0].records).toHaveLength(2); expect(result.drilldowns[0].records[0]).toMatchObject({ inLeftWindow: true, inRightWindow: true });
+  expect(result.companyEvidence.regionalAllocationPerformed).toBe(false); expect(result.grantsAccess).toBe(false); expect(Object.isFrozen(result.actuals.left)).toBe(true);
+  const wrong = clone(request); wrong.drilldowns[0].reference.id = id(90); expect(() => explain(wrong, actual, actual, [], {}, {})).toThrow();
+  wrong.drilldowns[0].reference.id = id(4); wrong.drilldowns[0].pin = pin(91); expect(() => explain(wrong, actual, actual, [], {}, {})).toThrow();
+});
+test('changing observation clocks preserves factsDigest while changed pinned facts do not', () => {
+  const { request, actual } = material();
+  const first = explain(request, actual, actual, [], {}, { observedAt: 'first' });
+  const other = clone(actual); other.observation.sourceClockObservedAt = '2026-11-04T00:00:00.000000Z';
+  const next = explain(request, other, other, [], {}, { observedAt: 'later' }); expect(next.factsDigest).toBe(first.factsDigest);
+  const changed = clone(other); changed.scope.regions[0].pin.digest = 'c'.repeat(64); expect(explain(request, changed, changed, [], {}, {}).factsDigest).not.toBe(first.factsDigest);
+});
+function controlledCurrentForecast() {
+  // Controlled projection shape, NOT a claimed issued SQL run/IdP/provider or
+  // genuine canonical commercial-source eligibility proof.
+  const envelope = material().forecast, hash = 'a'.repeat(64);
+  return { ...envelope, state: 'current', reason: null, review: { availability: 'unavailable', reason: 'no_exact_receiving_adapter', requestReviewAvailable: true },
+    run: { id: id(70), createdAt: '2026-11-01T00:00:00.000000Z', cutoffAt: '2026-11-01T00:00:00.000000Z',
+      settings: { revision: 1, digest: hash }, source: { positionId: id(71), positionDigest: hash, sourceSnapshotDigest: hash, reportingWindowDigest: hash, featureSetDigest: hash,
+        scope: 'northstar_supported_commercial_sources_at_capture', naturalHistoryValidated: false, wholeBusinessCoverageValidated: false },
+      target: { key: 'revenue.approved_price_flow', definitionVersion: 'v1', semantic: 'future_human_approved_commercial_price_decisions' },
+      horizon: { grain: 'month', startsAt: '2026-12-01T00:00:00.000000Z', endsAt: '2027-01-01T00:00:00.000000Z' },
+      algorithm: { key: 'approved_price_carry_forward', version: 'm26-paid-approved-price-flow-v1', definitionDigest: hash, implementationDigest: hash, configurationDigest: hash },
+      output: { predictionKind: 'deterministic_point', value: { amount: '0.00' }, unit: { key: 'money', currency: 'USD' }, digest: hash },
+      explanation: { summary: 'Controlled stored-shape example', sourceCoverage: 'Current NorthStar-supported commercial records at capture time.',
+        missingEvidence: ['natural_observation_history', 'empirical_calibration', 'whole_business_coverage', 'live_provider_validation'],
+        doesNotMeasure: ['earned_revenue', 'cash', 'invoices', 'payments', 'collections'], digest: hash, customerSafe: true, advisoryOnly: true },
+      receipt: { organizationId: id(1), digest: hash }, currentness: { state: 'unchanged_candidate', revision: 1, digest: hash, adviceDisplayAuthorized: false },
+      review: { receiverAvailability: 'unavailable', receiverHref: null, receiverMutationCount: 0, history: [] }, automaticActionAuthorized: false, outboundCommunicationAuthorized: false } };
+}
+test('controlled current forecast shape reuses original stored money/output/explanation without advice, assumptions or regional allocation grants', () => {
+  const raw = controlledCurrentForecast(), value = forecastEvidence(raw, id(1)); expect(value.state).toBe('available'); expect(value.forecast.output).toEqual(raw.run.output);
+  expect(value.forecast.output.value.amount).toBe('0.00'); expect(value.forecast.explanation).toEqual(raw.run.explanation); expect(value.forecast.currentness.adviceDisplayAuthorized).toBe(false);
+  expect(value).toMatchObject({ adviceDisplayAuthorized: false, forecastRecalculated: false, regionalAttribution: 'unavailable', assumptions: { state: 'unavailable', value: null } });
+});
+test.each([
+  ['foreign receipt', x => { x.run.receipt.organizationId = id(99); }], ['missing amount', x => { x.run.output.value = null; }],
+  ['unknown currency', x => { x.run.output.unit.currency = null; }], ['missing horizon', x => { delete x.run.horizon; }],
+  ['reversed horizon', x => { x.run.horizon.endsAt = x.run.horizon.startsAt; }], ['advice grant', x => { x.run.currentness.adviceDisplayAuthorized = true; }],
+  ['live claim', x => { x.liveValidationAvailable = true; }], ['effect grant', x => { x.automaticActionAuthorized = true; }],
+  ['missing coverage', x => { delete x.run.source.wholeBusinessCoverageValidated; }], ['whole-business claim', x => { x.run.source.wholeBusinessCoverageValidated = true; }],
+  ['missing limitations', x => { delete x.run.explanation.missingEvidence; }], ['earned-revenue implication', x => { x.run.explanation.doesNotMeasure = []; }],
+])('controlled current %s cannot become authorized stored evidence', (_label, change) => { const raw = controlledCurrentForecast(); change(raw); expect(() => forecastEvidence(raw, id(1))).toThrow(); });
+test('controlled stale currentness suppresses original numeric forecast rather than returning it as actual/current', () => {
+  const raw = controlledCurrentForecast(); raw.run.currentness.state = 'stale'; raw.review.requestReviewAvailable = false;
+  const value = forecastEvidence(raw, id(1)); expect(value).toMatchObject({ state: 'stale', forecast: null });
+});
+test('stored learning comparisons require identical current review requirements and never compare monetary outcomes', () => {
+  const { request, actual, learning } = material(); const a = learningEvidence(learning, request.learningEstimates[0].reference);
+  const b = clone(a); b.reference.id = id(11); b.pin.id = id(12);
+  request.learningEstimates.push({ reference: b.reference });
+  expect(explain(request, actual, actual, [a, b], {}, {}).companyEvidence.learningComparison).toMatchObject({ state: 'available', sameStoredCompletenessVerdict: true, causalOrValueComparison: false });
+  const different = clone(b); different.requiredDomains = ['financial']; expect(explain(request, actual, actual, [a, different], {}, {}).companyEvidence.learningComparison.state).toBe('unavailable');
+});

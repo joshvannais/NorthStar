@@ -24,14 +24,15 @@ const enabled = process.env.M19_PG_ADMIN_URL && process.env.M29_DISPOSABLE_RESTA
         UNION ALL SELECT 'column',c.relname||'.'||a.attname,COALESCE(a.attacl::TEXT,'') FROM pg_class c JOIN pg_attribute a ON a.attrelid=c.oid WHERE c.relnamespace='public'::regnamespace AND a.attnum>0 AND NOT a.attisdropped
         UNION ALL SELECT 'function',p.oid::regprocedure::TEXT,COALESCE(p.proacl::TEXT,'') FROM pg_proc p WHERE p.pronamespace='public'::regnamespace ORDER BY kind,identity`)).rows;
     }
-    async function exactAudit(actor, result) {
-      let found = []; const requestId = result.body.requestId, deadline = Date.now() + 1250;
+    async function exactAudit(actor, result, expectedStatus = 200) {
+      let found = []; const requestId = expectedStatus === 404 ? result.body.error.requestId : result.body.requestId, deadline = Date.now() + 1250;
+      expect(result.status).toBe(expectedStatus);
       expect(requestId).toMatch(/^[0-9a-f-]{36}$/);
       do { found = (await f.owner.query("SELECT id,organization_id,user_id,action,entity_type,details FROM public.audit_logs WHERE details->>'requestId'=$1", [requestId])).rows;
         if (!found.length) await new Promise(resolve => setTimeout(resolve, 5));
       } while (!found.length && Date.now() < deadline);
-      expect(found).toHaveLength(1); expect(found[0]).toMatchObject({ organization_id: actor.organizationId, user_id: actor.userId, action: 'POST 200', entity_type: 'api_request', details: { requestId, afterState: { method: 'POST', path: '/api/enterprise/regional/explanations', status: 200 } } });
-      proof.audits.push({ id: found[0].id, company: actor.organizationId, actor: actor.userId, requestId, path: '/api/enterprise/regional/explanations', status: 200 }); return found[0].id;
+      expect(found).toHaveLength(1); expect(found[0]).toMatchObject({ organization_id: actor.organizationId, user_id: actor.userId, action: 'POST ' + expectedStatus, entity_type: 'api_request', details: { requestId, afterState: { method: 'POST', path: '/api/enterprise/regional/explanations', status: expectedStatus } } });
+      proof.audits.push({ id: found[0].id, company: actor.organizationId, actor: actor.userId, requestId, method: 'POST', path: '/api/enterprise/regional/explanations', status: expectedStatus }); return found[0].id;
     }
     async function unchanged(before, auditIds = []) {
       await guard.settled(); const after = await guard.snapshot(), added = [];
@@ -68,8 +69,9 @@ const enabled = process.env.M19_PG_ADMIN_URL && process.env.M29_DISPOSABLE_RESTA
       let stored = await guard.snapshot(); const sources = await rows(), acl = await security(), ownership = await Promise.all(worlds.map(world => f.ownershipSnapshot(world.actor)));
       for (const world of worlds) expect(sources.filter(row => row.organization_id === world.actor.organizationId && row.source === 'canonical_job_outcome_graph_evaluations').map(row => row.id)).toEqual([world.learning.evaluation.id]);
       const model = world => request(world.actor, '/api/enterprise/regional/explanations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(world.query) });
-      for (const world of worlds) expect((await model(world)).status).toBe(404);
-      stored = await unchanged(stored); proof.groups.push('genuine accepted d2c current292 process creates BOTH-company real M25 evaluations and canonical region/location histories; new3C absent404'); await stop();
+      const priorAudits = [];
+      for (const world of worlds) priorAudits.push(await exactAudit(world.actor, await model(world), 404));
+      stored = await unchanged(stored, priorAudits); proof.groups.push('genuine accepted d2c current292 process creates BOTH-company real M25 evaluations and canonical region/location histories; new3C absent404 with exactly2 attributable POST404 audits'); await stop();
       const facts = [];
       async function currentReads(first) {
         const audits = [];
@@ -84,8 +86,9 @@ const enabled = process.env.M19_PG_ADMIN_URL && process.env.M29_DISPOSABLE_RESTA
         expect(await Promise.all(worlds.map(world => f.ownershipSnapshot(world.actor)))).toEqual(ownership);
       }
       server = await startProcess(f, 'current'); await currentReads(true); proof.groups.push('genuine current process/repository reuse BOTH known stored M25 evaluations and source pins; exactly2 POST audits, no private/auth/business changes'); await stop();
-      server = await startProcess(f, 'prior'); for (const world of worlds) { expect((await model(world)).status).toBe(404); const existing = await request(world.actor, world.learning.graphRoot + '/evaluation'); expect(existing.status).toBe(200); expect(existing.body.data.current.id).toBe(world.learning.evaluation.id); }
-      stored = await unchanged(stored); expect(await rows()).toEqual(sources); expect(await security()).toEqual(acl); proof.groups.push('genuine accepted d2c same-schema rollback safely reads original owning evaluations; no missing-SQL refusal invented'); await stop();
+      const rollbackAudits = [];
+      server = await startProcess(f, 'prior'); for (const world of worlds) { rollbackAudits.push(await exactAudit(world.actor, await model(world), 404)); const existing = await request(world.actor, world.learning.graphRoot + '/evaluation'); expect(existing.status).toBe(200); expect(existing.body.data.current.id).toBe(world.learning.evaluation.id); }
+      stored = await unchanged(stored, rollbackAudits); expect(await rows()).toEqual(sources); expect(await security()).toEqual(acl); proof.groups.push('genuine accepted d2c same-schema rollback safely reads original owning evaluations; exactly2 attributable POST404 audits, no missing-SQL refusal invented'); await stop();
       await f.restartCluster(); proof.physicalRestart = true;
       server = await startProcess(f, 'current'); await currentReads(false); proof.groups.push('actual guarded PostgreSQL restart/current fresh process retains BOTH-company facts, owning rows, full ACL and ownership; exactly2 further POST audits');
       expect((await f.owner.query('SELECT count(*)::INTEGER AS count FROM public._migrations')).rows[0].count).toBe(292);

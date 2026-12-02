@@ -39,7 +39,7 @@ M26's234 reader explicitly requires READ COMMITTED; it cannot be silently relabe
 
 The composition has at most8 existing bounded read transactions, each with a monotonic10-second statement deadline,2-second lock bound and10-second idle-in-transaction bound; it adds no retries or cached authorization. Existing pool acquisition rules still apply. Observation clocks are outside facts digests, including nested3B observations, so identical pinned facts have identical digests across reload/processes; a digest is never bearer authority.
 
-All business/auth/private source rows are read-only. Inherited HTTP middleware can append an attributable security audit for a successful POST. Repository calls do not append that HTTP audit. Tests distinguish this from business effects and preserve all pre-existing audit rows; production verification remains root-owned GET/metadata-only with zero POSTs.
+All business/auth/private source rows are read-only. Inherited HTTP middleware can append an attributable security audit for a successful or denied POST, including a prior image's unavailable-route404. Repository calls do not append that HTTP audit. Tests require the exact company, actor, request ID, method, path and status for each permitted new audit and preserve all pre-existing audit rows; production verification remains root-owned GET/metadata-only with zero POSTs.
 
 ## Acceptance and evidence limits
 

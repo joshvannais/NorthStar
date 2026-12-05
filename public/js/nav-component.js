@@ -12,7 +12,9 @@
   'use strict';
 
   var ACTIVE_PAGE = '';
-  var AUXILIARY_PAGES = { 'report-a-bug': true };
+  // Regional is an auxiliary Settings surface, not a new fixed navigation
+  // capability or a mount of Settings' separate location-review controller.
+  var AUXILIARY_PAGES = { 'report-a-bug': true, regional: 'settings' };
   var bodyOverflowBeforeMenu = '';
 
   function demoRuntimeActive() {
@@ -282,7 +284,7 @@
         }
 
         var activeAllowed = AUXILIARY_PAGES[ACTIVE_PAGE] === true ||
-          items.some(function(item) { return item.id === ACTIVE_PAGE; });
+          items.some(function(item) { return item.id === ACTIVE_PAGE || item.id === AUXILIARY_PAGES[ACTIVE_PAGE]; });
         if (!activeAllowed) {
           root.setAttribute('data-northstar-navigation', 'denied');
           if (items.some(function(item) { return item.id === 'command-center'; })) {
@@ -390,7 +392,7 @@
         // Profile, Settings, and Integrations. That setup authority is useful on
         // broad operator pages but is intentionally not applicable to the
         // minimized employee Today surface.
-        if (ACTIVE_PAGE !== 'today' && AUXILIARY_PAGES[ACTIVE_PAGE] !== true) {
+        if (ACTIVE_PAGE !== 'today' && !AUXILIARY_PAGES[ACTIVE_PAGE]) {
           if (!document.querySelector('link[data-northstar-workspace-guidance]')) {
             var guidanceStyles = document.createElement('link');
             guidanceStyles.rel = 'stylesheet';

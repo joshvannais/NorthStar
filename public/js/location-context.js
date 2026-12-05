@@ -109,6 +109,15 @@
     return choice.kind === 'canonical' ? { path: '/api/enterprise/context/resolve-canonical', body: { contract: CANONICAL, binding: choice.binding, location: { reference: choice.reference, pin: choice.pin } } } :
       { path: '/api/enterprise/context/resolve', body: { contract: CONTEXT, binding: choice.binding, location: choice.reference } };
   }
+  // Fragment data is a request intent, never a stored selection or authority.
+  // It must match a freshly authorized current canonical choice at the target.
+  function parseHandoff(value) {
+    if (typeof value !== 'string' || value.indexOf('#location-review=') !== 0) return null;
+    var parts;
+    try { parts = decodeURIComponent(value.slice('#location-review='.length)).split(':'); } catch (_) { return invalid(); }
+    if (parts.length !== 5 || !/^[1-9][0-9]*$/.test(parts[3]) || String(Number(parts[3])) !== parts[3]) return invalid();
+    return Object.freeze({ company: id(parts[0]), locationId: id(parts[1]), pin: pin({ id: parts[2], revision: Number(parts[3]), digest: parts[4] }) });
+  }
   // Presentation only: retain raw server labels/references for all matching.
   // Codes derive from identity, never display order or a name-uniqueness rule.
   function presentChoices(choices) {
@@ -288,7 +297,11 @@
     var historyTitle = element('h3', 'Location history'), historyCount = element('p', '', 'location-context-note'), historyList = element('ol'); historyTitle.tabIndex = -1;
     var older = element('button', 'Older revisions', 'location-context-button'); older.type = 'button'; older.hidden = true;
     historyArea.append(historyTitle, historyCount, historyList, older); controls.append(label, select, reset, history);
-    section.append(top, note, status, controls, fullChoices, availability, selectedLabel, selectedReference, checked, links, historyArea);
+    var handoffArea = element('div', '', 'location-context-handoff');
+    var handoffRequest = null;
+    function readHandoff() { try { handoffRequest = parseHandoff(global.location.hash); } catch (_) { handoffRequest = 'invalid'; } }
+    readHandoff();
+    section.append(top, note, status, handoffArea, controls, fullChoices, availability, selectedLabel, selectedReference, checked, links, historyArea);
     main.insertBefore(section, main.firstChild);
     // These controls own only this review. Do not dirty a surrounding editor.
     ['input', 'change'].forEach(function (name) { section.addEventListener(name, function (event) { event.stopPropagation(); }); });
@@ -305,6 +318,7 @@
       select.disabled = pending || !state.context; reset.disabled = !state.selected && !pending; history.hidden = !state.selected || state.selected.kind !== 'canonical' || ['owner', 'admin'].indexOf(state.context.identity.role) < 0;
       selectedLabel.textContent = ''; selectedReference.textContent = ''; fullChoices.replaceChildren(); fullChoices.hidden = true;
       checked.textContent = ''; availability.textContent = ''; historyArea.hidden = true; historyList.replaceChildren(); historyCount.textContent = ''; older.hidden = true; historyCursor = null;
+      handoffArea.replaceChildren(); handoffArea.hidden = !handoffRequest;
       select.replaceChildren(); optionKeys = [];
       var placeholder = element('option', pending ? 'Checking locations…' : 'Choose a location'); placeholder.value = ''; select.append(placeholder);
       identityLabel.textContent = 'Company workspace';
@@ -336,6 +350,14 @@
             state.context.canonicalTotal + ' active registered location' + (state.context.canonicalTotal === 1 ? '' : 's') + '. Profile offices remain separate references.';
         checked.textContent = 'Last checked ' + new Date(state.context.observedAt).toLocaleString() + '. Refresh to check for changes.';
       }
+      if (handoffRequest) {
+        var requestedChoice = state.context && handoffRequest !== 'invalid' && state.context.identity.company === handoffRequest.company && state.context.choices.find(function (choice) { return choice.kind === 'canonical' && choice.reference.id === handoffRequest.locationId && same(choice.pin, handoffRequest.pin); });
+        handoffArea.append(element('p', requestedChoice ? 'The requested location matches a current authorized source. Confirm a new administrative review here; no operational scope will change.' : pending ? 'Checking the requested location against current access…' : 'The requested location cannot be verified for this current session and source. No requested reference or hidden location details are displayed.', 'location-context-note'));
+        if (requestedChoice && !pending) {
+          var accept = element('button', 'Review requested location', 'location-context-button'); accept.type = 'button';
+          accept.addEventListener('click', function () { var key = requestedChoice.key; handoffRequest = null; chooseKey(key); }); handoffArea.append(accept);
+        }
+      }
       if (state.selected) {
         var selectedPresentation = presentation.find(function (choice) { return choice.key === state.selected.key; });
         selectedLabel.textContent = (state.selected.kind === 'canonical' ? 'Registered location: ' : 'Profile office reference: ') + selectedPresentation.label;
@@ -363,6 +385,7 @@
     history.addEventListener('click', function () { focusAfterHistory = true; controller.history(); }); older.addEventListener('click', function () { focusAfterHistory = true; controller.history(historyCursor); });
     global.addEventListener('northstar:account', function () { focusAfterSelection = focusAfterHistory = false; controller.invalidate(); });
     global.addEventListener('northstar:auth-generation', function () { focusAfterSelection = focusAfterHistory = false; controller.invalidate(); });
+    global.addEventListener('hashchange', function () { var priorIntent = handoffRequest; readHandoff(); if (!priorIntent && !handoffRequest) return; focusAfterSelection = focusAfterHistory = false; controller.invalidate(); if (active && doc.visibilityState !== 'hidden') controller.load(); });
     global.addEventListener('pagehide', function () { active = false; focusAfterSelection = focusAfterHistory = false; controller.invalidate(); });
     global.addEventListener('pageshow', function (event) { active = true; if (event.persisted) revalidate(); });
     doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') { focusAfterSelection = focusAfterHistory = false; controller.invalidate(); } else if (active) revalidate(); });
@@ -371,5 +394,5 @@
     if (doc.visibilityState !== 'hidden') controller.load(); return mounted;
   }
   return Object.freeze({ REQUEST_TIMEOUT_MS: REQUEST_TIMEOUT_MS, validateContext: validateContext, presentChoices: presentChoices, accountIdentity: accountIdentity, requestFor: requestFor,
-    historyRows: historyRows, createController: createController, mount: mount });
+    historyRows: historyRows, parseHandoff: parseHandoff, createController: createController, mount: mount });
 });

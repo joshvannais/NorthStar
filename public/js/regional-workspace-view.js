@@ -112,7 +112,7 @@
     Array.from(byId.values()).sort(function (a, b) { return a.reference.id.localeCompare(b.reference.id); }).forEach(function (row) {
       var card = node('article', null, 'rw-card'); card.append(node('p', 'Registered location ' + row.reference.id, 'rw-reference')); note(card, 'Revision ' + row.pin.revision + ' · ' + (row.complete ? 'complete pinned scan' : 'partial pinned scan'));
       var actions = node('div', null, 'rw-actions'); button(actions, 'Read this location in both windows', function () { focusResult = true; controller.drilldown(row.reference.id); });
-      var link = node('a', 'Open current location review in Settings'); link.href = api.handoff(row); actions.append(link); card.append(actions); locations.append(card);
+      var link = node('a', 'Open current location review in Settings'); link.href = api.handoff(row); link.tabIndex = 0; actions.append(link); card.append(actions); locations.append(card);
     }); results.append(locations);
     report.drilldowns.forEach(function (row) {
       var area = node('section', null, 'rw-card'); area.append(node('h3', 'Location lifecycle drilldown · ' + row.state)); area.append(node('p', row.reference.id, 'rw-reference'));

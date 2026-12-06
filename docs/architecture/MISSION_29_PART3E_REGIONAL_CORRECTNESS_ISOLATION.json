@@ -1,0 +1,28 @@
+{
+  "slice": "3E",
+  "status": "writer_candidate_independent_audit_and_release_pending",
+  "writerEvidenceIndependent": false,
+  "base": "c035bd73515548e48bb6fe3093e3a4ab0b89fa03",
+  "baseTree": "fcda30bb6ed5cc8a2806681d32b808a682a46ba1",
+  "branch": "mission29/part3e-regional-correctness-isolation",
+  "frozenAuthoritySha256": "EA40A986756C3057D8250FDB5A7283134F98502CC2A773FCBA1A059260AE4A7F",
+  "mission29": { "parts": 8, "slices": 44, "terminalThrough": "3D", "terminal": 17, "candidate": "3E", "future": 26 },
+  "mission28": { "parts": 14, "slices": 66, "part14Order": "14A-14G", "authorityPreserved": true },
+  "scope": "Regional correctness and isolation gate",
+  "productRuntimeChanges": false,
+  "protected": { "sql": 292, "through": 296, "new297": false, "historicalSnapshots": 34, "dataFiles": 11, "authDependencyConfigChanges": false },
+  "sourceAuthorities": ["regionContract", "regionalReadContract", "regionalReadRepository", "regionalReadEngine", "regionalExplanationRepository", "regionalExplanationEngine", "recoveryContract", "Mission25 owning graph/evaluation", "Mission26 owning paid-current reader"],
+  "gateSources": ["tests/helpers/m29-part3e-regional-oracle.js", "tests/unit/m29-part3e-regional-correctness.test.js", "tests/integration/m29-part3e-regional-correctness-isolation-postgres.test.js"],
+  "evidenceTiers": {
+    "controlled": "Independent UTC/dedup oracle and explicitly supplied calendar truth; no access grant",
+    "actualLocal": "Restricted PostgreSQL17, real canonical cookie/CSRF HTTP, nonempty both-company scoped histories, ordinary reviewed revoke/restore and observed owning-read wait",
+    "calendar": "Actual PostgreSQL VALUES oracle feeding controlled DST packs; no persisted historical event claim",
+    "readEffects": "Business/auth/private rows and old audits exact; only attributable inherited new security audits permitted",
+    "freshIndependentCandidateAudit": "pending",
+    "finalWriterResults": "Exact source-bound external handoff; failed runs remain immutable"
+  },
+  "preservedFailure": { "focusedV1": "22PASS/1FAIL", "focusedV2": "23PASS/1failed case, two failure messages", "classification": "new fixture pre-route audit assumptions and original15s afterEach deadline", "correction": "exact /api for pre-route role and CSRF denials; comprehensive row guard replaces duplicate narrower scans; typed predicates, prepared SQL and duration evidence", "deadlinesAssertionsOrScopeWeakened": false, "productFindingEstablished": false },
+  "release3D": { "source": "39e4bf69a69e7defef89180ee86e1320394ea07a", "main": "c035bd73515548e48bb6fe3093e3a4ab0b89fa03", "pr": "https://github.com/joshvannais/NorthStar/pull/631", "terminalReceiptSha256": "99E04EAEFE4D086777B3D9DFB3AE4C95FADF25D07A6EB679FAE0C2F81098DAAE" },
+  "unclaimed": ["cross-company learning", "data pooling", "regional financial allocation", "new forecast or causal inference", "arbitrary in-flight cancellation", "external effect reversal", "provider/IdP readiness", "private production writes", "founder/manual AT/physical device approval", "restore/workflow completion"],
+  "laterSlicesStarted": false
+}

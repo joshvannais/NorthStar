@@ -82,4 +82,4 @@ One implementation writer and a separate independent auditor/release owner proce
 
 Entitlement, current actor permission and record scope remain distinct. Organizations, offices, worker locations, brands and franchise relationships confer no implicit cross-company access. Existing canonical authorities and individual-account security remain intact. No provider/recipient/money/destructive-production/secret/TLS/legal/founder-approval authority is added. Physical/manual/provider/private-production/professional/restore evidence remains separate.
 
-After terminal3C acceptance and root instruction,3D is the sole current candidate. Next is **3E - Regional correctness and isolation gate**, only after terminal3D and root instruction; all26 later slices remain future and unclaimed.
+Part 3D is terminally accepted, and Part 3E is the sole current candidate. Part 4A may start only after terminal Part 3E acceptance and root instruction; all 26 later slices remain future and unclaimed.
